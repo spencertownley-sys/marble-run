@@ -20,6 +20,24 @@ Node 22.18 or newer. Tuning numbers live in `/data`. Race logic is in `src/sim` 
 
 The full fairness test saves as it goes, so if it stops, run it again and it carries on. Changing any rule, number or track starts it over.
 
-Keys: `1` and `2` press your boosts, `C` changes camera.
+## Playing
 
-For checking: `dist/index.html?seed=5&at=12&cam=free` opens race 5 frozen at 12 seconds. Cameras: `mine`, `chase`, `pack`, `free`. Add `&marble=gecko&boosts=grip,tailwind` to make the picks, and `&auto` to let the computer press your buttons.
+Open `dist/index.html` by double-clicking it. Nothing to install, and it works offline.
+
+| Keys | What they do |
+|---|---|
+| `1` `2` | Player 1's boosts |
+| `9` `0` | Player 2's boosts |
+| `C` | Next camera. Your pick holds for 6 seconds, then the director takes over |
+| `V` | Main view with two small windows, or main view only |
+| `Esc` | Skip the photo finish, after its first second |
+
+Click a small window to swap it with the main view. The feedback form sends nothing: it makes a message to copy and paste.
+
+## How the display fits together
+
+`src/app/session.ts` runs the countdown, race and photo finish with no display code. `src/main.ts` passes plain state (`src/app/contract.ts`) to the cameras in `src/view` and the words and buttons in `src/ui`. Those two never import each other.
+
+## Checking
+
+`dist/index.html?seed=5&at=12` opens race 5 frozen at 12 seconds. Add `&marble=gecko&boosts=grip,tailwind` to make the picks, `&two` for a second player, `&auto` to let the computer press the buttons, and `&layout=big` for the main view only.
