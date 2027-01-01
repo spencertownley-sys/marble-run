@@ -20,6 +20,8 @@ Node 22.18 or newer. Tuning numbers live in `/data`. Race logic is in `src/sim` 
 
 The full fairness test saves as it goes, so if it stops, run it again and it carries on. Changing any rule, number or track starts it over.
 
+`--quick` only catches big problems. It missed a 5-point failure of the boost-timing test, because it tries each second too few times.
+
 ## Playing
 
 Open `dist/index.html` by double-clicking it. Nothing to install, and it works offline.

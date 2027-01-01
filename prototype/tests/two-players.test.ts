@@ -43,7 +43,7 @@ function watch(seed: number, players: [number, number]): { seen: number; blind: 
 test('both players can nearly always see their own marble somewhere on screen', () => {
   const all = [11, 12, 13, 14].flatMap((seed) => watch(seed, [0, 3]));
   for (const a of all) {
-    expect(a.seen).toBeGreaterThan(0.93);
-    expect(a.blind).toBeLessThan(1.5);
+    expect(a.seen).toBeGreaterThan(0.96);
+    expect(a.blind).toBeLessThan(1);
   }
 });

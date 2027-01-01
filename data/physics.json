@@ -4,7 +4,7 @@
   "marbleRadiusCm": 0.8,
   "airDrag": 0.263,
   "rollingFadeSpeed": 0.05,
-  "cornerFree": 11,
+  "cornerFree": 12,
   "halfSteps": 2,
   "solverIterations": 2,
   "contactMargin": 0.0005

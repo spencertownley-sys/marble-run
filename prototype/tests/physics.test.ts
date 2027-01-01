@@ -27,9 +27,9 @@ test('marble bodies come from their four stats, at 10x scale', () => {
   const b = marbleBody({ heft: 5, roll: 3, grip: 2, bounce: 1 }, data);
   expect(b.radius).toBeCloseTo(0.08, 10);
   expect(b.mass).toBeCloseTo(data.stats.levels.massGrams[4]!, 10); // grams at 10x length are 1000x the mass
-  expect(b.rollingResistance).toBe(0.018);
+  expect(b.rollingResistance).toBe(data.stats.levels.rollingResistance[2]);
   expect(b.friction).toBe(data.stats.levels.friction[1]);
-  expect(b.restitution).toBe(0.25);
+  expect(b.restitution).toBe(data.stats.levels.restitution[0]);
 });
 
 test.each([5, 10, 15])('on a %i degree slope a rolling marble speeds up at 5/7 g sin(angle)', (deg) => {

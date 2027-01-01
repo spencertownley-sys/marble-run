@@ -145,15 +145,18 @@ export class Crew {
     this.units.length = this.wanted;
     this.sinceLook += state.dt;
     const taken: Shot[] = [main];
-    const due = this.units.some((u) => !u.shot || this.stale(u, state) || taken.some((t) => this.alike(state, t, u.shot!)));
+    const due = this.units.some((u, k) => !u.shot || this.stale(u, state) || this.owed(state, k) !== undefined || taken.some((t) => this.alike(state, t, u.shot!)));
     if (due && this.sinceLook > 0.1) this.look(state);
     this.rigs.aspect = WIDE;
     this.units.forEach((u, k) => {
       u.held += state.dt;
       u.keepFor -= state.dt;
       const clash = u.shot !== null && taken.some((t) => (u.held > RULES.minHold ? this.alike(state, t, u.shot!) : this.twins(state, t, u.shot!)));
-      if (!u.shot || clash || this.stale(u, state) || (u.held > RULES.minHold && u.keepFor <= 0)) {
-        const wants = this.wants(state, k);
+      const back = this.owed(state, k);
+      if (!u.shot || clash || this.stale(u, state) || back !== undefined || (u.held > RULES.minHold && u.keepFor <= 0)) {
+        // Filling in for a player who was out of sight: only that player's return can cut it short.
+        const filling = back !== undefined && !clash && !this.stale(u, state) && u.held <= RULES.minHold;
+        const wants = this.wants(state, k).filter((w) => !filling || w.subject === back);
         // One window is better than the same picture twice, except when each player needs their own.
         const pick = this.pick(wants, (o) => taken.some((t) => this.alike(state, t, o))) ?? (state.players.length > 1 ? this.pick(wants, (o) => taken.some((t) => same(t, o))) : undefined);
         if (pick && !(u.shot && same(pick, u.shot))) {
@@ -168,6 +171,15 @@ export class Crew {
       u.operator.frame(WIDE, SMALL_ZOOM[u.shot.lens]);
       taken.push(u.shot);
     });
+  }
+
+  /** With two players, the one this window should be showing but isn't. Nobody is owed a shot the player put there. */
+  private owed(state: ViewState, k: number): number | undefined {
+    const u = this.units[k]!;
+    const mine = state.players.filter((p) => state.racers[p]!.racing);
+    if (mine.length < 2 || !u.shot || u.keepFor > 0) return undefined;
+    const own = mine[k % mine.length]!;
+    return u.shot.subject === own ? undefined : own;
   }
 
   /** The very same picture. From above, a bowl fills the view whichever marble in it you follow. */

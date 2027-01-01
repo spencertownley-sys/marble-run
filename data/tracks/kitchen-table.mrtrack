@@ -14,9 +14,9 @@
       "type": "start_gate",
       "material": "wood",
       "pos": [
-        -150,
-        78,
-        114
+        -120,
+        90,
+        110.3
       ],
       "rot": [
         0,
@@ -30,12 +30,12 @@
     },
     {
       "uid": 2,
-      "type": "ramp",
+      "type": "peg_field",
       "material": "wood",
       "pos": [
-        -136,
-        78,
-        112.21894
+        -106,
+        90,
+        108.51894
       ],
       "rot": [
         0,
@@ -43,30 +43,6 @@
         0
       ],
       "from": 1,
-      "settings": {
-        "length": 30,
-        "slopeIn": 7.5,
-        "slopeOut": 6.5,
-        "widthIn": 18,
-        "width": 18,
-        "widthOut": 18
-      }
-    },
-    {
-      "uid": 3,
-      "type": "peg_field",
-      "material": "wood",
-      "pos": [
-        -106,
-        78,
-        108.53512
-      ],
-      "rot": [
-        0,
-        0,
-        0
-      ],
-      "from": 2,
       "settings": {
         "length": 139,
         "rows": 26,
@@ -80,13 +56,35 @@
       }
     },
     {
-      "uid": 4,
-      "type": "straight",
+      "uid": 3,
+      "type": "ramp",
       "material": "wood",
       "pos": [
         33,
-        78,
-        92.69807
+        90,
+        92.68189
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 2,
+      "settings": {
+        "length": 36,
+        "slopeIn": 6.5,
+        "slopeOut": 3
+      }
+    },
+    {
+      "uid": 4,
+      "type": "banked_curve",
+      "material": "plastic",
+      "color": "#1e5aa8",
+      "pos": [
+        69,
+        90,
+        89.68771
       ],
       "rot": [
         0,
@@ -95,65 +93,66 @@
       ],
       "from": 3,
       "settings": {
-        "length": 36,
-        "slopeIn": 6.5,
-        "slopeOut": 3
+        "radius": 46,
+        "angle": -90,
+        "bank": 18,
+        "slopeIn": 3,
+        "slopeOut": 2.7
       }
     },
     {
       "uid": 5,
-      "type": "banked_curve",
-      "material": "plastic",
-      "color": "#1e5aa8",
+      "type": "straight",
+      "material": "wood",
       "pos": [
-        69,
-        78,
-        89.70389
+        115,
+        44,
+        86.09054
       ],
       "rot": [
         0,
-        0,
+        -90,
         0
       ],
       "from": 4,
       "settings": {
-        "radius": 22,
-        "angle": -180,
-        "bank": 18,
-        "slopeIn": 3,
-        "slopeOut": 2.4
+        "length": 10,
+        "slopeIn": 2.7,
+        "slopeOut": 2.6
       }
     },
     {
       "uid": 6,
-      "type": "straight",
-      "material": "wood",
-      "pos": [
-        69,
-        34,
-        86.44442
-      ],
-      "rot": [
-        0,
-        -180,
-        0
-      ],
-      "from": 5,
-      "settings": {
-        "length": 145,
-        "slopeIn": 2.4,
-        "slopeOut": 3.6
-      }
-    },
-    {
-      "uid": 7,
       "type": "banked_curve",
       "material": "plastic",
       "color": "#1e5aa8",
       "pos": [
-        -76,
+        115,
         34,
-        78.84446
+        85.6277
+      ],
+      "rot": [
+        0,
+        -90,
+        0
+      ],
+      "from": 5,
+      "settings": {
+        "radius": 46,
+        "angle": -90,
+        "bank": 18,
+        "slopeIn": 2.6,
+        "slopeOut": 2.4
+      }
+    },
+    {
+      "uid": 7,
+      "type": "spinner",
+      "material": "wood",
+      "pos": [
+        69,
+        -12,
+        82.4729
       ],
       "rot": [
         0,
@@ -162,11 +161,9 @@
       ],
       "from": 6,
       "settings": {
-        "radius": 20,
-        "angle": 540,
-        "bank": 18,
-        "slopeIn": 1.9,
-        "slopeOut": 1.9
+        "length": 46,
+        "slopeIn": 2.4,
+        "slopeOut": 2.8
       }
     },
     {
@@ -174,16 +171,61 @@
       "type": "straight",
       "material": "wood",
       "pos": [
+        23,
+        -12,
+        80.38403
+      ],
+      "rot": [
+        0,
+        -180,
+        0
+      ],
+      "from": 7,
+      "settings": {
+        "length": 99,
+        "slopeIn": 2.8,
+        "slopeOut": 3.6
+      }
+    },
+    {
+      "uid": 9,
+      "type": "banked_curve",
+      "material": "plastic",
+      "color": "#1e5aa8",
+      "pos": [
         -76,
-        -6,
-        72.59142
+        -12,
+        74.8488
+      ],
+      "rot": [
+        0,
+        -180,
+        0
+      ],
+      "from": 8,
+      "settings": {
+        "radius": 25,
+        "angle": 540,
+        "bank": 18,
+        "slopeIn": 1.9,
+        "slopeOut": 1.9
+      }
+    },
+    {
+      "uid": 10,
+      "type": "straight",
+      "material": "wood",
+      "pos": [
+        -76,
+        -62,
+        67.0325
       ],
       "rot": [
         0,
         360,
         0
       ],
-      "from": 7,
+      "from": 9,
       "settings": {
         "length": 88,
         "slopeIn": 2.4,
@@ -191,21 +233,21 @@
       }
     },
     {
-      "uid": 9,
+      "uid": 11,
       "type": "swirl_funnel",
       "material": "plastic",
       "color": "#c4342b",
       "pos": [
         12,
-        -6,
-        68.44133
+        -62,
+        62.88241
       ],
       "rot": [
         0,
         360,
         0
       ],
-      "from": 8,
+      "from": 10,
       "settings": {
         "turn": -1,
         "rim": 20,
@@ -216,20 +258,20 @@
       }
     },
     {
-      "uid": 10,
+      "uid": 12,
       "type": "straight",
       "material": "wood",
       "pos": [
         11.50635,
-        -22.75,
-        55.2504
+        -78.75,
+        49.69148
       ],
       "rot": [
         0,
         540,
         0
       ],
-      "from": 9,
+      "from": 11,
       "settings": {
         "length": 105,
         "slopeIn": 3,
@@ -237,21 +279,21 @@
       }
     },
     {
-      "uid": 11,
+      "uid": 13,
       "type": "curve",
       "material": "plastic",
       "color": "#1e5aa8",
       "pos": [
         -93.49365,
-        -22.75,
-        49.37992
+        -78.75,
+        43.821
       ],
       "rot": [
         0,
         540,
         0
       ],
-      "from": 10,
+      "from": 12,
       "settings": {
         "radius": 15,
         "angle": 180,
@@ -260,56 +302,13 @@
       }
     },
     {
-      "uid": 12,
-      "type": "spinner",
-      "material": "wood",
-      "pos": [
-        -93.49365,
-        -52.75,
-        47.32244
-      ],
-      "rot": [
-        0,
-        720,
-        0
-      ],
-      "from": 11,
-      "settings": {
-        "length": 46,
-        "slopeIn": 2.6,
-        "slopeOut": 2.8
-      }
-    },
-    {
-      "uid": 13,
+      "uid": 14,
       "type": "straight",
       "material": "wood",
       "pos": [
-        -47.49365,
-        -52.75,
-        45.15313
-      ],
-      "rot": [
-        0,
-        720,
-        0
-      ],
-      "from": 12,
-      "settings": {
-        "length": 105,
-        "slopeIn": 2.8,
-        "slopeOut": 3.6
-      }
-    },
-    {
-      "uid": 14,
-      "type": "banked_curve",
-      "material": "plastic",
-      "color": "#1e5aa8",
-      "pos": [
-        57.50635,
-        -52.75,
-        39.28243
+        -93.49365,
+        -108.75,
+        41.76352
       ],
       "rot": [
         0,
@@ -318,51 +317,99 @@
       ],
       "from": 13,
       "settings": {
+        "length": 166,
+        "slopeIn": 2.6,
+        "slopeOut": 3.6
+      }
+    },
+    {
+      "uid": 15,
+      "type": "banked_curve",
+      "material": "plastic",
+      "color": "#1e5aa8",
+      "pos": [
+        72.50635,
+        -108.75,
+        32.77259
+      ],
+      "rot": [
+        0,
+        720,
+        0
+      ],
+      "from": 14,
+      "settings": {
         "radius": 20,
-        "angle": -540,
+        "angle": -180,
         "bank": 18,
         "slopeIn": 1.9,
         "slopeOut": 1.9
       }
     },
     {
-      "uid": 15,
+      "uid": 16,
       "type": "straight",
       "material": "wood",
       "pos": [
-        57.50635,
-        -92.75,
-        33.02939
+        72.50635,
+        -148.75,
+        30.68824
       ],
       "rot": [
         0,
-        180,
-        0
-      ],
-      "from": 14,
-      "settings": {
-        "length": 145,
-        "slopeIn": 2.4,
-        "slopeOut": 3
-      }
-    },
-    {
-      "uid": 16,
-      "type": "finish_line",
-      "material": "wood",
-      "pos": [
-        -87.49365,
-        -92.75,
-        26.19118
-      ],
-      "rot": [
-        0,
-        180,
+        540,
         0
       ],
       "from": 15,
       "settings": {
-        "slopeIn": 2.6,
+        "length": 90,
+        "slopeIn": 2.4,
+        "slopeOut": 7
+      }
+    },
+    {
+      "uid": 17,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        -17.49365,
+        -148.75,
+        23.27688
+      ],
+      "rot": [
+        0,
+        540,
+        0
+      ],
+      "from": 16,
+      "settings": {
+        "length": 117,
+        "rows": 21,
+        "rowGap": 4.4,
+        "pegGap": 4.3,
+        "poweredEvery": 4,
+        "pegStart": 11,
+        "slopeIn": 7,
+        "slopeOut": 8
+      }
+    },
+    {
+      "uid": 18,
+      "type": "finish_line",
+      "material": "wood",
+      "pos": [
+        -134.49365,
+        -148.75,
+        7.87234
+      ],
+      "rot": [
+        0,
+        540,
+        0
+      ],
+      "from": 17,
+      "settings": {
+        "slopeIn": 8,
         "slopeOut": 1
       }
     }
@@ -370,6 +417,6 @@
   "customPieces": [],
   "cameras": [],
   "test": {
-    "typicalSeconds": 31
+    "typicalSeconds": 33
   }
 }

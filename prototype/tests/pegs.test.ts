@@ -20,6 +20,10 @@ function speedAfterKick(heft: number, bounce: number): number {
 
 test('a powered peg sends marbles down the course, light and bouncy ones most', () => {
   expect(speedAfterKick(3, 3)).toBeGreaterThan(0.2);
-  expect(speedAfterKick(1, 3)).toBeGreaterThan(speedAfterKick(5, 3) * 1.2);
-  expect(speedAfterKick(3, 5)).toBeGreaterThan(speedAfterKick(3, 1) * 1.2);
+  // The kick is a fixed push, so speed goes exactly as bounciness over weight, whatever the numbers in /data.
+  const { massGrams: m, restitution: r } = data.stats.levels;
+  expect(speedAfterKick(1, 3) / speedAfterKick(5, 3)).toBeCloseTo(m[4]! / m[0]!, 3);
+  expect(speedAfterKick(3, 5) / speedAfterKick(3, 1)).toBeCloseTo(r[4]! / r[0]!, 3);
+  expect(m[4]!).toBeGreaterThan(m[0]!);
+  expect(r[4]!).toBeGreaterThan(r[0]!);
 });

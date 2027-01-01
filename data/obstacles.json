@@ -4,7 +4,7 @@
     "armHalfThicknessCm": 0.45,
     "armHeightCm": 1.0,
     "armMassGrams": 14,
-    "turnsPerSecond": 0.75,
+    "turnsPerSecond": 0.4,
     "motorStrength": 90
   },
   "pegs": {

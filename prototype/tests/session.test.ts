@@ -130,7 +130,7 @@ test('a boost still running when the last marble finishes is judged like any oth
   const s = start(one(), 2);
   // Hold Grip back until this marble is about to finish last of all, where a straight gives it nothing to do.
   play(s, 1 / 60, (x) => x.phase === 'racing');
-  while (s.race.results().filter((r) => r.status === 'racing').length > 1) s.advance(1 / 60);
+  while (s.race.results().filter((r) => r.status === 'racing').length > 1) s.advance(1 / 240);
   const last = s.race.results().find((r) => r.status === 'racing')!.racer;
   s.players[0]!.marble = last;
   s.race.slots(last).forEach((slot) => Object.assign(slot, { id: 'grip', used: true, left: 1, did: 0 }));

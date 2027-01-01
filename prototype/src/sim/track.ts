@@ -19,9 +19,12 @@ export interface Checkpoint {
   section: number;
 }
 
-/** A stretch of road a player would plan for. Anything not listed is open road. */
+/**
+ * A stretch of road a player would plan for. Anything not listed is open road.
+ * The start gate counts, so nobody can win the first pegs by pressing Tailwind at the drop.
+ */
 export interface Feature {
-  kind: 'curve' | 'pegs' | 'spinner' | 'funnel';
+  kind: 'gate' | 'curve' | 'pegs' | 'spinner' | 'funnel';
   s0: number;
   s1: number;
   /** Degrees turned, for curves. */
@@ -144,7 +147,7 @@ export function loadTrack(text: string, data: GameData): Track {
     s = last.kind === 'sweep' ? last.rings[last.rings.length - 1]!.s : last.s1;
     const turn = Math.abs(piece.settings?.angle ?? PIECES[piece.type]!.angle?.def ?? 0);
     const kind = piece.type === 'swirl_funnel' ? 'funnel' : piece.type === 'peg_field' ? 'pegs' : piece.type === 'spinner' ? 'spinner'
-      : piece.type.endsWith('curve') && turn > 0 ? 'curve' : null;
+      : piece.type === 'start_gate' ? 'gate' : piece.type.endsWith('curve') && turn > 0 ? 'curve' : null;
     const bowl = built.sections[0]!;
     // Pegs and spinners stop mattering once a marble is past the last of them, not at the end of the piece.
     const clear = built.pegs.length ? built.pegs[built.pegs.length - 1]!.base : built.spinners[0]?.base;

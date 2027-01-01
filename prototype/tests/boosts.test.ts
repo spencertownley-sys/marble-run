@@ -67,6 +67,17 @@ test('Tailwind is good on open road and not just before a curve', () => {
   race.dispose();
 });
 
+test('Tailwind on the start gate does nothing, so pressing at the drop is a waste', () => {
+  const plain = secondsOf(solo(testTrack(), 'tailwind'));
+  const race = solo(testTrack(), 'tailwind');
+  expect(race.boosts(0)[0]!.ready).toBe(false);
+  race.press(0, 0);
+  race.runToEnd();
+  expect(race.events.some((e) => e.type === 'boost_wasted')).toBe(true);
+  expect(Math.abs(race.results()[0]!.seconds! - plain)).toBeLessThan(0.02);
+  race.dispose();
+});
+
 test('Grip does nothing on a straight and is called wasted', () => {
   const plain = secondsOf(solo(slopeTrack(3), 'grip'));
   const race = solo(slopeTrack(3), 'grip');
