@@ -63,7 +63,11 @@ export interface PhysicsFile {
   marbleRadiusCm: number;
   airDrag: number;
   rollingFadeSpeed: number;
+  /** Physics updates inside each game step. Rapier won't turn a ball more than about 43 degrees per update. */
+  halfSteps: number;
   solverIterations: number;
+  /** How close things get before the engine checks for contact. Smaller is faster. */
+  contactMargin: number;
 }
 
 export interface RulesFile {

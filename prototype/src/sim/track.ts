@@ -1,0 +1,130 @@
+/** Reads a .mrtrack file, checks it, and assembles it. Files are untrusted: every limit is checked first. */
+import type { GameData } from './data.ts';
+import { dcos, dsin, mad, radians, type V3 } from './dmath.ts';
+import {
+  buildPiece, cm, PIECES, ringAt, type Peg, type PieceData, type Ring, type Section, type Spinner, type SweepSection,
+} from './pieces.ts';
+
+const FORMAT = 1;
+const MAX_BYTES = 1_000_000;
+const MAX_PIECES = 300;
+const MAX_DISTANCE_CM = 3000;
+
+export class TrackError extends Error {}
+
+/** A place marbles go back to: the entry of a piece. */
+export interface Checkpoint {
+  s: number;
+  ring: Ring;
+  section: number;
+}
+
+export interface Track {
+  name: string;
+  place: string;
+  pieces: PieceData[];
+  sections: Section[];
+  pegs: Peg[];
+  spinners: Spinner[];
+  checkpoints: Checkpoint[];
+  gates: V3[];
+  finishS: number;
+  endS: number;
+}
+
+const fail = (message: string): never => {
+  throw new TrackError(message);
+};
+const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const isTriple = (v: unknown): v is V3 => Array.isArray(v) && v.length === 3 && v.every(isNumber);
+
+function checkPiece(p: PieceData, data: GameData): void {
+  const limits = Object.hasOwn(PIECES, p.type) ? PIECES[p.type]! : fail(`This track uses a piece this game doesn't have: "${p.type}".`);
+  if (!Object.hasOwn(data.surfaces, p.material)) fail(`Unknown material: "${p.material}".`);
+  if (!isTriple(p.pos) || !isTriple(p.rot)) fail(`Piece ${p.uid} has a bad position.`);
+  for (const [key, limit] of Object.entries(limits)) {
+    const v: unknown = p.settings?.[key];
+    if (v === undefined) continue;
+    if (!isNumber(v) || v < limit.min || v > limit.max) fail(`Piece ${p.uid}: ${key} must be ${limit.min} to ${limit.max}.`);
+  }
+}
+
+function parse(text: string, data: GameData): { name: string; place: string; pieces: PieceData[] } {
+  if (text.length > MAX_BYTES) fail('Track files can be at most 1 MB.');
+  const raw = JSON.parse(text) as { format?: unknown; name?: unknown; place?: unknown; pieces?: unknown };
+  if (!isNumber(raw.format)) fail('This is not a track file.');
+  if ((raw.format as number) > FORMAT) fail('This track was made with a newer version. Please update the game.');
+  if (!Array.isArray(raw.pieces) || raw.pieces.length < 2 || raw.pieces.length > MAX_PIECES) fail('A track needs 2 to 300 pieces.');
+  const pieces = raw.pieces as PieceData[];
+  for (const p of pieces) checkPiece(p, data);
+  if (pieces.filter((p) => p.type === 'start_gate').length !== 1 || pieces[0]!.type !== 'start_gate') {
+    fail('A track needs exactly one start gate, and it comes first.');
+  }
+  if (pieces[pieces.length - 1]!.type !== 'finish_line') fail('A track needs a finish line at the end.');
+  for (const p of pieces) {
+    if (p.pos.some((v, k) => Math.abs(v - pieces[0]!.pos[k]!) > MAX_DISTANCE_CM)) fail(`Piece ${p.uid} is too far from the start.`);
+  }
+  return { name: String(raw.name ?? 'Untitled'), place: String(raw.place ?? 'tabletop'), pieces };
+}
+
+/** Joins neighboring channels into one continuous surface, so there are no seams to trip on. */
+function pushSections(into: Section[], added: Section[]): void {
+  for (const sec of added) {
+    const last = into[into.length - 1];
+    if (sec.kind === 'sweep' && last?.kind === 'sweep' && !sec.capStart) {
+      const seam = last.rings.pop()!;
+      last.rings.push({ ...sec.rings[0]!, c: seam.c, t: seam.t, right: seam.right, up: seam.up, half: seam.half, wall: seam.wall });
+      last.rings.push(...sec.rings.slice(1));
+      last.capEnd = sec.capEnd;
+    } else {
+      into.push(sec);
+    }
+  }
+}
+
+function sameSpot(a: PieceData, exit: { pos: V3; yaw: number }): boolean {
+  const gap = a.pos.reduce((m, v, k) => Math.max(m, Math.abs(v - exit.pos[k]!)), 0);
+  const d = radians(a.rot[1] - exit.yaw);
+  return gap < 0.02 && dcos(d) > 0.9999 && Math.abs(dsin(d)) < 0.01;
+}
+
+/** One lane each, side by side, so nobody starts ahead. */
+function gateSpots(first: SweepSection, radius: number, lanes: number): V3[] {
+  const ring = ringAt(first.rings, first.rings[0]!.s + cm(3));
+  const gap = radius * 2 * 1.08;
+  return Array.from({ length: lanes }, (_, i) =>
+    mad(mad(ring.c, ring.right, (i - (lanes - 1) / 2) * gap), ring.up, radius * 1.01),
+  );
+}
+
+export function loadTrack(text: string, data: GameData): Track {
+  const { name, place, pieces } = parse(text, data);
+  const track: Track = {
+    name, place, pieces, sections: [], pegs: [], spinners: [], checkpoints: [], gates: [], finishS: 0, endS: 0,
+  };
+  let s = 0;
+  let exit: { pos: V3; yaw: number } | null = null;
+  pieces.forEach((piece, i) => {
+    if (exit && !sameSpot(piece, exit)) fail(`Piece ${piece.uid} doesn't join the one before it.`);
+    const built = buildPiece(piece, i, s);
+    exit = built.exit;
+    const firstSweep = built.sections[0]!.kind === 'sweep' ? built.sections[0]! as SweepSection : null;
+    pushSections(track.sections, built.sections);
+    const at = track.sections.findIndex((sec) => sec.kind === 'sweep' && sec.rings.some((r) => r.piece === i));
+    if (firstSweep && i > 0) {
+      const ring = ringAt(firstSweep.rings, s + cm(1));
+      track.checkpoints.push({ s: ring.s, ring, section: at });
+    }
+    track.pegs.push(...built.pegs);
+    track.spinners.push(...built.spinners);
+    if (built.finishS !== null) track.finishS = built.finishS;
+    const last = built.sections[built.sections.length - 1]!;
+    s = last.kind === 'sweep' ? last.rings[last.rings.length - 1]!.s : last.s1;
+  });
+  const first = track.sections[0] as SweepSection;
+  const start = ringAt(first.rings, first.rings[0]!.s + cm(3));
+  track.checkpoints.unshift({ s: start.s, ring: start, section: 0 });
+  track.gates = gateSpots(first, cm(data.physics.marbleRadiusCm), data.rules.racers);
+  track.endS = s;
+  return track;
+}
