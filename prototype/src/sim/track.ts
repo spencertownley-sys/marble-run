@@ -1,6 +1,6 @@
 /** Reads a .mrtrack file, checks it, and assembles it. Files are untrusted: every limit is checked first. */
 import type { GameData } from './data.ts';
-import { dcos, dsin, mad, radians, type V3 } from './dmath.ts';
+import { dcos, dot, dsin, mad, radians, sub, type V3 } from './dmath.ts';
 import {
   buildPiece, cm, PIECES, ringAt, type Peg, type PieceData, type Ring, type Section, type Spinner, type SweepSection,
 } from './pieces.ts';
@@ -19,6 +19,15 @@ export interface Checkpoint {
   section: number;
 }
 
+/** A stretch of road a player would plan for. Anything not listed is open road. */
+export interface Feature {
+  kind: 'curve' | 'pegs' | 'spinner' | 'funnel';
+  s0: number;
+  s1: number;
+  /** Degrees turned, for curves. */
+  turn: number;
+}
+
 export interface Track {
   name: string;
   place: string;
@@ -27,9 +36,12 @@ export interface Track {
   pegs: Peg[];
   spinners: Spinner[];
   checkpoints: Checkpoint[];
+  features: Feature[];
   gates: V3[];
   finishS: number;
   endS: number;
+  /** How long a marble usually takes, measured in test races and saved with the track. */
+  typicalSeconds: number;
 }
 
 const fail = (message: string): never => {
@@ -49,9 +61,9 @@ function checkPiece(p: PieceData, data: GameData): void {
   }
 }
 
-function parse(text: string, data: GameData): { name: string; place: string; pieces: PieceData[] } {
+function parse(text: string, data: GameData): { name: string; place: string; pieces: PieceData[]; typicalSeconds: number } {
   if (text.length > MAX_BYTES) fail('Track files can be at most 1 MB.');
-  const raw = JSON.parse(text) as { format?: unknown; name?: unknown; place?: unknown; pieces?: unknown };
+  const raw = JSON.parse(text) as { format?: unknown; name?: unknown; place?: unknown; pieces?: unknown; test?: { typicalSeconds?: unknown } };
   if (!isNumber(raw.format)) fail('This is not a track file.');
   if ((raw.format as number) > FORMAT) fail('This track was made with a newer version. Please update the game.');
   if (!Array.isArray(raw.pieces) || raw.pieces.length < 2 || raw.pieces.length > MAX_PIECES) fail('A track needs 2 to 300 pieces.');
@@ -64,7 +76,9 @@ function parse(text: string, data: GameData): { name: string; place: string; pie
   for (const p of pieces) {
     if (p.pos.some((v, k) => Math.abs(v - pieces[0]!.pos[k]!) > MAX_DISTANCE_CM)) fail(`Piece ${p.uid} is too far from the start.`);
   }
-  return { name: String(raw.name ?? 'Untitled'), place: String(raw.place ?? 'tabletop'), pieces };
+  const typical = raw.test?.typicalSeconds;
+  const typicalSeconds = isNumber(typical) && typical > 0 && typical <= data.rules.maxRaceSeconds ? typical : 30;
+  return { name: String(raw.name ?? 'Untitled'), place: String(raw.place ?? 'tabletop'), pieces, typicalSeconds };
 }
 
 /** Joins neighboring channels into one continuous surface, so there are no seams to trip on. */
@@ -82,6 +96,12 @@ function pushSections(into: Section[], added: Section[]): void {
   }
 }
 
+const exitRing = (sections: Section[]): Ring => {
+  const last = sections[sections.length - 1]!;
+  if (last.kind !== 'sweep') throw new TrackError('A piece has to end in a channel.');
+  return last.rings[last.rings.length - 1]!;
+};
+
 function sameSpot(a: PieceData, exit: { pos: V3; yaw: number }): boolean {
   const gap = a.pos.reduce((m, v, k) => Math.max(m, Math.abs(v - exit.pos[k]!)), 0);
   const d = radians(a.rot[1] - exit.yaw);
@@ -98,9 +118,10 @@ function gateSpots(first: SweepSection, radius: number, lanes: number): V3[] {
 }
 
 export function loadTrack(text: string, data: GameData): Track {
-  const { name, place, pieces } = parse(text, data);
+  const { name, place, pieces, typicalSeconds } = parse(text, data);
   const track: Track = {
-    name, place, pieces, sections: [], pegs: [], spinners: [], checkpoints: [], gates: [], finishS: 0, endS: 0,
+    name, place, pieces, sections: [], pegs: [], spinners: [], checkpoints: [], features: [], gates: [], finishS: 0, endS: 0,
+    typicalSeconds,
   };
   let s = 0;
   let exit: { pos: V3; yaw: number } | null = null;
@@ -119,7 +140,18 @@ export function loadTrack(text: string, data: GameData): Track {
     track.spinners.push(...built.spinners);
     if (built.finishS !== null) track.finishS = built.finishS;
     const last = built.sections[built.sections.length - 1]!;
+    const s0 = s;
     s = last.kind === 'sweep' ? last.rings[last.rings.length - 1]!.s : last.s1;
+    const turn = Math.abs(piece.settings?.angle ?? PIECES[piece.type]!.angle?.def ?? 0);
+    const kind = piece.type === 'swirl_funnel' ? 'funnel' : piece.type === 'peg_field' ? 'pegs' : piece.type === 'spinner' ? 'spinner'
+      : piece.type.endsWith('curve') && turn > 0 ? 'curve' : null;
+    const bowl = built.sections[0]!;
+    // Pegs and spinners stop mattering once a marble is past the last of them, not at the end of the piece.
+    const clear = built.pegs.length ? built.pegs[built.pegs.length - 1]!.base : built.spinners[0]?.base;
+    const t = built.spinners[0]?.t ?? exitRing(built.sections).t;
+    const end = exitRing(built.sections);
+    const past = clear ? Math.max(0, dot(sub(end.c, clear), t) - cm(data.obstacles.spinner.armHalfLengthCm)) : 0;
+    if (kind) track.features.push({ kind, s0, s1: bowl.kind === 'funnel' ? bowl.s1 : s - past, turn });
   });
   const first = track.sections[0] as SweepSection;
   const start = ringAt(first.rings, first.rings[0]!.s + cm(3));
@@ -128,3 +160,6 @@ export function loadTrack(text: string, data: GameData): Track {
   track.endS = s;
   return track;
 }
+
+export const featureAt = (track: Track, s: number): Feature | undefined => track.features.find((f) => s >= f.s0 && s < f.s1);
+export const nextFeature = (track: Track, s: number): Feature | undefined => track.features.find((f) => f.s0 > s);

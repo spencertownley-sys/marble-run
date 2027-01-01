@@ -8,23 +8,28 @@ const red = { material: 'plastic', color: '#c4342b' };
 const blue = { material: 'plastic', color: '#1e5aa8' };
 
 // Laid out like seats in a theatre: high at the back, finish at the front, so cameras see every level.
-const t = new Turtle([-75, 58, 104], 0);
-t.add('start_gate', { slopeIn: 7, slopeOut: 7 });
-t.add('ramp', { length: 64, slopeIn: 7, slopeOut: 3, widthIn: 18, taperIn: 34 });
-t.add('straight', { length: 66, slopeIn: 3, slopeOut: 2.6 });
-t.add('banked_curve', { radius: 16, angle: -180, bank: 20, slopeIn: 2.6, slopeOut: 2.6 }, blue);
-t.add('straight', { length: 130, slopeIn: 2.6, slopeOut: 2.6 });
-t.add('banked_curve', { radius: 16, angle: 900, bank: 18, slopeIn: 2.8, slopeOut: 2.8 }, blue);
-t.add('straight', { length: 75, slopeIn: 2.6, slopeOut: 3 });
-t.add('swirl_funnel', { turn: -1, rim: 20, gradeRim: 0.06, gradeHole: 1.1, exitTurn: 180, slopeOut: 7.5 }, red);
-t.add('peg_field', { length: 104, rows: 18, rowGap: 4.4, pegStart: 11, slopeIn: 7.5, slopeOut: 7.5 });
-t.add('curve', { radius: 15, angle: 180, slopeIn: 7.5, slopeOut: 2.8 }, blue);
-t.add('spinner', { length: 46, slopeIn: 2.8, slopeOut: 3 });
-t.add('straight', { length: 96, slopeIn: 3, slopeOut: 2.6 });
-t.add('banked_curve', { radius: 16, angle: -900, bank: 18, slopeIn: 2.8, slopeOut: 2.6 }, blue);
-t.add('straight', { length: 135, slopeIn: 2.6, slopeOut: 2.6 });
+// The pegs come early on purpose. They scatter the field, so nothing after them happens at the same second twice.
+// Straights are steep and spirals are gentle, so marbles arrive at every curve a little too fast.
+const t = new Turtle([-150, 78, 114], 0);
+t.add('start_gate', { slopeIn: 7, slopeOut: 7.5 });
+t.add('ramp', { length: 30, slopeIn: 7.5, slopeOut: 6.5, widthIn: 18, width: 18, widthOut: 18 });
+t.add('peg_field', { length: 139, rows: 26, rowGap: 4.4, pegGap: 4.3, poweredEvery: 4, pegStart: 11, slopeIn: 6.5, slopeOut: 6.5, widthIn: 18 });
+t.add('straight', { length: 36, slopeIn: 6.5, slopeOut: 3 });
+t.add('banked_curve', { radius: 22, angle: -180, bank: 18, slopeIn: 3, slopeOut: 2.4 }, blue);
+t.add('straight', { length: 145, slopeIn: 2.4, slopeOut: 3.6 });
+t.add('banked_curve', { radius: 20, angle: 540, bank: 18, slopeIn: 1.9, slopeOut: 1.9 }, blue);
+t.add('straight', { length: 88, slopeIn: 2.4, slopeOut: 3 });
+t.add('swirl_funnel', { turn: -1, rim: 20, gradeRim: 0.06, gradeHole: 1.1, exitTurn: 180, slopeOut: 3 }, red);
+t.add('straight', { length: 105, slopeIn: 3, slopeOut: 3.4 });
+t.add('curve', { radius: 15, angle: 180, slopeIn: 2.6, slopeOut: 2.4 }, blue);
+t.add('spinner', { length: 46, slopeIn: 2.6, slopeOut: 2.8 });
+t.add('straight', { length: 105, slopeIn: 2.8, slopeOut: 3.6 });
+t.add('banked_curve', { radius: 20, angle: -540, bank: 18, slopeIn: 1.9, slopeOut: 1.9 }, blue);
+t.add('straight', { length: 145, slopeIn: 2.4, slopeOut: 3 });
 t.add('finish_line', { slopeIn: 2.6, slopeOut: 1 });
 
+// How long a marble usually takes, from `npm run check-track`. Computer racers spread random presses over this.
 const track = t.toTrack('The Kitchen Table', '7f0e5d3a-2c41-4b8e-9a57-1d6b3c9e0a01');
+track.test = { typicalSeconds: 31 };
 for (const p of track.pieces) console.log(p.uid, p.type.padEnd(13), p.pos.map((v) => v.toFixed(1)).join(', '), `yaw ${p.rot[1]}`);
 writeFileSync(resolve(dataDir, 'tracks/kitchen-table.mrtrack'), `${JSON.stringify(track, null, 2)}\n`);

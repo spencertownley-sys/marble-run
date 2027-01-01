@@ -1,7 +1,7 @@
 import RAPIER from '@dimforge/rapier3d-deterministic-compat';
 import { Turtle } from '../tools/turtle.ts';
 import { loadGameData } from '../tools/node-data.ts';
-import { Race } from '../src/sim/race.ts';
+import { Race, type Racer } from '../src/sim/race.ts';
 import type { GameData } from '../src/sim/data.ts';
 import { loadTrack, type Track } from '../src/sim/track.ts';
 
@@ -10,9 +10,9 @@ export { RAPIER };
 export const data = loadGameData();
 
 /** All eight starters, one each. */
-export const starters = data.marbles.map((m) => ({ name: m.name, marble: m.id }));
+export const starters: Racer[] = data.marbles.map((m) => ({ name: m.name, marble: m.id }));
 
-export function newRace(track: Track, seed: number, opts: { data?: GameData; racers?: typeof starters; record?: boolean } = {}): Race {
+export function newRace(track: Track, seed: number, opts: { data?: GameData; racers?: Racer[]; record?: boolean } = {}): Race {
   return new Race(RAPIER, opts.data ?? data, track, {
     seed,
     racers: opts.racers ?? starters,

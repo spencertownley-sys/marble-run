@@ -5,7 +5,7 @@ import type { GameData } from '../sim/data.ts';
 import { cm } from '../sim/pieces.ts';
 import type { Race } from '../sim/race.ts';
 import type { Track } from '../sim/track.ts';
-import { labelTexture, marbleTexture, woodTexture } from './textures.ts';
+import { labelTexture, marbleTexture, ringTexture, woodTexture } from './textures.ts';
 import { buildTrackView, type TrackView } from './track-mesh.ts';
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -16,6 +16,8 @@ export class Stage {
   readonly bounds = new THREE.Box3();
   readonly marbles: THREE.Mesh[] = [];
   private readonly labels: THREE.Sprite[] = [];
+  private readonly ring: THREE.Sprite;
+  private mine = -1;
   private readonly view: TrackView;
   private readonly sun = new THREE.DirectionalLight('#ffe2b8', 2.6);
   private readonly pose: number[] = [];
@@ -40,6 +42,11 @@ export class Stage {
     this.addTable();
     this.addLights();
     this.addMarbles(data);
+    this.ring = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringTexture(), depthTest: false, transparent: true }));
+    this.ring.scale.setScalar(cm(data.physics.marbleRadiusCm) * 3.4);
+    this.ring.renderOrder = 9;
+    this.ring.visible = false;
+    this.scene.add(this.ring);
   }
 
   /** Puts everything where the recording says it was at `seconds`. */
@@ -54,6 +61,7 @@ export class Stage {
       thing.position.set(x, y, z);
       thing.quaternion.set(qx, qy, qz, qw).normalize();
       if (i < this.labels.length) this.labels[i]!.position.set(x, y + 0.2, z);
+      if (i === this.mine) this.ring.position.set(x, y, z);
     }
   }
 
@@ -67,12 +75,19 @@ export class Stage {
     bar.visible = open < 1;
   }
 
+  /** Rings the player's marble in yellow. */
+  setMine(i: number): void {
+    this.mine = i;
+    this.ring.visible = i >= 0;
+  }
+
   setLabels(on: boolean): void {
     for (const l of this.labels) l.material.opacity = on ? 1 : 0;
   }
 
   hideMarble(i: number, hidden: boolean): void {
     this.marbles[i]!.visible = this.labels[i]!.visible = !hidden;
+    if (i === this.mine) this.ring.visible = !hidden;
   }
 
   /** Keeps the sharp part of the shadows on the action. */

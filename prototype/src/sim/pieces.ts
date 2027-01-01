@@ -120,7 +120,7 @@ export const PIECES: Record<string, Record<string, Limit>> = {
   banked_curve: sweepLimits({ radius: n(18, 5, 100), angle: n(90, -1440, 1440), bank: n(22, 0, 60) }),
   peg_field: sweepLimits({
     length: n(50, 20, 200), width: n(18, 8, 40), taperIn: n(10, 1, 100), taperOut: n(16, 1, 100), wall: n(4, 1, 10),
-    rows: n(6, 1, 20), rowGap: n(4, 2, 20), pegGap: n(3.6, 2.6, 20), pegStart: n(12, 0, 200), poweredEvery: n(4, 0, 100),
+    rows: n(6, 1, 30), rowGap: n(4, 2, 20), pegGap: n(3.6, 2.6, 20), pegStart: n(12, 0, 200), poweredEvery: n(4, 0, 100),
   }),
   spinner: sweepLimits({ length: n(36, 15, 200), width: n(15, 8, 40), taperIn: n(10, 1, 100), taperOut: n(12, 1, 100), wall: n(4, 1, 10) }),
   swirl_funnel: {

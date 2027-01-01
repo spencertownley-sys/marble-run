@@ -12,15 +12,19 @@ const races = await runRaces(name, Array.from({ length: count }, (_, i) => i + 1
 const wall = (performance.now() - t0) / 1000;
 console.log(summarize(races));
 
+const spread = (v: number[]): number => {
+  const m = v.reduce((a, b) => a + b, 0) / Math.max(1, v.length);
+  return Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / Math.max(1, v.length));
+};
 const rows = track.pieces.map((p, i) => {
   const enter = races.flatMap((r) => r.splits.filter((s) => s[1] === i).map((s) => s[2]));
   const trouble = (kind: string): number => races.flatMap((r) => r.trouble).filter(([k, at]) => k === kind && at === i).length;
   return {
-    piece: `${i} ${p.type}`, lengthCm: 0, 'typical entry s': enter.length ? Number(median(enter).toFixed(2)) : 0,
+    piece: `${i} ${p.type}`, 'typical entry s': enter.length ? Number(median(enter).toFixed(2)) : 0, 'spread s': Number(spread(enter).toFixed(2)),
     stuck: trouble('stuck'), reset: trouble('reset'), escape: trouble('escape'), out: trouble('out'),
   };
 });
-console.table(rows.map(({ lengthCm: _skip, ...r }) => r));
+console.table(rows);
 console.table(
   data.marbles.map((m, i) => {
     const mine = races.map((r) => r.results.find((x) => x.racer === i)!);

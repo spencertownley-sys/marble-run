@@ -2,27 +2,29 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { Stage } from './stage.ts';
 
-export type CameraMode = 'pack' | 'chase' | 'free';
-export const CAMERA_NAMES: Record<CameraMode, string> = { pack: 'Follow the pack', chase: 'Chase the leader', free: 'Whole track (drag to look)' };
-const ORDER: CameraMode[] = ['pack', 'chase', 'free'];
+export type CameraMode = 'mine' | 'chase' | 'pack' | 'free';
+export const CAMERA_NAMES: Record<CameraMode, string> = { mine: 'Your marble', chase: 'Behind your marble', pack: 'The leaders', free: 'Whole track (drag to look)' };
+const ORDER: CameraMode[] = ['mine', 'chase', 'pack', 'free'];
 
 export interface Shot {
   /** Racer indexes, first to last. */
   order: number[];
-  /** Way the track runs under the leader. */
+  /** The marble to follow: yours, or the leader. */
+  star: number;
+  /** Way the track runs under the star. */
   heading: readonly [number, number, number];
   /** Look down more steeply, so a funnel's rim hides nobody. */
   bowl: boolean;
   /** Way the track runs at the finish line. */
   finishHeading: readonly [number, number, number];
-  /** The winner is in, so hold on the line for everyone else. */
-  leaderHome: boolean;
+  /** The star is in, so hold on the line for everyone else. */
+  starHome: boolean;
 }
 
-/** Three plain cameras for now. The director and extra windows come in Step 0.6. */
+/** Four plain cameras for now. The director and extra windows come in Step 0.6. */
 export class Cameras {
   readonly camera = new THREE.PerspectiveCamera(40, 1, 0.05, 120);
-  mode: CameraMode = 'pack';
+  mode: CameraMode = 'mine';
   private readonly orbit: OrbitControls;
   private readonly stage: Stage;
   private readonly look = new THREE.Vector3();
@@ -69,13 +71,13 @@ export class Cameras {
     this.fresh = true;
   }
 
-  /** Before the drop: in front of the gate, looking back at all eight faces. */
+  /** Before the drop: in front of the gate, looking back at all eight faces, high in the picture so the setup card sits below them. */
   lineUp(): void {
     if (this.mode === 'free') return;
     const box = new THREE.Box3().setFromPoints(this.stage.marbles.map((m) => m.position));
     box.getCenter(this.look);
-    this.camera.position.copy(this.look).add(new THREE.Vector3(2.5, 1.05, 0.75));
-    this.camera.lookAt(this.look.clone().add(new THREE.Vector3(0.5, -0.3, 0)));
+    this.camera.position.copy(this.look).add(new THREE.Vector3(3.3, 1.05, 0.3));
+    this.camera.lookAt(this.look.clone().add(new THREE.Vector3(0, -0.98, 0)));
     this.fresh = false;
   }
 
@@ -84,20 +86,20 @@ export class Cameras {
       this.orbit.update();
       return;
     }
-    const at = (place: number): THREE.Vector3 => this.stage.marbles[shot.order[place] ?? shot.order[0]!]!.position;
+    const at = (racer: number): THREE.Vector3 => this.stage.marbles[racer]!.position;
     const ease = (rate: number): number => (this.fresh ? 1 : 1 - Math.exp(-rate * dt));
-    const leader = at(0);
+    const star = at(shot.star);
 
-    if (shot.leaderHome) {
+    if (shot.starHome) {
       // Stand past the line and look back, so each marble comes toward you as it crosses.
       const ahead = new THREE.Vector3(shot.finishHeading[0], 0, shot.finishHeading[2]).normalize();
       this.look.lerp(this.stage.finish.clone().addScaledVector(ahead, -0.5), ease(3));
       this.camera.position.lerp(this.stage.finish.clone().addScaledVector(ahead, 2.9).add(new THREE.Vector3(0, 1.75, 1.5)), ease(3));
-    } else if (this.mode === 'pack') {
-      // Frame the leader plus whoever is close enough to matter.
-      const near = shot.order.map((_, i) => at(i)).filter((p) => p.distanceTo(leader) < 3.2);
+    } else if (this.mode !== 'chase') {
+      // Frame the star plus whoever is close enough to matter.
+      const near = shot.order.map(at).filter((p) => p.distanceTo(star) < (this.mode === 'mine' ? 2.2 : 3.2));
       const box = new THREE.Box3().setFromPoints(near);
-      const target = box.getCenter(new THREE.Vector3()).lerp(leader, 0.35);
+      const target = box.getCenter(new THREE.Vector3()).lerp(star, this.mode === 'mine' ? 0.6 : 0.35);
       const spread = box.getSize(new THREE.Vector3()).length();
       this.look.lerp(target, ease(5));
       this.distance += (THREE.MathUtils.clamp(2.9 + spread * 0.95, 3.2, 6) - this.distance) * ease(1.8);
@@ -106,7 +108,7 @@ export class Cameras {
       this.camera.position.lerp(spot, ease(9));
     } else {
       this.heading.lerp(new THREE.Vector3(shot.heading[0], 0, shot.heading[2]).normalize(), ease(5)).normalize();
-      this.look.lerp(leader, ease(14));
+      this.look.lerp(star, ease(14));
       const spot = this.look.clone().addScaledVector(this.heading, -1.7).add(new THREE.Vector3(0, 1.25, 0));
       this.camera.position.lerp(spot, ease(10));
     }

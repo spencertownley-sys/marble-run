@@ -1,5 +1,6 @@
 /** Runs one race: marbles, rules and results. No graphics, no clock, no randomness beyond the seed. */
 import type { RigidBody, World } from '@dimforge/rapier3d-deterministic-compat';
+import { applyBoost, boostOf, catchLanding, catchUp, looksGood, newSlot, wasWasted, type Slot } from './boosts.ts';
 import type { GameData } from './data.ts';
 import { PI, type V3 } from './dmath.ts';
 import { locate, newCursor, type Cursor } from './locate.ts';
@@ -14,6 +15,8 @@ import { buildWorld } from './world.ts';
 export interface Racer {
   name: string;
   marble: string;
+  /** Boost ids, one use each. */
+  boosts?: string[];
 }
 
 export interface RaceSetup {
@@ -46,6 +49,23 @@ interface Runner {
   restPos: V3;
   restTime: number;
   kickReadyAt: number;
+  slots: Slot[];
+}
+
+export interface BoostView {
+  id: string;
+  used: boolean;
+  active: boolean;
+  ready: boolean;
+}
+
+/** How finely the leader's progress is timed, for gaps. */
+const GAP_STEP = cm(1);
+
+/** Cornering loss for this marble here, less whatever a running Grip boost cancels. */
+function cornerLoss(r: Runner, data: GameData): number {
+  const grip = r.slots.find((s) => s.id === 'grip' && s.left > 0);
+  return r.build.cornerLoss * (grip ? 1 - boostOf(data, 'grip').cornerLossCut! : 1);
 }
 
 export const RESET_STUCK = 1;
@@ -54,8 +74,8 @@ export const RESET_ESCAPED = 2;
 export class Race {
   readonly track: Track;
   readonly setup: RaceSetup;
-  readonly events: RaceEvent[] = [];
-  readonly recording: Recording | null;
+  events: RaceEvent[] = [];
+  recording: Recording | null;
   /** Lane for each racer, drawn from the seed. */
   readonly gateOrder: number[];
   escapes = 0;
@@ -63,10 +83,11 @@ export class Race {
   done = false;
 
   private readonly data: GameData;
-  private readonly world: World;
-  private readonly runners: Runner[];
-  private readonly arms: RigidBody[];
-  private readonly nudgeRng: Rng;
+  private readonly R: Rapier;
+  private world: World;
+  private runners: Runner[];
+  private arms: RigidBody[];
+  private nudgeRng: Rng;
   private readonly dt: number;
   private readonly frame: Float32Array;
   private readonly poweredPegs;
@@ -74,8 +95,11 @@ export class Race {
   private leader = -1;
   private challenger = -1;
   private challengeStart = 0;
+  /** When the first marble reached each step along the track. */
+  private firstAt: number[] = [0];
 
   constructor(R: Rapier, data: GameData, track: Track, setup: RaceSetup) {
+    this.R = R;
     this.data = data;
     this.track = track;
     this.setup = setup;
@@ -95,6 +119,7 @@ export class Race {
       return {
         body: spawnMarble(R, this.world, build, at), build, cursor: newCursor(), status: 'racing' as Status, seconds: null,
         speed: 0, checkpoint: 0, nudges: 0, resets: 0, restPos: at, restTime: 0, kickReadyAt: 0,
+        slots: (racer.boosts ?? []).map((id) => newSlot(boostOf(data, id).id)),
       };
     });
     for (const r of this.runners) this.find(r);
@@ -114,15 +139,18 @@ export class Race {
     const { surfaces, obstacles } = this.data;
     for (const r of this.runners) {
       if (r.status === 'out') continue;
-      r.speed = applyLosses(r.body, r.build, this.data, r.cursor.onSurface, surfaces[r.cursor.surface]!.rolling);
-      if (this.poweredPegs.length > 0 && this.time >= r.kickReadyAt && kickFromPegs(r.body, r.build.radius, this.poweredPegs, this.data)) {
+      r.speed = applyLosses(r.body, r.build, this.data, r.cursor.onSurface, surfaces[r.cursor.surface]!.rolling, Math.abs(r.cursor.bend), cornerLoss(r, this.data));
+      if (this.poweredPegs.length > 0 && this.time >= r.kickReadyAt && kickFromPegs(r.body, r.build, this.poweredPegs, r.cursor.dir, this.data)) {
         r.kickReadyAt = this.time + obstacles.pegs.poweredCooldownSeconds;
       }
     }
+    const falls = this.runBoosts();
     for (let k = 0; k < this.data.physics.halfSteps; k++) this.world.step();
     this.steps++;
+    for (const check of falls) check();
     this.runners.forEach((r, i) => this.follow(r, i));
     this.watchLead();
+    this.timeLeader();
     this.record();
     if (this.time >= this.data.rules.maxRaceSeconds) this.runners.forEach((r, i) => r.status === 'racing' && this.retire(r, i));
     if (this.runners.every((r) => r.status !== 'racing')) this.finishRace();
@@ -142,6 +170,65 @@ export class Race {
       const r = this.runners[racer]!;
       return { racer, place: i + 1, status: r.status, seconds: r.seconds };
     });
+  }
+
+  /** A racer's boosts as they stand. Bots and buttons read this. */
+  slots(racer: number): readonly Slot[] {
+    return this.runners[racer]!.slots;
+  }
+
+  boosts(racer: number): BoostView[] {
+    return this.slots(racer).map((s, k) => ({ id: s.id, used: s.used, active: s.left > 0, ready: this.glows(racer, k) }));
+  }
+
+  /** True when conditions are good for this boost. */
+  glows(racer: number, slot: number): boolean {
+    const r = this.runners[racer]!;
+    const s = r.slots[slot];
+    if (!s || s.used || r.status !== 'racing') return false;
+    return looksGood(boostOf(this.data, s.id), { track: this.track, cursor: r.cursor, speed: r.speed, clearAhead: this.clearAhead(r) });
+  }
+
+  /** Uses a boost. Returns false if it was already used or there is nothing in that slot. */
+  press(racer: number, slot: number): boolean {
+    const r = this.runners[racer]!;
+    const s = r.slots[slot];
+    if (!s || s.used || r.status !== 'racing' || this.done) return false;
+    s.used = true;
+    s.left = boostOf(this.data, s.id).seconds!;
+    s.strength = catchUp(this.gapSeconds(racer), this.data.boosts.catchUp);
+    this.log('boost_used', racer, slot);
+    return true;
+  }
+
+  /** How long ago the first marble was where this one is now. */
+  gapSeconds(racer: number): number {
+    const k = Math.floor(this.runners[racer]!.cursor.s / GAP_STEP);
+    return Math.max(0, this.time - (this.firstAt[Math.max(0, k)] ?? this.time));
+  }
+
+  /** A second copy of this race that carries on exactly as this one would. It keeps no recording. */
+  fork(): Race {
+    const copy = Object.assign(Object.create(Race.prototype) as Race, this);
+    const world = this.R.World.restoreSnapshot(this.world.takeSnapshot());
+    copy.world = world;
+    copy.recording = null;
+    copy.events = [...this.events];
+    copy.firstAt = [...this.firstAt];
+    copy.nudgeRng = this.nudgeRng.copy();
+    copy.arms = this.arms.map((a) => world.getRigidBody(a.handle));
+    copy.runners = this.runners.map((r) => ({
+      ...r, body: world.getRigidBody(r.body.handle), cursor: { ...r.cursor }, slots: r.slots.map((s) => ({ ...s })),
+    }));
+    return copy;
+  }
+
+  statusOf(racer: number): Status {
+    return this.runners[racer]!.status;
+  }
+
+  secondsOf(racer: number): number | null {
+    return this.runners[racer]!.seconds;
   }
 
   progressOf(racer: number): number {
@@ -180,6 +267,53 @@ export class Race {
     if (ra.seconds !== null || rb.seconds !== null) return (ra.seconds ?? Infinity) - (rb.seconds ?? Infinity);
     if (ra.status !== rb.status) return ra.status === 'out' ? 1 : -1;
     return rb.cursor.s - ra.cursor.s || a - b;
+  }
+
+  private clearAhead(r: Runner): number {
+    let gap = Infinity;
+    for (const o of this.runners) {
+      if (o === r || o.status !== 'racing') continue;
+      const d = o.cursor.s - r.cursor.s;
+      if (d > 0 && d < gap && Math.abs(o.cursor.lateral - r.cursor.lateral) < r.build.radius * 1.5) gap = d;
+    }
+    return gap;
+  }
+
+  /** Applies running boosts. Returns the checks to make once the physics has moved. */
+  private runBoosts(): (() => void)[] {
+    const after: (() => void)[] = [];
+    this.runners.forEach((r, i) => {
+      for (let k = 0; k < r.slots.length; k++) {
+        const s = r.slots[k]!;
+        if (s.left <= 0) continue;
+        const def = boostOf(this.data, s.id);
+        const end = (): void => {
+          s.left = 0;
+          if (wasWasted(s, def)) this.log('boost_wasted', i, k);
+        };
+        if (r.status !== 'racing') {
+          end();
+          continue;
+        }
+        applyBoost(s, def, r.body, this.track, r.cursor, this.dt);
+        const v = r.body.linvel();
+        const before: V3 = [v.x, v.y, v.z];
+        s.left -= this.dt;
+        after.push(() => {
+          const caught = s.id === 'bounce_save'
+            && catchLanding(s, def, r.body, r.build, before, r.cursor, this.data.physics.gravity * this.dt);
+          if (caught || s.left <= 0) end();
+        });
+      }
+    });
+    return after;
+  }
+
+  private timeLeader(): void {
+    let far = 0;
+    for (const r of this.runners) if (r.status !== 'out') far = Math.max(far, r.cursor.s);
+    const k = Math.floor(far / GAP_STEP);
+    while (this.firstAt.length <= k) this.firstAt.push(this.time);
   }
 
   private find(r: Runner): void {

@@ -47,6 +47,30 @@ export function marbleTexture(look: MarbleDef['look']): THREE.Texture {
 }
 
 /** Simple wood grain: long soft streaks running along the piece. */
+/** A yellow ring with a small arrow above it, for the player's marble. Dark edges keep it clear on any background. */
+export function ringTexture(): THREE.Texture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d')!;
+  const draw = (color: string, width: number, grow: number): void => {
+    g.strokeStyle = g.fillStyle = color;
+    g.lineWidth = width;
+    g.beginPath();
+    g.arc(128, 128, 88, 0, Math.PI * 2);
+    g.stroke();
+    g.beginPath();
+    g.moveTo(104 - grow, 4 - grow);
+    g.lineTo(152 + grow, 4 - grow);
+    g.lineTo(128, 32 + grow * 1.4);
+    g.fill();
+  };
+  draw('#16202b', 20, 4);
+  draw('#f2b632', 11, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 export function woodTexture(): THREE.Texture {
   const [c, g] = canvas(1024, 256);
   g.fillStyle = '#ffffff';

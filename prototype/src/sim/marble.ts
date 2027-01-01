@@ -13,6 +13,7 @@ export interface MarbleBody {
   rollingResistance: number;
   friction: number;
   restitution: number;
+  cornerLoss: number;
 }
 
 export function marbleBody(stats: Stats, data: GameData): MarbleBody {
@@ -23,6 +24,7 @@ export function marbleBody(stats: Stats, data: GameData): MarbleBody {
     rollingResistance: levels.rollingResistance[stats.roll - 1]!,
     friction: levels.friction[stats.grip - 1]!,
     restitution: levels.restitution[stats.bounce - 1]!,
+    cornerLoss: levels.cornerLoss[stats.grip - 1]!,
   };
 }
 
@@ -43,14 +45,19 @@ export function spawnMarble(R: Rapier, world: World, b: MarbleBody, at: V3): Rig
   return body;
 }
 
-/** Air drag and rolling resistance for one step. Both push straight back against the motion. */
-export function applyLosses(body: RigidBody, b: MarbleBody, data: GameData, onSurface: boolean, surfaceRolling: number): number {
+/**
+ * Air drag, rolling resistance and cornering loss for one step. All push straight back against the motion.
+ * Cornering loss starts once the sideways force passes what any marble can hold, so it is nothing on a straight,
+ * little at a sensible speed, and steep for a marble that enters a curve too fast.
+ */
+export function applyLosses(body: RigidBody, b: MarbleBody, data: GameData, onSurface: boolean, surfaceRolling: number, bend: number, cornerLoss: number): number {
   const { airDrag, gravity, rollingFadeSpeed, stepsPerSecond } = data.physics;
   const v = body.linvel();
   const speed = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
   if (speed < 1e-6) return speed;
   let force = airDrag * speed * speed;
   if (onSurface) force += b.rollingResistance * surfaceRolling * b.mass * gravity * Math.min(1, speed / rollingFadeSpeed);
+  if (onSurface) force += cornerLoss * b.mass * Math.max(0, bend * speed * speed - data.physics.cornerFree);
   const k = -force / stepsPerSecond / speed;
   body.applyImpulse({ x: v.x * k, y: v.y * k, z: v.z * k }, true);
   return speed;

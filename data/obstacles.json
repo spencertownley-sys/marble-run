@@ -11,6 +11,8 @@
     "radiusCm": 0.45,
     "heightCm": 3.2,
     "poweredKick": 11,
-    "poweredCooldownSeconds": 0.25
+    "poweredForward": 0.8,
+    "poweredCooldownSeconds": 0.25,
+    "friction": 0.4
   }
 }

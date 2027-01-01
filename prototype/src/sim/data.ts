@@ -10,6 +10,8 @@ export interface StatsFile {
     rollingResistance: number[];
     friction: number[];
     restitution: number[];
+    /** Share of the sideways force beyond what a marble can hold that is lost as drag. Set by Grip. */
+    cornerLoss: number[];
   };
 }
 
@@ -33,10 +35,32 @@ export interface BoostDef {
   does: string;
   seconds?: number;
   massMultiplier?: number;
+  /** Tailwind: how fast the wind blows, and its pull in newtons for each unit of speed the marble is short of it. */
+  windSpeed?: number;
+  windForce?: number;
+  /** Bounce Save: the most it can push, in 10x-world newton seconds. */
+  push?: number;
+  /** Grip: the most sideways hold, in newtons, and the share of cornering loss it cancels. */
+  hold?: number;
+  cornerLossCut?: number;
+  /** Bounce Save: how hard a landing has to be, and the share of speed it aims to keep. */
+  hardLanding?: number;
+  keep?: number;
+  /** When the button glows. */
+  openRoadCm?: number;
+  clearAheadCm?: number;
+  slowerThan?: number;
+  leadCm?: number;
+  hardTurnDegrees?: number;
+  nearDrop?: number;
+  fasterThan?: number;
+  /** Doing less than this counts as wasted. */
+  wastedBelow?: number;
 }
 
 export interface BoostsFile {
   catchUp: { atLead: number; atMax: number; maxGapSeconds: number };
+  bots: { readingShare: number; reactionMin: number; reactionMax: number };
   list: BoostDef[];
 }
 
@@ -53,7 +77,10 @@ export interface ObstaclesFile {
     radiusCm: number;
     heightCm: number;
     poweredKick: number;
+    /** How much of the kick also goes down the course. */
+    poweredForward: number;
     poweredCooldownSeconds: number;
+    friction: number;
   };
 }
 
@@ -63,6 +90,8 @@ export interface PhysicsFile {
   marbleRadiusCm: number;
   airDrag: number;
   rollingFadeSpeed: number;
+  /** Sideways pull in a curve that any marble can hold without losing speed. */
+  cornerFree: number;
   /** Physics updates inside each game step. Rapier won't turn a ball more than about 43 degrees per update. */
   halfSteps: number;
   solverIterations: number;

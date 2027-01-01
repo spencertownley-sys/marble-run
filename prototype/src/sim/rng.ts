@@ -8,6 +8,12 @@ export class Rng {
     this.next();
   }
 
+  copy(): Rng {
+    const r = new Rng(0);
+    r.state = this.state;
+    return r;
+  }
+
   /** 0 up to but not including 1 */
   next(): number {
     this.state = (this.state + 0x6d2b79f5) | 0;

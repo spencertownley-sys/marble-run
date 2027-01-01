@@ -14,10 +14,15 @@ export interface Cursor {
   surface: string;
   /** Downhill direction at this spot. */
   dir: V3;
+  right: V3;
+  up: V3;
+  /** How sharply the channel turns here, per unit of length. Above zero turns right. */
+  bend: number;
 }
 
 export const newCursor = (): Cursor => ({
   section: 0, ring: 0, s: 0, lateral: 0, height: 0, onSurface: true, outside: false, surface: 'wood', dir: [1, 0, 0],
+  right: [0, 0, 1], up: [0, 1, 0], bend: 0,
 });
 
 const TOO_HIGH = cm(14);
@@ -47,6 +52,9 @@ export function locate(track: Track, cur: Cursor, x: number, y: number, z: numbe
     const side = sec.along[0] * sec.outward[2] - sec.along[2] * sec.outward[0];
     const k = (side > 0 ? 1 : -1) / Math.max(r, 1e-6);
     cur.dir = [dz * k, 0, -dx * k];
+    cur.right = [0, 0, 1];
+    cur.up = [0, 1, 0];
+    cur.bend = 0;
     return;
   }
 
@@ -82,4 +90,7 @@ export function locate(track: Track, cur: Cursor, x: number, y: number, z: numbe
   cur.outside = Math.abs(cur.lateral) > half + radius || cur.height < TOO_LOW || cur.height > TOO_HIGH;
   cur.surface = a.surface;
   cur.dir = a.t;
+  cur.right = a.right;
+  cur.up = a.up;
+  cur.bend = (b.t[0] * a.right[0] + b.t[1] * a.right[1] + b.t[2] * a.right[2]) / (b.s - a.s);
 }

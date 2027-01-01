@@ -11,6 +11,7 @@ export interface RawTrack {
   pieces: PieceData[];
   customPieces: unknown[];
   cameras: unknown[];
+  test?: { typicalSeconds: number };
 }
 
 const round = (v: number): number => Math.round(v * 1e5) / 1e5;

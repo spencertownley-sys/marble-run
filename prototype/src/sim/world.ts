@@ -42,7 +42,7 @@ function addPeg(R: Rapier, world: World, data: GameData, peg: Peg): void {
     R.ColliderDesc.cylinder(half, cm(data.obstacles.pegs.radiusCm))
       .setTranslation(...c)
       .setRotation({ x: q[0], y: q[1], z: q[2], w: q[3] })
-      .setFriction(data.surfaces.metal!.friction)
+      .setFriction(data.obstacles.pegs.friction)
       .setFrictionCombineRule(R.CoefficientCombineRule.Multiply)
       .setRestitution(0)
       .setRestitutionCombineRule(R.CoefficientCombineRule.Max),

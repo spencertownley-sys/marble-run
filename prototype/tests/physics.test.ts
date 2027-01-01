@@ -26,9 +26,9 @@ test('home-made sine and cosine match the real ones', () => {
 test('marble bodies come from their four stats, at 10x scale', () => {
   const b = marbleBody({ heft: 5, roll: 3, grip: 2, bounce: 1 }, data);
   expect(b.radius).toBeCloseTo(0.08, 10);
-  expect(b.mass).toBeCloseTo(8.0, 10); // 8 g at 10x length is 1000x the mass
+  expect(b.mass).toBeCloseTo(data.stats.levels.massGrams[4]!, 10); // grams at 10x length are 1000x the mass
   expect(b.rollingResistance).toBe(0.018);
-  expect(b.friction).toBe(0.25);
+  expect(b.friction).toBe(data.stats.levels.friction[1]);
   expect(b.restitution).toBe(0.25);
 });
 

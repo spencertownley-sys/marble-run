@@ -1,9 +1,19 @@
 {
   "catchUp": { "atLead": 1.0, "atMax": 1.25, "maxGapSeconds": 2.0 },
+  "bots": { "readingShare": 0.5, "reactionMin": 0.15, "reactionMax": 0.5 },
   "list": [
-    { "id": "tailwind", "name": "Tailwind", "starter": true, "does": "A push forward" },
-    { "id": "grip", "name": "Grip", "starter": true, "does": "Hold the surface", "seconds": 3.0 },
-    { "id": "bounce_save", "name": "Bounce Save", "starter": true, "does": "Next hard landing loses far less speed", "seconds": 4.0 },
+    {
+      "id": "tailwind", "name": "Tailwind", "starter": true, "does": "A push forward",
+      "seconds": 1.0, "windSpeed": 6.5, "windForce": 10, "openRoadCm": 50, "clearAheadCm": 6, "slowerThan": 4, "wastedBelow": 8
+    },
+    {
+      "id": "grip", "name": "Grip", "starter": true, "does": "Hold the surface",
+      "seconds": 1.0, "hold": 40, "cornerLossCut": 1, "leadCm": 38, "hardTurnDegrees": 120, "fasterThan": 5, "wastedBelow": 15
+    },
+    {
+      "id": "bounce_save", "name": "Bounce Save", "starter": true, "does": "Next hard landing loses far less speed",
+      "seconds": 1.25, "push": 20, "hardLanding": 6, "keep": 0.9, "nearDrop": 0.7, "wastedBelow": 1
+    },
     { "id": "anchor", "name": "Anchor", "starter": false, "does": "Heavier for a while", "seconds": 3.0, "massMultiplier": 1.6 },
     { "id": "featherweight", "name": "Featherweight", "starter": false, "does": "Lighter for a while", "seconds": 3.0, "massMultiplier": 0.6 },
     { "id": "gate_call", "name": "Gate Call", "starter": false, "does": "Flips the next junction" }

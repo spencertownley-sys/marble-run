@@ -1,8 +1,8 @@
 /** Moving and powered parts of the track. */
 import type { RigidBody, World } from '@dimforge/rapier3d-deterministic-compat';
 import type { GameData } from './data.ts';
-import { cross, dcos, dsin, mad, PI, quatFromAxes } from './dmath.ts';
-import type { Rapier } from './marble.ts';
+import { cross, dcos, dsin, mad, PI, quatFromAxes, type V3 } from './dmath.ts';
+import type { MarbleBody, Rapier } from './marble.ts';
 import { cm, type Peg, type Spinner } from './pieces.ts';
 
 /**
@@ -48,12 +48,12 @@ export function addSpinner(R: Rapier, world: World, data: GameData, spin: Spinne
 }
 
 /**
- * Powered pegs kick a marble away on contact. The kick is a fixed push,
- * so light marbles leave faster than heavy ones.
+ * Powered pegs kick a marble away and down the course on contact. The kick is a fixed push, so light
+ * marbles leave faster than heavy ones, and it grows with Bounce.
  */
-export function kickFromPegs(body: RigidBody, radius: number, pegs: readonly Peg[], data: GameData): boolean {
+export function kickFromPegs(body: RigidBody, b: MarbleBody, pegs: readonly Peg[], dir: V3, data: GameData): boolean {
   const o = data.obstacles.pegs;
-  const reach = radius + cm(o.radiusCm) + cm(0.05);
+  const reach = b.radius + cm(o.radiusCm) + cm(0.05);
   const p = body.translation();
   for (const peg of pegs) {
     const dx = p.x - peg.base[0], dy = p.y - peg.base[1], dz = p.z - peg.base[2];
@@ -62,8 +62,10 @@ export function kickFromPegs(body: RigidBody, radius: number, pegs: readonly Peg
     const fx = dx - h * peg.up[0], fy = dy - h * peg.up[1], fz = dz - h * peg.up[2];
     const d = Math.sqrt(fx * fx + fy * fy + fz * fz);
     if (d > reach || d < 1e-6) continue;
-    const k = o.poweredKick / d;
-    body.applyImpulse({ x: fx * k, y: fy * k, z: fz * k }, true);
+    const kick = (o.poweredKick * b.restitution) / data.stats.levels.restitution[2]!;
+    const k = kick / d;
+    const on = kick * o.poweredForward;
+    body.applyImpulse({ x: fx * k + dir[0] * on, y: fy * k + dir[1] * on, z: fz * k + dir[2] * on }, true);
     return true;
   }
   return false;
