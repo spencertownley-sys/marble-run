@@ -1,0 +1,7 @@
+{
+  "marbleWinPercent": { "min": 9.5, "max": 15.5 },
+  "clockOverRandomMaxPoints": 2,
+  "readingOverRandomPoints": { "min": 4, "max": 10 },
+  "full": { "marbleRaces": 4000, "runsPerSecond": 2000, "finalRaces": 4000, "clockFinalists": 3 },
+  "quick": { "marbleRaces": 160, "runsPerSecond": 48, "finalRaces": 240, "clockFinalists": 1 }
+}
