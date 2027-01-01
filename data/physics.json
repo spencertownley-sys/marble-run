@@ -1,0 +1,8 @@
+{
+  "stepsPerSecond": 240,
+  "gravity": 98.1,
+  "marbleRadiusCm": 0.8,
+  "airDrag": 0.263,
+  "rollingFadeSpeed": 0.05,
+  "solverIterations": 4
+}

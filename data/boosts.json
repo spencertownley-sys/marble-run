@@ -1,0 +1,11 @@
+{
+  "catchUp": { "atLead": 1.0, "atMax": 1.25, "maxGapSeconds": 2.0 },
+  "list": [
+    { "id": "tailwind", "name": "Tailwind", "starter": true, "does": "A push forward" },
+    { "id": "grip", "name": "Grip", "starter": true, "does": "Hold the surface", "seconds": 3.0 },
+    { "id": "bounce_save", "name": "Bounce Save", "starter": true, "does": "Next hard landing loses far less speed", "seconds": 4.0 },
+    { "id": "anchor", "name": "Anchor", "starter": false, "does": "Heavier for a while", "seconds": 3.0, "massMultiplier": 1.6 },
+    { "id": "featherweight", "name": "Featherweight", "starter": false, "does": "Lighter for a while", "seconds": 3.0, "massMultiplier": 0.6 },
+    { "id": "gate_call", "name": "Gate Call", "starter": false, "does": "Flips the next junction" }
+  ]
+}

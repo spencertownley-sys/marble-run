@@ -1,0 +1,9 @@
+{
+  "wood": { "friction": 1.0, "rolling": 1.0 },
+  "plastic": { "friction": 0.8, "rolling": 0.8 },
+  "metal": { "friction": 0.7, "rolling": 0.7 },
+  "damp_wood": { "friction": 0.6, "rolling": 1.0 },
+  "gravel": { "friction": 1.2, "rolling": 3.0 },
+  "dry_sand": { "friction": 1.1, "rolling": 4.0 },
+  "wet_sand": { "friction": 0.9, "rolling": 1.2 }
+}

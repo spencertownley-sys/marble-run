@@ -1,0 +1,16 @@
+{
+  "spinner": {
+    "armHalfLengthCm": 4.6,
+    "armHalfThicknessCm": 0.45,
+    "armHeightCm": 1.0,
+    "armMassGrams": 14,
+    "turnsPerSecond": 0.75,
+    "motorStrength": 90
+  },
+  "pegs": {
+    "radiusCm": 0.45,
+    "heightCm": 3.2,
+    "poweredKick": 11,
+    "poweredCooldownSeconds": 0.25
+  }
+}

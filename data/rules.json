@@ -1,0 +1,13 @@
+{
+  "racers": 8,
+  "stuckSeconds": 3.0,
+  "stuckDistanceCm": 1.5,
+  "nudgesBeforeReset": 2,
+  "resetsBeforeOut": 3,
+  "nudgeSpeed": 3.0,
+  "maxRaceSeconds": 120,
+  "deadHeatSeconds": 0.0005,
+  "photoFinishSeconds": 0.05,
+  "leadChangeHoldSeconds": 0.25,
+  "trackMinFinishRate": 0.95
+}
