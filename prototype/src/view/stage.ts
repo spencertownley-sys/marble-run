@@ -9,6 +9,7 @@ import { labelTexture, marbleTexture, ringTexture, woodTexture } from './texture
 import { buildTrackView, type TrackView } from './track-mesh.ts';
 
 const UP = new THREE.Vector3(0, 1, 0);
+const LABEL_WIDTH = 0.088;
 
 export class Stage {
   readonly renderer: THREE.WebGLRenderer;
@@ -16,8 +17,9 @@ export class Stage {
   readonly bounds = new THREE.Box3();
   readonly marbles: THREE.Mesh[] = [];
   private readonly labels: THREE.Sprite[] = [];
-  private readonly ring: THREE.Sprite;
-  private mine = -1;
+  /** One ring for each person: yellow, then white. */
+  private readonly rings: THREE.Sprite[];
+  private players: number[] = [];
   private readonly view: TrackView;
   private readonly sun = new THREE.DirectionalLight('#ffe2b8', 2.6);
   private readonly pose: number[] = [];
@@ -42,11 +44,14 @@ export class Stage {
     this.addTable();
     this.addLights();
     this.addMarbles(data);
-    this.ring = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringTexture(), depthTest: false, transparent: true }));
-    this.ring.scale.setScalar(cm(data.physics.marbleRadiusCm) * 3.4);
-    this.ring.renderOrder = 9;
-    this.ring.visible = false;
-    this.scene.add(this.ring);
+    this.rings = ['#f2b632', '#f6f3ec'].map((color) => {
+      const ring = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringTexture(color), depthTest: false, transparent: true }));
+      ring.scale.setScalar(cm(data.physics.marbleRadiusCm) * 3.4);
+      ring.renderOrder = 9;
+      ring.visible = false;
+      this.scene.add(ring);
+      return ring;
+    });
   }
 
   /** Puts everything where the recording says it was at `seconds`. */
@@ -61,7 +66,7 @@ export class Stage {
       thing.position.set(x, y, z);
       thing.quaternion.set(qx, qy, qz, qw).normalize();
       if (i < this.labels.length) this.labels[i]!.position.set(x, y + 0.2, z);
-      if (i === this.mine) this.ring.position.set(x, y, z);
+      this.rings[this.players.indexOf(i)]?.position.set(x, y, z);
     }
   }
 
@@ -75,10 +80,10 @@ export class Stage {
     bar.visible = open < 1;
   }
 
-  /** Rings the player's marble in yellow. */
-  setMine(i: number): void {
-    this.mine = i;
-    this.ring.visible = i >= 0;
+  /** Rings each person's marble. */
+  setPlayers(racers: number[]): void {
+    this.players = racers;
+    this.rings.forEach((r, k) => { r.visible = k < racers.length; });
   }
 
   setLabels(on: boolean): void {
@@ -87,7 +92,23 @@ export class Stage {
 
   hideMarble(i: number, hidden: boolean): void {
     this.marbles[i]!.visible = this.labels[i]!.visible = !hidden;
-    if (i === this.mine) this.ring.visible = !hidden;
+    const ring = this.rings[this.players.indexOf(i)];
+    if (ring) ring.visible = !hidden;
+  }
+
+  /** Keeps the name signs one size on screen, however far the camera zooms in. */
+  fitLabels(fov: number): void {
+    const k = Math.tan(THREE.MathUtils.degToRad(fov / 2)) / Math.tan(THREE.MathUtils.degToRad(20));
+    for (const l of this.labels) l.scale.set(LABEL_WIDTH * k, LABEL_WIDTH * k * 0.25, 1);
+  }
+
+  /** Draws with the name signs off, and without the marble the camera is riding on, then puts everything back. */
+  drawWithout(signs: boolean, rider: number | null, draw: () => void): void {
+    const own = rider === null ? [] : [this.marbles[rider]!, this.labels[rider]!, ...this.rings.slice(this.players.indexOf(rider), this.players.indexOf(rider) + 1)];
+    const off: THREE.Object3D[] = [...(signs ? this.labels : []), ...own].filter((o) => o.visible);
+    for (const o of off) o.visible = false;
+    draw();
+    for (const o of off) o.visible = true;
   }
 
   /** Keeps the sharp part of the shadows on the action. */
@@ -108,7 +129,7 @@ export class Stage {
       const label = new THREE.Sprite(
         new THREE.SpriteMaterial({ map: labelTexture(def.name, def.look.base), sizeAttenuation: false, depthTest: false, transparent: true }),
       );
-      label.scale.set(0.088, 0.022, 1);
+      label.scale.set(LABEL_WIDTH, LABEL_WIDTH * 0.25, 1);
       label.center.set(0.5, 0);
       label.renderOrder = 10;
       this.labels.push(label);

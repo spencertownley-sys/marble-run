@@ -80,6 +80,9 @@ export interface Player {
   boosts: string[];
 }
 
+/** A boost button's state, plus whether a finished boost did nothing. */
+export type ButtonView = BoostView & { wasted: boolean };
+
 export interface HudState {
   phase: Phase;
   seconds: number;
@@ -87,7 +90,7 @@ export interface HudState {
   /** Seconds behind the leader, by racer. */
   gaps: number[];
   /** Each player's buttons, in the order of `players`. Null once that player has finished. */
-  boosts: (BoostView[] | null)[];
+  boosts: (ButtonView[] | null)[];
   windows: WindowFrame[];
   cameraName: string;
   /** Whole seconds left before the drop, or null. */

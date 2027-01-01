@@ -1,162 +1,179 @@
 import RAPIER from '@dimforge/rapier3d-deterministic-compat';
 import './ui/style.css';
+import type { HudActions, Player, ViewState } from './app/contract.ts';
+import { Session } from './app/session.ts';
 import { gameData, trackText } from './game-data.ts';
 import { boostOf, PLAYABLE } from './sim/boosts.ts';
-import { Bots, computerRacers } from './sim/bots.ts';
-import { Race } from './sim/race.ts';
 import { loadTrack } from './sim/track.ts';
-import { clockText, Hud } from './ui/hud.ts';
-import type { Choice } from './ui/setup.ts';
-import { CAMERA_NAMES, Cameras, type CameraMode } from './view/cameras.ts';
+import { Hud } from './ui/hud.ts';
+import { Broadcast } from './view/broadcast.ts';
 import { Stage } from './view/stage.ts';
 
 /**
- * For checking the game: ?seed=5 picks the race, ?at=12 freezes it at 12 seconds, ?cam=free picks a camera,
- * ?auto lets the computer press your buttons, ?marble=gecko&boosts=grip,tailwind makes the picks.
+ * For checking the game: ?seed=5 picks the race, ?at=12 plays to 12 seconds and freezes, ?auto lets the computer
+ * press your buttons, ?marble=gecko&boosts=grip,tailwind makes the picks, ?two adds a second player,
+ * ?layout=big starts with the main view only.
  */
 const params = new URLSearchParams(location.search);
 const GATE_SECONDS = 0.18;
+/** Player 1 then player 2, each with two boosts. */
+const KEYS = [['1', '2'], ['9', '0']];
+
+const randomSeed = (): number => crypto.getRandomValues(new Uint32Array(1))[0]! % 1_000_000;
+
+function firstPlayers(): Player[] {
+  const marble = Math.max(0, gameData.marbles.findIndex((m) => m.id === params.get('marble')));
+  const asked = (params.get('boosts') ?? '').split(',').filter((id) => PLAYABLE.includes(id)).slice(0, 2);
+  const players: Player[] = [{ marble, boosts: asked.length === 2 ? asked : ['tailwind', 'grip'] }];
+  if (params.has('two')) players.push({ marble: (marble + 3) % gameData.marbles.length, boosts: ['grip', 'bounce_save'] });
+  return players;
+}
 
 async function start(host: HTMLElement): Promise<void> {
   await Promise.all([RAPIER.init(), document.fonts.load('600 40px "Barlow Condensed"')]);
   const track = loadTrack(trackText, gameData);
+  const players = firstPlayers();
+  const session = new Session(RAPIER, gameData, track, players, params.has('auto'));
   const stage = new Stage(host, gameData, track);
-  const cams = new Cameras(stage);
-  const hud = new Hud(host, gameData.marbles, PLAYABLE.map((id) => boostOf(gameData, id)));
-  const choice: Choice = {
-    marble: Math.max(0, gameData.marbles.findIndex((m) => m.id === params.get('marble'))),
-    boosts: params.get('boosts')?.split(',').slice(0, 2) ?? ['tailwind', 'grip'],
-  };
-
-  let race: Race;
-  let bots: Bots;
-  let seconds = 0;
-  let phase: 'ready' | 'racing' | 'over' = 'ready';
+  const firstSeed = params.has('seed') ? Number(params.get('seed')) : randomSeed();
+  const broadcast = new Broadcast(stage, track, firstSeed);
   let frozen = false;
+  let cardShown = false;
 
-  /** Sets up a race. Everyone but the player is a computer racer, and the seed decides how they play. */
-  const load = (seed: number): void => {
-    race?.dispose();
-    const field = computerRacers(gameData, seed);
-    const me = field[choice.marble]!;
-    const racers = field.map((r) => (r === me ? { name: r.name, marble: r.marble, boosts: [...choice.boosts] } : r));
-    bots = new Bots(gameData, seed, field.map((r) => ({ habit: r !== me ? r.habit : params.has('auto') ? 'reading' : 'none' })), track.typicalSeconds);
-    stage.setMine(choice.marble);
-    hud.setMine(choice.marble);
-    race = new Race(RAPIER, gameData, track, { seed, racers, record: true });
-    seconds = 0;
-    racers.forEach((_, i) => stage.hideMarble(i, false));
+  const fresh = (): void => {
+    stage.setPlayers(players.map((p) => p.marble));
     stage.setGate(0);
-    cams.cut();
-    stage.setLabels(false);
+    gameData.marbles.forEach((_, i) => stage.hideMarble(i, false));
+    broadcast.reset(session.race.setup.seed);
+    cardShown = false;
   };
-  const randomSeed = (): number => crypto.getRandomValues(new Uint32Array(1))[0]! % 1_000_000;
+  const actions: HudActions = {
+    drop: () => {
+      session.drop();
+      fresh();
+      hud.hideCard();
+    },
+    again: () => {
+      session.drop(randomSeed());
+      fresh();
+      hud.hideCard();
+    },
+    change: () => {
+      session.load(randomSeed());
+      fresh();
+      hud.showSetup(track.name, players);
+    },
+    boost: (player, slot) => {
+      if (!frozen) session.press(player, slot);
+    },
+    picked: () => stage.setPlayers(players.map((p) => p.marble)),
+    nextCamera: () => broadcast.next(),
+    cycleLayout: () => broadcast.cycleLayout(),
+    swap: (i) => broadcast.swap(i),
+    skipPhoto: () => session.skipPhoto(),
+  };
+  const hud = new Hud(host, gameData.marbles, PLAYABLE.map((id) => boostOf(gameData, id)), actions);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+    KEYS.forEach((keys, player) => {
+      if (keys.includes(e.key)) actions.boost(player, keys.indexOf(e.key));
+    });
+    if (e.key === 'c' || e.key === 'C') actions.nextCamera();
+    if (e.key === 'v' || e.key === 'V') actions.cycleLayout();
+    if (e.key === 'Escape') actions.skipPhoto();
+  });
   const resize = (): void => {
     stage.renderer.setSize(window.innerWidth, window.innerHeight);
-    cams.camera.aspect = window.innerWidth / window.innerHeight;
-    cams.camera.updateProjectionMatrix();
+    broadcast.resize(window.innerWidth, window.innerHeight);
   };
-
-  hud.onDrop = () => {
-    // The lane draw and the computer racers' plans come from the seed, so the marble pick can change after the line-up shows.
-    load(phase === 'over' ? randomSeed() : race.setup.seed);
-    phase = 'racing';
-    stage.setLabels(true);
-    hud.hideCard();
-  };
-  const nextCamera = (): void => {
-    cams.next();
-    hud.camera(CAMERA_NAMES[cams.mode]);
-  };
-  hud.onCamera = nextCamera;
-  const press = (slot: number): void => {
-    if (phase === 'racing' && !frozen && race.statusOf(choice.marble) === 'racing') race.press(choice.marble, slot);
-  };
-  hud.onBoost = press;
-  hud.onPick = () => stage.setMine(choice.marble);
-  const setUp = (): void => {
-    phase = 'ready';
-    load(randomSeed());
-    hud.showSetup(track.name, choice);
-  };
-  /** One line for each boost: when it went, and how it turned out. */
-  const notes = (): string[] => choice.boosts.map((id, slot) => {
-    const mine = (type: string) => race.events.find((e) => e.type === type && e.racer === choice.marble && e.value === slot);
-    const used = mine('boost_used');
-    const name = hud.nameOf(id);
-    if (!used) return `${name}: never used`;
-    return `${name} at ${clockText(used.t)}: ${mine('boost_wasted') ? 'wasted' : 'it kicked in'}`;
-  });
   window.addEventListener('resize', resize);
-  window.addEventListener('keydown', (e) => {
-    if (e.repeat) return;
-    if (e.key === 'c' || e.key === 'C') nextCamera();
-    if (e.key === '1' || e.key === '2') press(Number(e.key) - 1);
-  });
+
+  const view = (dt: number): ViewState => {
+    const { race } = session;
+    return {
+      phase: session.phase,
+      seconds: session.seconds,
+      dt,
+      order: race.standings(),
+      racers: gameData.marbles.map((_, i) => ({
+        speed: race.speedOf(i),
+        progress: race.progressOf(i),
+        heading: race.headingOf(i),
+        inBowl: race.inBowl(i),
+        racing: race.statusOf(i) === 'racing',
+        gap: race.gapSeconds(i),
+        boosting: race.slots(i).some((s) => s.left > 0),
+      })),
+      players: players.map((p) => p.marble),
+      events: session.newEvents(),
+      photo: session.photo,
+    };
+  };
+  /** Moves the race, the marbles and the cameras on together. */
+  const advance = (dt: number): void => {
+    session.advance(dt);
+    const { race, phase, seconds } = session;
+    // Once the race is over, hold the last moment the physics reached.
+    stage.show(race, Math.min(seconds, race.time));
+    stage.setLabels(phase !== 'setup');
+    stage.setGate(phase === 'setup' || phase === 'countdown' ? 0 : Math.min(1, seconds / GATE_SECONDS));
+    race.results().forEach((r) => stage.hideMarble(r.racer, r.status === 'out'));
+    broadcast.update(view(dt));
+  };
+  const showWords = (): void => {
+    const { race, phase, photo } = session;
+    const results = race.results();
+    hud.update({
+      phase,
+      seconds: phase === 'over' ? race.time : session.seconds,
+      results,
+      gaps: gameData.marbles.map((_, i) => race.gapSeconds(i)),
+      boosts: players.map((_, i) => session.buttons(i)),
+      windows: broadcast.windows,
+      cameraName: broadcast.mainName,
+      countdown: session.countdown,
+    });
+    const name = (i: number): string => gameData.marbles[i]!.name;
+    hud.showPhoto(photo && { names: [name(photo[0]), name(photo[1])], margin: session.photoMargin });
+    if (phase === 'over' && !cardShown) {
+      cardShown = true;
+      hud.showResults({ results, players, notes: players.map((_, i) => session.notes(i)), margin: session.margin });
+    }
+  };
 
   resize();
-  load(params.has('seed') ? Number(params.get('seed')) : randomSeed());
-  if (params.has('cam')) cams.set(params.get('cam') as CameraMode);
-  hud.camera(CAMERA_NAMES[cams.mode]);
-  hud.showSetup(track.name, choice);
-
-  /** Runs the physics just far enough to cover the moment on screen. */
-  const advance = (dt: number): void => {
-    seconds += dt;
-    while (!race.done && race.time < seconds) {
-      bots.act(race);
-      race.step();
-    }
-    stage.show(race, seconds);
-    stage.setGate(Math.min(1, seconds / GATE_SECONDS));
-    race.results().forEach((r) => stage.hideMarble(r.racer, r.status === 'out'));
-  };
-
-  const follow = (dt: number): void => {
-    const order = race.standings();
-    const star = cams.mode === 'pack' ? order[0]! : choice.marble;
-    cams.update(dt, {
-      order,
-      star,
-      heading: race.headingOf(star),
-      finishHeading: track.checkpoints[track.checkpoints.length - 1]!.ring.t,
-      bowl: race.inBowl(star) || (cams.mode === 'pack' && race.inBowl(order[1]!)),
-      starHome: race.statusOf(star) !== 'racing',
-    });
-  };
+  session.load(firstSeed);
+  fresh();
+  hud.showSetup(track.name, players);
+  if (params.get('layout') === 'big') broadcast.cycleLayout();
 
   if (params.has('at')) {
-    hud.onDrop();
-    frozen = true;
+    actions.drop();
     const until = Number(params.get('at'));
-    while (seconds < until && !race!.done) {
-      advance(1 / 60);
-      follow(1 / 60);
-    }
+    while (session.phase !== 'over' && (session.phase === 'countdown' || session.seconds < until)) advance(1 / 60);
+    frozen = session.phase !== 'over';
   }
 
   let last = performance.now();
   const frame = (now: number): void => {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
-    if (phase === 'racing' && !frozen) advance(dt);
-    else stage.show(race, seconds);
-    if (phase === 'racing' && race.done) {
-      phase = 'over';
-      hud.showResults(race.results(), choice.marble, notes(), setUp);
-    }
-    const results = race.results();
-    if (phase === 'ready') cams.lineUp();
-    else if (!frozen) follow(dt);
-    stage.lightAt(cams.lookingAt);
-    hud.showBoosts(race.boosts(choice.marble), phase === 'racing' && race.statusOf(choice.marble) === 'racing');
-    hud.update(results, phase === 'over' ? race.time : seconds, phase);
-    stage.renderer.render(stage.scene, cams.camera);
+    if (!frozen) advance(dt);
+    showWords();
+    broadcast.render();
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
   // Lets the browser check compare this race with the same one in Node.
-  Object.assign(window, { marbleRun: { fingerprint: () => race.recording?.hash(), state: () => ({ phase, seconds, done: race.done }) } });
+  Object.assign(window, {
+    marbleRun: {
+      fingerprint: () => session.race.recording?.hash(),
+      state: () => ({ phase: session.phase, seconds: session.seconds, done: session.race.done }),
+      tick: (dt: number) => advance(dt),
+    },
+  });
 }
 
 const app = document.querySelector<HTMLElement>('#app')!;

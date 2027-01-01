@@ -111,3 +111,17 @@ test('racing again with a new seed draws a new race', () => {
   expect(s.race.gateOrder).not.toEqual(lanes);
   s.race.dispose();
 });
+
+test('a boost that did nothing says so on its button, and buttons go once a marble is home', () => {
+  const s = start(one(), 2);
+  expect(s.buttons(0)!.map((b) => b.ready)).toEqual([false, false]);
+  play(s, 1 / 60, (x) => x.phase === 'racing');
+  s.advance(0.3);
+  s.press(0, 1); // Grip on a straight
+  const grip = () => s.buttons(0)?.[1];
+  play(s, 1 / 60, () => !grip() || !grip()!.active);
+  expect(grip()).toMatchObject({ used: true, active: false, wasted: true });
+  play(s, 1 / 30);
+  expect(s.buttons(0)).toBeNull();
+  s.race.dispose();
+});

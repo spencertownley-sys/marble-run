@@ -8,7 +8,7 @@ import type { GameData } from '../sim/data.ts';
 import { Race } from '../sim/race.ts';
 import type { RaceEvent } from '../sim/recorder.ts';
 import type { Track } from '../sim/track.ts';
-import type { BoostNote, Phase, Player } from './contract.ts';
+import type { BoostNote, ButtonView, Phase, Player } from './contract.ts';
 
 const COUNTDOWN = 3;
 /** World meters before the line where we look ahead for a photo finish. About 0.4 seconds at racing speed. */
@@ -124,6 +124,15 @@ export class Session {
     const fresh = this.race.events.slice(this.seen);
     this.seen = this.race.events.length;
     return fresh;
+  }
+
+  /** A player's buttons, or null once their marble is home. */
+  buttons(player: number): ButtonView[] | null {
+    const { marble } = this.players[player]!;
+    if (this.phase === 'setup' || this.phase === 'over' || this.race.statusOf(marble) !== 'racing') return null;
+    const notes = this.notes(player);
+    // Nothing is good or bad before the gate opens.
+    return this.race.boosts(marble).map((v, k) => ({ ...v, ready: v.ready && this.phase !== 'countdown', wasted: notes[k]!.wasted }));
   }
 
   /** When each of a player's boosts went, and whether it did anything. */
