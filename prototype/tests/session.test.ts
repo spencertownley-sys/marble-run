@@ -125,3 +125,31 @@ test('a boost that did nothing says so on its button, and buttons go once a marb
   expect(s.buttons(0)).toBeNull();
   s.race.dispose();
 });
+
+test('a boost still running when the last marble finishes is judged like any other', () => {
+  const s = start(one(), 2);
+  // Hold Grip back until this marble is about to finish last of all, where a straight gives it nothing to do.
+  play(s, 1 / 60, (x) => x.phase === 'racing');
+  while (s.race.results().filter((r) => r.status === 'racing').length > 1) s.advance(1 / 60);
+  const last = s.race.results().find((r) => r.status === 'racing')!.racer;
+  s.players[0]!.marble = last;
+  s.race.slots(last).forEach((slot) => Object.assign(slot, { id: 'grip', used: true, left: 1, did: 0 }));
+  s.players[0]!.boosts = ['grip', 'grip'];
+  play(s, 1 / 60);
+  expect(s.race.slots(last)[0]!.left).toBeGreaterThan(0);
+  expect(s.notes(0).map((n) => n.wasted)).toEqual([true, true]);
+  s.race.dispose();
+});
+
+test('looking ahead stops once second place is too far back for a photo finish', () => {
+  // The copy runs in one frame, so a long look is a visible hitch.
+  let longest = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    const s = start(one(), seed);
+    play(s, 1 / 60, (x) => x.margin !== null || x.phase === 'over');
+    longest = Math.max(longest, s.lookedFor);
+    s.race.dispose();
+  }
+  expect(longest).toBeGreaterThan(0);
+  expect(longest).toBeLessThan(0.8);
+});

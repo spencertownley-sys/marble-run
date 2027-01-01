@@ -26,6 +26,7 @@ test('the message carries the answer, results and boost timing', () => {
     'Want to go again? Yes',
     'Best or worst moment: the peg field',
     'From: Sam',
+    'Build: not built',
     'Races on this computer: 2',
     'Race 1, top two 0.250 s apart',
     '  Steady: 2nd, 28.750 s (0.250 behind). Grip at 0:05.5 worked. Tailwind never used',
@@ -56,14 +57,25 @@ test('a long session keeps its race count and true race numbers', () => {
   expect(text).not.toContain('Race 15,');
 });
 
-test('asks once, after the third race', () => {
+test('asks after every third race until someone answers', () => {
   const saved = nothingSaved();
   const race = raceLog(card(1), marbles, nameOf);
-  const asked = [1, 2, 3].map(() => { addRace(saved, race); return shouldAsk(saved); });
-  expect(asked).toEqual([false, false, true]);
-  saved.asked = true;
-  addRace(saved, race);
+  const asked = [1, 2, 3, 4, 5, 6].map(() => { addRace(saved, race); return shouldAsk(saved); });
+  expect(asked).toEqual([false, false, true, false, false, true]);
+  saved.answers.push({ again: 'Yes', moment: '', name: '' });
+  for (let i = 0; i < 3; i++) addRace(saved, race);
   expect(shouldAsk(saved)).toBe(false);
+});
+
+test('each build keeps its own numbers and says which it is', () => {
+  const kept = new Map<string, string>();
+  const store = { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) };
+  const saved = nothingSaved();
+  addRace(saved, raceLog(card(1), marbles, nameOf));
+  save(saved, store, 'build A');
+  expect(load(store, 'build B')).toEqual(nothingSaved());
+  expect(load(store, 'build A')).toEqual(saved);
+  expect(feedbackText({ again: 'Yes', moment: '', name: '' }, saved)).toContain('\nBuild: ');
 });
 
 test('saving survives a reload, and a browser that refuses is fine', () => {

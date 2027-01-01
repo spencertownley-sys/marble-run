@@ -1,4 +1,5 @@
 /** What a friend's feedback says, and where it is kept. Nothing here is ever sent anywhere: the friend pastes it to Spencer. */
+import { BUILD } from '../app/build.ts';
 import type { FinalCard } from '../app/contract.ts';
 import type { MarbleDef } from '../sim/data.ts';
 import { clockText, ordinal } from './format.ts';
@@ -37,17 +38,16 @@ export interface Saved {
   played: number;
   /** The latest ones in full, oldest first. */
   races: RaceLog[];
-  /** The one-time question has been shown, or answered without it. */
-  asked: boolean;
   answers: Answer[];
 }
 
 const KEEP_RACES = 20;
 const SHOW_RACES = 10;
-const ASK_AFTER = 3;
-const STORE_KEY = 'marble-run-feedback';
+const ASK_EVERY = 3;
+/** Every HTML file opened from disk can share one store, so each build keeps its own. */
+const keyFor = (build: string): string => `marble-run-feedback ${build}`;
 
-export const nothingSaved = (): Saved => ({ played: 0, races: [], asked: false, answers: [] });
+export const nothingSaved = (): Saved => ({ played: 0, races: [], answers: [] });
 
 /** The parts of a finished race worth telling Spencer. */
 export function raceLog(card: FinalCard, marbles: MarbleDef[], nameOf: (boost: string) => string): RaceLog {
@@ -71,8 +71,8 @@ export function addRace(saved: Saved, race: RaceLog): void {
   saved.races = [...saved.races, race].slice(-KEEP_RACES);
 }
 
-/** True once, after the third race. */
-export const shouldAsk = (saved: Saved): boolean => !saved.asked && saved.played >= ASK_AFTER;
+/** True after every third race, until someone answers. */
+export const shouldAsk = (saved: Saved): boolean => saved.answers.length === 0 && saved.played > 0 && saved.played % ASK_EVERY === 0;
 
 /** The message a friend copies. Plain text, so it pastes anywhere. */
 export function feedbackText(answer: Answer, saved: Saved): string {
@@ -81,7 +81,7 @@ export function feedbackText(answer: Answer, saved: Saved): string {
   const name = oneLine(answer.name);
   if (moment) lines.push(`Best or worst moment: ${moment}`);
   if (name) lines.push(`From: ${name}`);
-  lines.push(`Races on this computer: ${saved.played}`);
+  lines.push(`Build: ${BUILD}`, `Races on this computer: ${saved.played}`);
   const shown = saved.races.slice(-SHOW_RACES);
   const first = saved.played - shown.length + 1;
   if (first > 1 && shown.length > 0) lines.push(`The last ${shown.length}:`);
@@ -113,21 +113,21 @@ const browserStore = (): Storage | null => {
   }
 };
 
-export function load(store: Pick<Storage, 'getItem'> | null = browserStore()): Saved {
+export function load(store: Pick<Storage, 'getItem'> | null = browserStore(), build = BUILD): Saved {
   try {
-    const raw = JSON.parse(store?.getItem(STORE_KEY) ?? 'null') as Partial<Saved> | null;
+    const raw = JSON.parse(store?.getItem(keyFor(build)) ?? 'null') as Partial<Saved> | null;
     if (!raw || typeof raw.played !== 'number' || !Array.isArray(raw.races) || !Array.isArray(raw.answers)) return nothingSaved();
-    return { played: raw.played, races: raw.races, asked: raw.asked === true, answers: raw.answers };
+    return { played: raw.played, races: raw.races, answers: raw.answers };
   } catch {
     return nothingSaved();
   }
 }
 
 /** Returns false if the browser won't keep it. The game carries on from memory. */
-export function save(saved: Saved, store: Pick<Storage, 'setItem'> | null = browserStore()): boolean {
+export function save(saved: Saved, store: Pick<Storage, 'setItem'> | null = browserStore(), build = BUILD): boolean {
   try {
     if (!store) return false;
-    store.setItem(STORE_KEY, JSON.stringify(saved));
+    store.setItem(keyFor(build), JSON.stringify(saved));
     return true;
   } catch {
     return false;

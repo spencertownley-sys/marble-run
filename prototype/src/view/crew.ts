@@ -72,6 +72,11 @@ export class Crew {
     return this.main.shot && eyeOf(this.main.shot);
   }
 
+  /** The player asked for the next camera. Only the race has any to choose from, and a press is never saved for later. */
+  next(): void {
+    if (this.phase === 'racing' || this.phase === 'over') this.director.next();
+  }
+
   /** Puts a window's shot on the main view and the main shot in the window. */
   swap(index: number): void {
     const unit = this.units[index];

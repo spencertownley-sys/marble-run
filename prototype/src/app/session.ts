@@ -3,6 +3,7 @@
  * It decides how fast time runs on screen. It never changes what happens in the race.
  */
 import type { Rapier } from '../sim/marble.ts';
+import { boostOf, wasWasted } from '../sim/boosts.ts';
 import { Bots, computerRacers, type Habit } from '../sim/bots.ts';
 import type { GameData } from '../sim/data.ts';
 import { Race } from '../sim/race.ts';
@@ -39,6 +40,8 @@ export class Session {
   private photoFor = 0;
   private heldFor = 0;
   private seen = 0;
+  /** The longest look ahead so far, in race seconds. */
+  lookedFor = 0;
 
   /** `auto` lets the computer press the players' buttons, for checking. */
   constructor(R: Rapier, data: GameData, track: Track, players: Player[], auto = false) {
@@ -139,8 +142,11 @@ export class Session {
   notes(player: number): BoostNote[] {
     const { marble, boosts } = this.players[player]!;
     return boosts.map((boost, slot) => {
+      // The race stops with the last marble, so a boost still running then was never judged.
+      const s = this.race.slots(marble)[slot];
+      const unjudged = this.race.done && s !== undefined && s.used && s.left > 0 && wasWasted(s, boostOf(this.data, s.id));
       const find = (type: string): RaceEvent | undefined => this.race.events.find((e) => e.type === type && e.racer === marble && e.value === slot);
-      return { boost, at: find('boost_used')?.t ?? null, wasted: find('boost_wasted') !== undefined };
+      return { boost, at: find('boost_used')?.t ?? null, wasted: unjudged || find('boost_wasted') !== undefined };
     });
   }
 
@@ -166,20 +172,26 @@ export class Session {
   private lookAhead(): void {
     const copy = this.race.fork();
     const bots = this.bots.fork();
-    const home = (place: number): boolean => copy.results()[place]!.seconds !== null;
-    const limit = copy.time + 3;
-    while (!copy.done && copy.time < limit && !(home(0) && home(1))) {
+    const close = this.data.rules.photoFinishSeconds;
+    const from = copy.time;
+    // Settled once second place is home, or too late to be close. It all runs in one frame, so stop as soon as we can.
+    const settled = (): boolean => {
+      const [first, second] = copy.results();
+      return first!.seconds !== null && (second!.seconds !== null || copy.time > first!.seconds + close);
+    };
+    while (!copy.done && copy.time < from + 3 && !settled()) {
       bots.act(copy);
       copy.step();
     }
     const [a, b] = copy.results();
-    const close = a!.seconds !== null && b!.seconds !== null && b!.seconds - a!.seconds <= this.data.rules.photoFinishSeconds;
+    const photo = a!.seconds !== null && b!.seconds !== null && b!.seconds - a!.seconds <= close;
+    this.lookedFor = Math.max(this.lookedFor, copy.time - from);
     copy.dispose();
-    this.photo = close ? [a!.racer, b!.racer] : null;
-    if (close && this.phase !== 'photo') {
+    this.photo = photo ? [a!.racer, b!.racer] : null;
+    if (photo && this.phase !== 'photo') {
       this.phase = 'photo';
       this.photoFor = this.heldFor = 0;
-    } else if (!close && this.phase === 'photo') {
+    } else if (!photo && this.phase === 'photo') {
       this.phase = 'racing';
     }
   }

@@ -5,7 +5,7 @@ import type { V3 } from '../src/sim/dmath.ts';
 import { loadTrack } from '../src/sim/track.ts';
 import { Crew } from '../src/view/crew.ts';
 import { Director, opposite, RULES, type Facing, type Lens, type OnAir, type Option } from '../src/view/director.ts';
-import { Budget, windowBoxes } from '../src/view/layout.ts';
+import { Budget, windowBoxes, windowsFor } from '../src/view/layout.ts';
 import { Sight } from '../src/view/sight.ts';
 import { placeTrackside, samplesOf } from '../src/view/trackside.ts';
 import { loadTrackText } from '../tools/node-data.ts';
@@ -151,19 +151,69 @@ describe('the player at the controls', () => {
   });
 });
 
-test('windows are given up when frames stay slow, and hidden tabs do not count', () => {
-  const b = new Budget();
-  for (let i = 0; i < 300; i++) b.watch(1 / 60);
-  b.watch(5);
-  expect(b.allowed).toBe(2);
-  // Good frames from just before can share the first two seconds, so the first drop may take up to four.
-  const slow = (seconds: number): void => { for (let t = 0; t < seconds; t += 0.03) b.watch(0.03); };
-  slow(0.9);
-  expect(b.allowed).toBe(2);
-  slow(3);
-  expect(b.allowed).toBe(1);
-  slow(2.1);
-  expect(b.allowed).toBe(0);
+describe('when the computer is slow', () => {
+  const run = (b: Budget, seconds: number, dt: number | (() => number)): void => {
+    for (let t = 0; t < seconds; t += typeof dt === 'number' ? dt : dt()) b.watch(typeof dt === 'number' ? dt : dt());
+  };
+
+  test('good frames and hidden tabs change nothing', () => {
+    const b = new Budget(2);
+    run(b, 10, 1 / 60);
+    b.watch(5);
+    expect([b.ratio, b.allowed]).toEqual([2, 2]);
+  });
+
+  test('the picture gets softer before any window goes', () => {
+    const b = new Budget(2);
+    // Each step down in sharpness really does help here.
+    run(b, 12, () => ({ 2: 0.05, 1.5: 0.035, 1: 0.02 })[b.ratio]!);
+    expect([b.ratio, b.allowed]).toEqual([1, 2]);
+  });
+
+  test('a screen held at 30 frames a second keeps its sharpness and both windows', () => {
+    const b = new Budget(2);
+    run(b, 30, 1 / 30);
+    expect([b.ratio, b.allowed]).toEqual([2, 2]);
+  });
+
+  test('windows go one at a time if it is still very slow, but never below the number needed', () => {
+    const b = new Budget(1);
+    run(b, 2.1, 0.06);
+    expect(b.allowed).toBe(1);
+    run(b, 2.1, 0.06);
+    expect(b.allowed).toBe(0);
+  });
+
+  test('what it learned lasts into the next race', () => {
+    const b = new Budget(1);
+    run(b, 2.1, 0.06);
+    b.restart();
+    expect(b.allowed).toBe(1);
+  });
+});
+
+test('two players always have both windows, whatever the layout or speed', () => {
+  expect(windowsFor('broadcast', 2, 1)).toBe(2);
+  expect(windowsFor('broadcast', 1, 1)).toBe(1);
+  expect(windowsFor('big', 2, 1)).toBe(0);
+  expect(windowsFor('big', 2, 2)).toBe(2);
+  expect(windowsFor('broadcast', 0, 2)).toBe(2);
+});
+
+test('camera presses before the drop or during a photo finish are not saved up', () => {
+  const marbles = data.marbles.map(() => ({ position: new THREE.Vector3() }));
+  const race = newRace(track, 1);
+  race.positions().forEach((p, i) => marbles[i]!.position.set(...p));
+  const racers = data.marbles.map((_, i) => racer(race.progressOf(i), { heading: race.headingOf(i) }));
+  const play = (presses: number): string => {
+    const crew = new Crew({ marbles }, track, 1);
+    crew.update(stateOf(racers, { phase: 'countdown' }));
+    for (let i = 0; i < presses; i++) crew.next();
+    crew.update(stateOf(racers));
+    return `${crew.director.shot!.lens} ${crew.director.manual}`;
+  };
+  expect(play(3)).toBe(play(0));
+  race.dispose();
 });
 
 test('windows are 16:9, on screen, and clear of the buttons and the camera name', () => {

@@ -1,6 +1,7 @@
 import RAPIER from '@dimforge/rapier3d-deterministic-compat';
 import './ui/style.css';
 import type { HudActions, Player, ViewState } from './app/contract.ts';
+import { commandOf } from './app/keys.ts';
 import { Session } from './app/session.ts';
 import { gameData, trackText } from './game-data.ts';
 import { boostOf, PLAYABLE } from './sim/boosts.ts';
@@ -16,8 +17,8 @@ import { Stage } from './view/stage.ts';
  */
 const params = new URLSearchParams(location.search);
 const GATE_SECONDS = 0.18;
-/** Player 1 then player 2, each with two boosts. */
-const KEYS = [['1', '2'], ['9', '0']];
+/** The longest jump between frames, in seconds. A slow computer drops frames, never race time. A hidden tab pauses. */
+const LONGEST_FRAME = 0.25;
 
 const randomSeed = (): number => crypto.getRandomValues(new Uint32Array(1))[0]! % 1_000_000;
 
@@ -77,16 +78,15 @@ async function start(host: HTMLElement): Promise<void> {
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-    KEYS.forEach((keys, player) => {
-      if (keys.includes(e.key)) actions.boost(player, keys.indexOf(e.key));
-    });
-    if (e.key === 'c' || e.key === 'C') actions.nextCamera();
-    if (e.key === 'v' || e.key === 'V') actions.cycleLayout();
-    if (e.key === 'Escape') actions.skipPhoto();
+    const command = commandOf(e);
+    if (command === 'camera') actions.nextCamera();
+    else if (command === 'layout') actions.cycleLayout();
+    else if (command === 'skip') actions.skipPhoto();
+    else if (command) actions.boost(...command.boost);
   });
   const resize = (): void => {
     stage.renderer.setSize(window.innerWidth, window.innerHeight);
-    broadcast.resize(window.innerWidth, window.innerHeight);
+    broadcast.resize(window.innerWidth, window.innerHeight, window.devicePixelRatio);
   };
   window.addEventListener('resize', resize);
 
@@ -158,7 +158,7 @@ async function start(host: HTMLElement): Promise<void> {
 
   let last = performance.now();
   const frame = (now: number): void => {
-    const dt = Math.min((now - last) / 1000, 0.05);
+    const dt = Math.min((now - last) / 1000, LONGEST_FRAME);
     last = now;
     if (!frozen) advance(dt);
     showWords();

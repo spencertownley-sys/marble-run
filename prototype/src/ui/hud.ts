@@ -3,7 +3,7 @@ import type { BoostDef, MarbleDef } from '../sim/data.ts';
 import { BoostBar } from './boost-bar.ts';
 import { button, el } from './dom.ts';
 import { addRace, feedbackText, load, raceLog, save, shouldAsk, type Again, type Answer } from './feedback.ts';
-import { againButtons, feedbackForm, messageBox } from './feedback-form.ts';
+import { againButtons, feedbackForm, messageBox, type Draft } from './feedback-form.ts';
 import { Countdown, PhotoFinish } from './moments.ts';
 import { headline, resultsBody } from './results.ts';
 import { setupForm } from './setup.ts';
@@ -26,6 +26,7 @@ export class Hud implements HudApi {
   private readonly photo: PhotoFinish;
   private readonly card = el('section', 'card panel');
   private readonly saved = load();
+  private draft: Draft = { again: null, moment: '', name: '' };
   /** The same list `main.ts` holds. The setup card edits it in place. */
   private players: Player[] = [];
 
@@ -84,7 +85,6 @@ export class Hud implements HudApi {
     this.players = card.players;
     addRace(this.saved, raceLog(card, this.marbles, this.nameOf));
     const ask = shouldAsk(this.saved);
-    if (ask) this.saved.asked = true;
     save(this.saved);
     this.results(card, ask);
   }
@@ -107,14 +107,16 @@ export class Hud implements HudApi {
   }
 
   private feedback(card: FinalCard, start: Again | null): void {
-    const form = feedbackForm(start, (answer) => this.message(answer), () => this.results(card, false));
+    if (start) this.draft.again = start;
+    const form = feedbackForm(this.draft, (answer) => this.message(answer), () => this.results(card, false));
     this.fill('side', 'Do you want to go again?', 'This stays on your computer until you paste it to Spencer.', form);
     form.querySelector<HTMLElement>(start ? 'input' : 'button')?.focus({ preventScroll: true });
   }
 
   private message(answer: Answer): void {
     this.saved.answers.push(answer);
-    this.saved.asked = true;
+    // Keep the name for next time, but not the rest.
+    this.draft = { again: null, moment: '', name: answer.name };
     save(this.saved);
     const { nodes, copy } = messageBox(feedbackText(answer, this.saved));
     const foot = el('div', 'foot');

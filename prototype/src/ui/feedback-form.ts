@@ -19,31 +19,41 @@ export function againButtons(picked: (again: Again) => void, chosen: Again | nul
   return row;
 }
 
-export function feedbackForm(start: Again | null, send: (answer: Answer) => void, back: () => void): HTMLFormElement {
+/** What someone has typed so far. The form fills it in as they go, so going back to the results loses nothing. */
+export interface Draft {
+  again: Again | null;
+  moment: string;
+  name: string;
+}
+
+export function feedbackForm(draft: Draft, send: (answer: Answer) => void, back: () => void): HTMLFormElement {
   const form = el('form', 'feedback');
-  let again = start;
   const go = el('button', 'go');
   go.type = 'submit';
   const check = (): void => {
-    go.disabled = again === null;
-    setText(go, again === null ? 'Pick an answer first' : 'Show my message');
+    go.disabled = draft.again === null;
+    setText(go, draft.again === null ? 'Pick an answer first' : 'Show my message');
   };
   const moment = el('input', '');
   const name = el('input', '');
   moment.maxLength = 300;
   name.maxLength = 60;
   moment.autocomplete = name.autocomplete = 'off';
+  moment.value = draft.moment;
+  name.value = draft.name;
+  moment.oninput = () => { draft.moment = moment.value; };
+  name.oninput = () => { draft.name = name.value; };
   const foot = el('div', 'foot');
   foot.append(go, button('plain', 'Back to results', back));
   form.append(
-    againButtons((a) => { again = a; check(); }, start),
+    againButtons((a) => { draft.again = a; check(); }, draft.again),
     field('What was the best or worst moment? (optional)', moment),
     field('Your name (optional)', name),
     foot,
   );
   form.onsubmit = (e) => {
     e.preventDefault();
-    if (again) send({ again, moment: moment.value, name: name.value });
+    if (draft.again) send({ again: draft.again, moment: moment.value, name: name.value });
   };
   check();
   return form;

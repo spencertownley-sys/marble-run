@@ -2,7 +2,7 @@
 import type { BroadcastApi, Layout, ViewState, WindowFrame } from '../app/contract.ts';
 import type { Track } from '../sim/track.ts';
 import { Crew } from './crew.ts';
-import { Budget, coveredBy, coveredByHud, windowBoxes } from './layout.ts';
+import { Budget, coveredBy, coveredByHud, windowBoxes, windowsFor } from './layout.ts';
 import type { Stage } from './stage.ts';
 import { Windows } from './windows.ts';
 
@@ -12,7 +12,9 @@ export class Broadcast implements BroadcastApi {
   readonly crew: Crew;
   private readonly stage: Stage;
   private readonly small: Windows;
-  private readonly budget = new Budget();
+  private readonly budget = new Budget(1);
+  private screen = 0;
+  private players = 1;
   private width = 1280;
   private height = 720;
 
@@ -20,35 +22,40 @@ export class Broadcast implements BroadcastApi {
     this.stage = stage;
     this.crew = new Crew(stage, track, seed);
     this.small = new Windows(stage);
-    this.resize(this.width, this.height);
+    this.resize(this.width, this.height, 1);
   }
 
   get mainName(): string {
     return this.crew.mainName;
   }
 
-  resize(width: number, height: number): void {
+  resize(width: number, height: number, pixelRatio: number): void {
     this.width = Math.max(1, width);
     this.height = Math.max(1, height);
     this.crew.aspect = this.width / this.height;
     this.small.resize(this.width, this.height);
+    if (pixelRatio === this.screen) return;
+    this.screen = pixelRatio;
+    this.budget.screen(pixelRatio);
+    this.stage.renderer.setPixelRatio(this.budget.ratio);
   }
 
   reset(seed: number): void {
     this.crew.reset(seed);
-    this.budget.reset();
+    this.budget.restart();
     this.small.clear();
     this.windows = [];
   }
 
   next(): void {
-    this.crew.director.next();
+    this.crew.next();
   }
 
   cycleLayout(): void {
+    if (this.players > 1) return;
     this.layout = this.layout === 'broadcast' ? 'big' : 'broadcast';
     // Asking for the windows back is worth another try, even if they were too slow before.
-    this.budget.reset();
+    this.budget.allowed = 2;
     this.small.clear();
   }
 
@@ -58,8 +65,11 @@ export class Broadcast implements BroadcastApi {
   }
 
   update(state: ViewState): void {
+    this.players = state.players.length;
     if (state.phase === 'racing') this.budget.watch(state.dt);
-    this.crew.wanted = this.layout === 'big' ? 0 : this.budget.allowed;
+    const { renderer } = this.stage;
+    if (renderer.getPixelRatio() !== this.budget.ratio) renderer.setPixelRatio(this.budget.ratio);
+    this.crew.wanted = windowsFor(this.layout, this.budget.allowed, this.players);
     this.crew.scout.covered = [
       ...coveredBy(this.windows, this.width, this.height), ...coveredByHud(this.width, this.height, state.players.length),
     ];

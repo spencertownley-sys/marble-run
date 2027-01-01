@@ -60,11 +60,12 @@ export interface BroadcastApi {
   readonly layout: Layout;
   /** Empty in the big layout and before the race. */
   readonly windows: WindowFrame[];
-  resize(width: number, height: number): void;
+  resize(width: number, height: number, pixelRatio: number): void;
   /** A new race: forget everything. Same seed, same camera choices. */
   reset(seed: number): void;
   /** The player asked for the next camera. Their choice holds for 6 seconds, then the director takes over again. */
   next(): void;
+  /** Does nothing with two players: each needs a window. */
   cycleLayout(): void;
   /** Puts a small window's shot on the main view, and the main shot in the window. */
   swap(index: number): void;
