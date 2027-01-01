@@ -258,7 +258,7 @@ describe('fixed cameras along the real track', () => {
 });
 
 /** A real race through the whole crew: every cut, and how often the player could see their marble. */
-function film(seed: number, player: number): { shots: string[]; lengths: number[]; seen: number; turned: number } {
+function film(seed: number, player: number): { shots: string[]; lengths: number[]; seen: number; turned: number; twins: number; windows: number } {
   const marbles = data.marbles.map(() => ({ position: new THREE.Vector3() }));
   const crew = new Crew({ marbles }, track, seed);
   const race = newRace(track, seed);
@@ -268,6 +268,8 @@ function film(seed: number, player: number): { shots: string[]; lengths: number[
   let seen = 0;
   let frames = 0;
   let turned = 0;
+  let twins = 0;
+  let windows = 0;
   let last: { lens: Lens; facing: Facing } | null = null;
   while (race.statusOf(player) === 'racing') {
     for (let k = 0; k < 4; k++) race.step();
@@ -289,13 +291,22 @@ function film(seed: number, player: number): { shots: string[]; lengths: number[
     lengths[lengths.length - 1]! += DT;
     last = { lens: shot.lens, facing };
     frames++;
+    windows += crew.windows.length;
+    // Two views from above into the same bowl are the same picture.
+    const intoBowl = crew.shots.filter((x) => x.lens === 'overhead' && racers[x.subject]!.inBowl);
+    if (intoBowl.length > 1) twins++;
     if (crew.scout.sees(crew.main.camera, player)) seen++;
   }
-  return { shots, lengths, seen: seen / frames, turned };
+  return { shots, lengths, seen: seen / frames, turned, twins: twins / frames, windows: windows / frames };
 }
 
 describe('a whole race on camera', () => {
   const a = film(5, 3);
+
+  test('no two views show the same picture of the funnel, and windows are rarely missing', () => {
+    expect(a.twins).toBe(0);
+    expect(a.windows).toBeGreaterThan(1.7);
+  });
 
   test('the same seed gives the same shots', () => {
     expect(film(5, 3).shots).toEqual(a.shots);

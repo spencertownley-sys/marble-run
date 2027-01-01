@@ -67,6 +67,11 @@ export class Crew {
       ? [{ index, camera: u.operator.camera, eye: eyeOf(u.shot), name: this.nameOf(u.shot, this.last) }] : []));
   }
 
+  /** Every shot on screen, the main one first. */
+  get shots(): Shot[] {
+    return [this.director.shot, ...this.units.map((u) => u.shot)].filter((s) => s !== null);
+  }
+
   /** The marble the main view looks out from, if it is an eye view. */
   get mainEye(): number | null {
     return this.main.shot && eyeOf(this.main.shot);
@@ -146,10 +151,11 @@ export class Crew {
     this.units.forEach((u, k) => {
       u.held += state.dt;
       u.keepFor -= state.dt;
-      const clash = u.shot !== null && taken.some((t) => (u.held > RULES.minHold ? this.alike(state, t, u.shot!) : same(t, u.shot!)));
+      const clash = u.shot !== null && taken.some((t) => (u.held > RULES.minHold ? this.alike(state, t, u.shot!) : this.twins(state, t, u.shot!)));
       if (!u.shot || clash || this.stale(u, state) || (u.held > RULES.minHold && u.keepFor <= 0)) {
         const wants = this.wants(state, k);
-        const pick = this.pick(wants, (o) => taken.some((t) => this.alike(state, t, o))) ?? this.pick(wants, (o) => taken.some((t) => same(t, o)));
+        // One window is better than the same picture twice, except when each player needs their own.
+        const pick = this.pick(wants, (o) => taken.some((t) => this.alike(state, t, o))) ?? (state.players.length > 1 ? this.pick(wants, (o) => taken.some((t) => same(t, o))) : undefined);
         if (pick && !(u.shot && same(pick, u.shot))) {
           u.shot = { lens: pick.lens, subject: pick.subject, spot: pick.spot };
           u.held = 0;
@@ -164,8 +170,15 @@ export class Crew {
     });
   }
 
+  /** The very same picture. From above, a bowl fills the view whichever marble in it you follow. */
+  private twins(state: ViewState, a: Shot, b: Shot): boolean {
+    const above = a.lens === 'overhead' && b.lens === 'overhead';
+    return same(a, b) || (above && state.racers[a.subject]!.inBowl && state.racers[b.subject]!.inBowl);
+  }
+
+  /** Too close to bother showing both. */
   private alike(state: ViewState, a: Shot, b: Shot): boolean {
-    if (same(a, b)) return true;
+    if (this.twins(state, a, b)) return true;
     const fixed = a.lens === 'overhead' || (a.lens === 'trackside' && a.spot === b.spot);
     return a.lens === b.lens && fixed && Math.abs(state.racers[a.subject]!.progress - state.racers[b.subject]!.progress) < ALIKE;
   }
