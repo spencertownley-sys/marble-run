@@ -77,8 +77,9 @@ export function locate(track: Track, cur: Cursor, x: number, y: number, z: numbe
   cur.s = a.s + (b.s - a.s) * u;
   cur.lateral = rx * a.right[0] + ry * a.right[1] + rz * a.right[2];
   cur.height = rx * a.up[0] + ry * a.up[1] + rz * a.up[2];
-  cur.onSurface = cur.height < radius * 1.3 || Math.abs(cur.lateral) > a.half - cm(1.2);
-  cur.outside = Math.abs(cur.lateral) > a.half + radius || cur.height < TOO_LOW || cur.height > TOO_HIGH;
+  const half = a.half + (b.half - a.half) * u;
+  cur.onSurface = cur.height < radius * 1.3 || Math.abs(cur.lateral) > half - cm(1.2);
+  cur.outside = Math.abs(cur.lateral) > half + radius || cur.height < TOO_LOW || cur.height > TOO_HIGH;
   cur.surface = a.surface;
   cur.dir = a.t;
 }

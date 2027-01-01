@@ -1,0 +1,347 @@
+{
+  "format": 1,
+  "id": "7f0e5d3a-2c41-4b8e-9a57-1d6b3c9e0a01",
+  "version": 1,
+  "name": "The Kitchen Table",
+  "author": {
+    "steamId": "0",
+    "displayName": "Marble Run"
+  },
+  "place": "tabletop",
+  "pieces": [
+    {
+      "uid": 1,
+      "type": "start_gate",
+      "material": "wood",
+      "pos": [
+        -75,
+        58,
+        104
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "settings": {
+        "slopeIn": 7,
+        "slopeOut": 7
+      }
+    },
+    {
+      "uid": 2,
+      "type": "ramp",
+      "material": "wood",
+      "pos": [
+        -61,
+        58,
+        102.28102
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 1,
+      "settings": {
+        "length": 64,
+        "slopeIn": 7,
+        "slopeOut": 3,
+        "widthIn": 18,
+        "taperIn": 34
+      }
+    },
+    {
+      "uid": 3,
+      "type": "straight",
+      "material": "wood",
+      "pos": [
+        3,
+        58,
+        96.67487
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 2,
+      "settings": {
+        "length": 66,
+        "slopeIn": 3,
+        "slopeOut": 2.6
+      }
+    },
+    {
+      "uid": 4,
+      "type": "banked_curve",
+      "material": "plastic",
+      "color": "#1e5aa8",
+      "pos": [
+        69,
+        58,
+        93.44689
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 3,
+      "settings": {
+        "radius": 16,
+        "angle": -180,
+        "bank": 20,
+        "slopeIn": 2.6,
+        "slopeOut": 2.6
+      }
+    },
+    {
+      "uid": 5,
+      "type": "straight",
+      "material": "wood",
+      "pos": [
+        69,
+        26,
+        91.16435
+      ],
+      "rot": [
+        0,
+        -180,
+        0
+      ],
+      "from": 4,
+      "settings": {
+        "length": 130,
+        "slopeIn": 2.6,
+        "slopeOut": 2.6
+      }
+    },
+    {
+      "uid": 6,
+      "type": "banked_curve",
+      "material": "plastic",
+      "color": "#1e5aa8",
+      "pos": [
+        -61,
+        26,
+        85.26108
+      ],
+      "rot": [
+        0,
+        -180,
+        0
+      ],
+      "from": 5,
+      "settings": {
+        "radius": 16,
+        "angle": 900,
+        "bank": 18,
+        "slopeIn": 2.8,
+        "slopeOut": 2.8
+      }
+    },
+    {
+      "uid": 7,
+      "type": "straight",
+      "material": "wood",
+      "pos": [
+        -61,
+        -6,
+        72.96912
+      ],
+      "rot": [
+        0,
+        720,
+        0
+      ],
+      "from": 6,
+      "settings": {
+        "length": 75,
+        "slopeIn": 2.6,
+        "slopeOut": 3
+      }
+    },
+    {
+      "uid": 8,
+      "type": "swirl_funnel",
+      "material": "plastic",
+      "color": "#c4342b",
+      "pos": [
+        14,
+        -6,
+        69.30096
+      ],
+      "rot": [
+        0,
+        720,
+        0
+      ],
+      "from": 7,
+      "settings": {
+        "turn": -1,
+        "rim": 20,
+        "gradeRim": 0.06,
+        "gradeHole": 1.1,
+        "exitTurn": 180,
+        "slopeOut": 7.5
+      }
+    },
+    {
+      "uid": 9,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        13.50635,
+        -22.75,
+        55.31758
+      ],
+      "rot": [
+        0,
+        900,
+        0
+      ],
+      "from": 8,
+      "settings": {
+        "length": 104,
+        "rows": 18,
+        "rowGap": 4.4,
+        "pegStart": 11,
+        "slopeIn": 7.5,
+        "slopeOut": 7.5
+      }
+    },
+    {
+      "uid": 10,
+      "type": "curve",
+      "material": "plastic",
+      "color": "#1e5aa8",
+      "pos": [
+        -90.49365,
+        -22.75,
+        41.62572
+      ],
+      "rot": [
+        0,
+        900,
+        0
+      ],
+      "from": 9,
+      "settings": {
+        "radius": 15,
+        "angle": 180,
+        "slopeIn": 7.5,
+        "slopeOut": 2.8
+      }
+    },
+    {
+      "uid": 11,
+      "type": "spinner",
+      "material": "wood",
+      "pos": [
+        -90.49365,
+        -52.75,
+        37.37136
+      ],
+      "rot": [
+        0,
+        1080,
+        0
+      ],
+      "from": 10,
+      "settings": {
+        "length": 46,
+        "slopeIn": 2.8,
+        "slopeOut": 3
+      }
+    },
+    {
+      "uid": 12,
+      "type": "straight",
+      "material": "wood",
+      "pos": [
+        -44.49365,
+        -52.75,
+        35.04109
+      ],
+      "rot": [
+        0,
+        1080,
+        0
+      ],
+      "from": 11,
+      "settings": {
+        "length": 96,
+        "slopeIn": 3,
+        "slopeOut": 2.6
+      }
+    },
+    {
+      "uid": 13,
+      "type": "banked_curve",
+      "material": "plastic",
+      "color": "#1e5aa8",
+      "pos": [
+        51.50635,
+        -52.75,
+        30.34585
+      ],
+      "rot": [
+        0,
+        1080,
+        0
+      ],
+      "from": 12,
+      "settings": {
+        "radius": 16,
+        "angle": -900,
+        "bank": 18,
+        "slopeIn": 2.8,
+        "slopeOut": 2.6
+      }
+    },
+    {
+      "uid": 14,
+      "type": "straight",
+      "material": "wood",
+      "pos": [
+        51.50635,
+        -84.75,
+        18.49351
+      ],
+      "rot": [
+        0,
+        180,
+        0
+      ],
+      "from": 13,
+      "settings": {
+        "length": 135,
+        "slopeIn": 2.6,
+        "slopeOut": 2.6
+      }
+    },
+    {
+      "uid": 15,
+      "type": "finish_line",
+      "material": "wood",
+      "pos": [
+        -83.49365,
+        -84.75,
+        12.3632
+      ],
+      "rot": [
+        0,
+        180,
+        0
+      ],
+      "from": 14,
+      "settings": {
+        "slopeIn": 2.6,
+        "slopeOut": 1
+      }
+    }
+  ],
+  "customPieces": [],
+  "cameras": []
+}

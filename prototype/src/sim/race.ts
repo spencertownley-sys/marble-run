@@ -148,6 +148,16 @@ export class Race {
     return this.runners[racer]!.cursor.s;
   }
 
+  /** True while a marble is circling in a funnel. */
+  inBowl(racer: number): boolean {
+    return this.track.sections[this.runners[racer]!.cursor.section]!.kind === 'funnel';
+  }
+
+  /** Which way the track runs where this marble is. */
+  headingOf(racer: number): V3 {
+    return this.runners[racer]!.cursor.dir;
+  }
+
   speedOf(racer: number): number {
     return this.runners[racer]!.speed;
   }

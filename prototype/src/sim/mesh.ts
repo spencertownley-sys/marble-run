@@ -1,5 +1,5 @@
 /** Turns track sections into triangles for the physics engine. The display builds its own thicker version. */
-import { add, dcos, dsin, lerp, mad, PI, scale, type V3 } from './dmath.ts';
+import { add, cross, dcos, dsin, lerp, mad, PI, scale, type V3 } from './dmath.ts';
 import { bowlDrop, cm, type FunnelSection, type Ring, type SweepSection } from './pieces.ts';
 
 export interface Mesh {
@@ -65,6 +65,8 @@ const INWARD = 18;
 
 export function funnelMesh(f: FunnelSection): Mesh {
   const mesh: Mesh = { vertices: [], indices: [] };
+  // Triangles must face the marbles whichever way the bowl turns.
+  const mirrored = cross(f.along, f.outward)[1] > 0;
   const grid = (rows: V3[][]): void => {
     const base = mesh.vertices.length / 3;
     const w = rows[0]!.length;
@@ -72,7 +74,8 @@ export function funnelMesh(f: FunnelSection): Mesh {
     for (let i = 0; i < rows.length - 1; i++) {
       for (let j = 0; j < w - 1; j++) {
         const a = base + i * w + j;
-        mesh.indices.push(a, a + 1, a + w, a + 1, a + w + 1, a + w);
+        if (mirrored) mesh.indices.push(a, a + w, a + 1, a + 1, a + w, a + w + 1);
+        else mesh.indices.push(a, a + 1, a + w, a + 1, a + w + 1, a + w);
       }
     }
   };

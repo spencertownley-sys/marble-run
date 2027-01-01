@@ -1,6 +1,6 @@
 [
   { "id": "steady", "name": "Steady", "goodAt": "Nothing special, nothing terrible", "stats": { "heft": 3, "roll": 3, "grip": 3, "bounce": 3 }, "look": { "base": "#f4f1ea", "swirl": "#5b6673", "pattern": "band" } },
-  { "id": "cannonball", "name": "Cannonball", "goodAt": "Crowded tracks", "stats": { "heft": 5, "roll": 3, "grip": 2, "bounce": 2 }, "look": { "base": "#2a2f38", "swirl": "#8d99a8", "pattern": "dots" } },
+  { "id": "cannonball", "name": "Cannonball", "goodAt": "Crowded tracks", "stats": { "heft": 5, "roll": 3, "grip": 2, "bounce": 2 }, "look": { "base": "#3c434e", "swirl": "#aab4c0", "pattern": "dots" } },
   { "id": "glider", "name": "Glider", "goodAt": "Long flat runs", "stats": { "heft": 2, "roll": 5, "grip": 3, "bounce": 2 }, "look": { "base": "#59b7e8", "swirl": "#ffffff", "pattern": "swirl" } },
   { "id": "gecko", "name": "Gecko", "goodAt": "Curves and lifts", "stats": { "heft": 2, "roll": 2, "grip": 5, "bounce": 3 }, "look": { "base": "#3aa655", "swirl": "#d6f25a", "pattern": "stripes" } },
   { "id": "pinball", "name": "Pinball", "goodAt": "Pegs and bumpers", "stats": { "heft": 2, "roll": 3, "grip": 2, "bounce": 5 }, "look": { "base": "#e0529c", "swirl": "#ffe3f1", "pattern": "dots" } },

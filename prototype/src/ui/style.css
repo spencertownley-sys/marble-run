@@ -1,0 +1,50 @@
+@import '@fontsource/barlow-condensed/latin-600.css';
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-600.css';
+
+:root {
+  --ink: #16202b;
+  --paper: #f6f3ec;
+  --yellow: #f2b632;
+  --mist: #a9b4c0;
+  --text: max(15px, 2.25vh);
+}
+
+* { box-sizing: border-box; }
+html, body, #app { margin: 0; height: 100%; overflow: hidden; background: #2a211b; }
+body { font: 400 var(--text) Barlow, sans-serif; color: var(--paper); }
+canvas { display: block; position: absolute; inset: 0; touch-action: none; }
+
+.hud { position: absolute; inset: 0; pointer-events: none; padding: 3vh 3vh; }
+.hud button { pointer-events: auto; }
+.panel { background: rgb(22 32 43 / 0.9); }
+.cast { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; }
+
+.standings { position: absolute; left: 3vh; top: 3vh; width: 29vh; min-width: 190px; list-style: none; margin: 0; padding: 0; height: calc(8 * 4.3vh); }
+.standings li { position: absolute; left: 0; right: 0; height: 4.1vh; display: grid; grid-template-columns: 3.4vh 1.1vh 1fr auto; align-items: center; gap: 1vh; padding-right: 1.2vh; transition: transform 200ms ease-out; font-size: max(15px, 2.6vh); }
+.standings .place { text-align: center; color: var(--mist); }
+.standings .chip { width: 1.3vh; height: 74%; outline: 1px solid rgb(246 243 236 / 0.45); }
+.standings .time { font-variant-numeric: tabular-nums; color: var(--mist); }
+
+.clock { position: absolute; right: 3vh; top: 3vh; padding: 0.8vh 1.8vh; font-size: max(20px, 4vh); font-variant-numeric: tabular-nums; }
+.clock small { color: var(--yellow); font-size: 0.6em; margin-right: 1.2vh; }
+
+.hint { position: absolute; right: 3vh; bottom: 3vh; padding: 0.9vh 1.5vh; color: var(--paper); }
+.hint b { color: var(--yellow); }
+
+.card { position: absolute; left: 50%; bottom: 7vh; transform: translateX(-50%); padding: 3vh 4vh; text-align: center; max-width: 92vw; }
+.card.results { left: auto; right: 3vh; top: 12vh; bottom: auto; transform: none; }
+.card h1 { margin: 0 0 0.6vh; font-size: max(26px, 5vh); line-height: 1; }
+.card p { margin: 0 0 2vh; color: var(--mist); }
+.card table { border-collapse: collapse; margin: 0 auto 2vh; font-variant-numeric: tabular-nums; }
+.card td { padding: 0.35vh 1.4vh; text-align: left; }
+.card td:last-child { text-align: right; }
+.card tr:first-child { color: var(--yellow); }
+
+button { border: 0; background: var(--yellow); color: var(--ink); font: 600 max(20px, 3.2vh) 'Barlow Condensed', sans-serif; padding: 1.1vh 4vh; cursor: pointer; min-height: 44px; }
+button:hover { background: #ffc94d; }
+button:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.sorry { padding: 4vh; max-width: 60ch; }
+
+@media (prefers-reduced-motion: reduce) { .standings li { transition: none; } }

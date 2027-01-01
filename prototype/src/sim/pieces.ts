@@ -96,7 +96,7 @@ const CHANNEL = 6.5;
 const sweepLimits = (over: Record<string, Limit> = {}): Record<string, Limit> => ({
   length: n(30, 2, 3000),
   radius: n(0, 0, 100),
-  angle: n(0, -360, 360),
+  angle: n(0, -1440, 1440),
   slopeIn: n(4, -20, 60),
   slopeOut: n(4, -20, 60),
   widthIn: n(CHANNEL, 3, 40),
@@ -116,8 +116,8 @@ export const PIECES: Record<string, Record<string, Limit>> = {
   }),
   straight: sweepLimits(),
   ramp: sweepLimits(),
-  curve: sweepLimits({ radius: n(18, 5, 100), angle: n(90, -360, 360) }),
-  banked_curve: sweepLimits({ radius: n(18, 5, 100), angle: n(90, -360, 360), bank: n(22, 0, 60) }),
+  curve: sweepLimits({ radius: n(18, 5, 100), angle: n(90, -1440, 1440) }),
+  banked_curve: sweepLimits({ radius: n(18, 5, 100), angle: n(90, -1440, 1440), bank: n(22, 0, 60) }),
   peg_field: sweepLimits({
     length: n(50, 20, 200), width: n(18, 8, 40), taperIn: n(10, 1, 100), taperOut: n(16, 1, 100), wall: n(4, 1, 10),
     rows: n(6, 1, 20), rowGap: n(4, 2, 20), pegGap: n(3.6, 2.6, 20), pegStart: n(12, 0, 200), poweredEvery: n(4, 0, 100),
@@ -224,8 +224,8 @@ function buildPegs(rings: Ring[], set: Settings, piece: number): Peg[] {
     const ring = ringAt(rings, s0 + cm(set.pegStart! + row * set.rowGap!));
     const gap = cm(set.pegGap!);
     const offset = row % 2 === 0 ? 0 : gap / 2;
-    // Leave room for a marble to pass between the last peg and the wall.
-    const reach = ring.half - cm(2.3);
+    // Leave room for a marble to pass between the last peg and the rounded wall corner.
+    const reach = ring.half - cm(2.9);
     for (let k = -20; k <= 20; k++) {
       const x = k * gap + offset;
       if (Math.abs(x) > reach) continue;
