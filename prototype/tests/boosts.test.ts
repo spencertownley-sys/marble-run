@@ -47,17 +47,38 @@ test('each boost works once', () => {
   race.dispose();
 });
 
-test('Tailwind on a straight gains time, and a light marble gains more than a heavy one', () => {
-  const gain = (marble: string): number => {
-    const plain = secondsOf(solo(slopeTrack(2), 'tailwind', marble));
-    const race = solo(slopeTrack(2), 'tailwind', marble);
-    runTo(race, (r) => r.time > 1);
-    race.press(0, 0);
-    return plain - secondsOf(race);
-  };
-  expect(gain('steady')).toBeGreaterThan(0.05);
-  expect(gain('skipper')).toBeGreaterThan(gain('cannonball'));
+test('Tailwind on a straight gains time', () => {
+  const plain = secondsOf(solo(slopeTrack(2), 'tailwind'));
+  const race = solo(slopeTrack(2), 'tailwind');
+  runTo(race, (r) => r.time > 1);
+  race.press(0, 0);
+  expect(plain - secondsOf(race)).toBeGreaterThan(0.05);
 });
+
+// Twins that differ only in Heft, averaged over many presses. One race each can't settle it: small bumps move a finish by more than Heft does.
+test('Tailwind does more for a light marble than a heavy one', () => {
+  const marble = data.marbles.find((m) => m.id === 'steady')!;
+  const own = marble.stats;
+  const gain = (heft: number): number => {
+    marble.stats = { ...own, heft };
+    let sum = 0;
+    for (const slope of [2, 3]) {
+      const plain = secondsOf(solo(slopeTrack(slope), 'tailwind'));
+      for (let k = 0; k < 24; k++) {
+        const race = solo(slopeTrack(slope), 'tailwind');
+        runTo(race, (r) => r.time >= 0.5 + k * 0.08);
+        race.press(0, 0);
+        sum += plain - secondsOf(race);
+      }
+    }
+    return sum / 48;
+  };
+  try {
+    expect(gain(1)).toBeGreaterThan(gain(5) + 0.005);
+  } finally {
+    marble.stats = own;
+  }
+}, 30000);
 
 test('Tailwind is good on open road and not just before a curve', () => {
   const race = solo(testTrack(), 'tailwind');

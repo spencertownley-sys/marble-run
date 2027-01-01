@@ -4,15 +4,15 @@
   "list": [
     {
       "id": "tailwind", "name": "Tailwind", "starter": true, "does": "A push forward",
-      "seconds": 0.5, "windSpeed": 5, "windForce": 40, "openRoadCm": 50, "clearAheadCm": 6, "slowerThan": 4.4, "wastedBelow": 8
+      "seconds": 0.3, "windSpeed": 5, "windForce": 120, "openRoadCm": 50, "clearAheadCm": 6, "slowerThan": 4.4, "wastedBelow": 8
     },
     {
       "id": "grip", "name": "Grip", "starter": true, "does": "Hold the surface",
-      "seconds": 1.0, "hold": 20, "cornerLossCut": 1, "leadCm": 38, "hardTurnDegrees": 120, "fasterThan": 6, "wastedBelow": 15
+      "seconds": 1.3, "hold": 25, "cornerLossCut": 1, "leadCm": 38, "hardTurnDegrees": 120, "fasterThan": 6.2, "wastedBelow": 15
     },
     {
       "id": "bounce_save", "name": "Bounce Save", "starter": true, "does": "Next hard landing loses far less speed",
-      "seconds": 0.8, "push": 30, "hardLanding": 6, "keep": 1.0, "nearDrop": 0.35, "wastedBelow": 1
+      "seconds": 0.9, "push": 45, "hardLanding": 6, "keep": 1.0, "nearDrop": 0.33, "wastedBelow": 1
     },
     { "id": "anchor", "name": "Anchor", "starter": false, "does": "Heavier for a while", "seconds": 3.0, "massMultiplier": 1.6 },
     { "id": "featherweight", "name": "Featherweight", "starter": false, "does": "Lighter for a while", "seconds": 3.0, "massMultiplier": 0.6 },
