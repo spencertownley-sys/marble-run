@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { loadTrackText } from '../tools/node-data.ts';
+import { findClash } from '../src/sim/clearance.ts';
 import { loadTrack } from '../src/sim/track.ts';
 import { runRaces, summarize } from '../tools/batch.ts';
 import { data, newRace } from './fixtures.ts';
@@ -14,18 +15,7 @@ test('the track has everything Step 0.3 asks for', () => {
   expect(track.spinners).toHaveLength(1);
 });
 
-test('no two levels of track touch each other', () => {
-  const rings = track.sections.flatMap((s) => (s.kind === 'sweep' ? s.rings : []));
-  for (const a of rings) {
-    for (const b of rings) {
-      if (b.s - a.s < 5) continue;
-      const flat = Math.hypot(a.c[0] - b.c[0], a.c[2] - b.c[2]);
-      const gap = a.c[1] - b.c[1];
-      // Side by side is fine. One above the other needs room for walls and a marble.
-      if (flat < a.half + b.half + 0.05) expect(gap, `s ${a.s.toFixed(1)} over ${b.s.toFixed(1)}`).toBeGreaterThan(b.wall + 0.1);
-    }
-  }
-});
+test('no two levels of track touch each other', () => expect(findClash(track)).toBeNull());
 
 test('the race seed sets the gate order and the spinner angle', () => {
   const a = newRace(track, 1, { record: true });

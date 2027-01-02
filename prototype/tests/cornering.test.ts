@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { Turtle } from '../tools/turtle.ts';
+import { Turtle } from '../src/sim/turtle.ts';
 import type { GameData } from '../src/sim/data.ts';
 import { loadTrack, type Track } from '../src/sim/track.ts';
 import { data, newRace, slopeTrack } from './fixtures.ts';

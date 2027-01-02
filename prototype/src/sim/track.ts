@@ -30,6 +30,8 @@ export interface Feature {
 
 export interface Track {
   name: string;
+  /** One line about it, or nothing. */
+  about: string;
   place: string;
   pieces: PieceData[];
   sections: Section[];
@@ -51,6 +53,7 @@ const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.is
 const isTriple = (v: unknown): v is V3 => Array.isArray(v) && v.length === 3 && v.every(isNumber);
 
 function checkPiece(p: PieceData, data: GameData): void {
+  if (typeof p !== 'object' || p === null) fail('This is not a track file.');
   const limits = Object.hasOwn(PIECES, p.type) ? PIECES[p.type]! : fail(`This track uses a piece this game doesn't have: "${p.type}".`);
   if (!Object.hasOwn(data.surfaces, p.material)) fail(`Unknown material: "${p.material}".`);
   if (!isTriple(p.pos) || !isTriple(p.rot)) fail(`Piece ${p.uid} has a bad position.`);
@@ -61,9 +64,17 @@ function checkPiece(p: PieceData, data: GameData): void {
   }
 }
 
-function parse(text: string, data: GameData): { name: string; place: string; pieces: PieceData[]; typicalSeconds: number } {
+function readJson(text: string): unknown {
+  let raw: unknown = null;
+  try {
+    raw = JSON.parse(text);
+  } catch { /* not JSON at all, which the next line reports */ }
+  return typeof raw === 'object' && raw !== null ? raw : fail('This is not a track file.');
+}
+
+function parse(text: string, data: GameData): { name: string; about: string; place: string; pieces: PieceData[]; typicalSeconds: number } {
   if (text.length > MAX_BYTES) fail('Track files can be at most 1 MB.');
-  const raw = JSON.parse(text) as { format?: unknown; name?: unknown; place?: unknown; pieces?: unknown; test?: { typicalSeconds?: unknown } };
+  const raw = readJson(text) as { format?: unknown; name?: unknown; about?: unknown; place?: unknown; pieces?: unknown; test?: { typicalSeconds?: unknown } };
   if (!isNumber(raw.format)) fail('This is not a track file.');
   if ((raw.format as number) > FORMAT) fail('This track was made with a newer version. Please update the game.');
   if (!Array.isArray(raw.pieces) || raw.pieces.length < 2 || raw.pieces.length > MAX_PIECES) fail('A track needs 2 to 300 pieces.');
@@ -78,7 +89,8 @@ function parse(text: string, data: GameData): { name: string; place: string; pie
   }
   const typical = raw.test?.typicalSeconds;
   const typicalSeconds = isNumber(typical) && typical > 0 && typical <= data.rules.maxRaceSeconds ? typical : 30;
-  return { name: String(raw.name ?? 'Untitled'), place: String(raw.place ?? 'tabletop'), pieces, typicalSeconds };
+  const words = (v: unknown, other: string, most: number): string => (typeof v === 'string' && v.trim() ? v.trim().slice(0, most) : other);
+  return { name: words(raw.name, 'Untitled', 40), about: words(raw.about, '', 140), place: words(raw.place, 'tabletop', 40), pieces, typicalSeconds };
 }
 
 /** Joins neighboring channels into one continuous surface, so there are no seams to trip on. */
@@ -118,9 +130,9 @@ function gateSpots(first: SweepSection, radius: number, lanes: number): V3[] {
 }
 
 export function loadTrack(text: string, data: GameData): Track {
-  const { name, place, pieces, typicalSeconds } = parse(text, data);
+  const { name, about, place, pieces, typicalSeconds } = parse(text, data);
   const track: Track = {
-    name, place, pieces, sections: [], pegs: [], spinners: [], checkpoints: [], features: [], gates: [], finishS: 0, endS: 0,
+    name, about, place, pieces, sections: [], pegs: [], spinners: [], checkpoints: [], features: [], gates: [], finishS: 0, endS: 0,
     typicalSeconds,
   };
   let s = 0;

@@ -1,11 +1,13 @@
-import { buildPiece, type PieceData, type Settings } from '../src/sim/pieces.ts';
-import type { V3 } from '../src/sim/dmath.ts';
+import { buildPiece, type PieceData, type Settings } from './pieces.ts';
+import type { V3 } from './dmath.ts';
 
 export interface RawTrack {
   format: number;
   id: string;
   version: number;
   name: string;
+  /** One line for the level picker. */
+  about?: string;
   author: { steamId: string; displayName: string };
   place: string;
   pieces: PieceData[];
@@ -19,8 +21,9 @@ const round = (v: number): number => Math.round(v * 1e5) / 1e5;
 /** Lays pieces end to end, so a track can be written as a list instead of hand-typed positions. */
 export class Turtle {
   pieces: PieceData[] = [];
-  private pos: V3;
-  private yaw: number;
+  /** The open end, in file units. */
+  pos: V3;
+  yaw: number;
 
   constructor(pos: V3, yaw: number) {
     this.pos = pos;

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { loadTrack } from '../src/sim/track.ts';
-import { Turtle } from '../tools/turtle.ts';
+import { Turtle } from '../src/sim/turtle.ts';
 import { data, testTrack } from './fixtures.ts';
 
 function raw() {

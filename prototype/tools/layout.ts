@@ -2,13 +2,13 @@
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { dataDir } from './node-data.ts';
-import { Turtle } from './turtle.ts';
+import { Turtle } from '../src/sim/turtle.ts';
 
 const red = { material: 'plastic', color: '#c4342b' };
 const blue = { material: 'plastic', color: '#1e5aa8' };
 
 // Laid out like seats in a theatre: high at the back, finish at the front, so cameras see every level.
-// Made so that boost timing can't be memorized. `npm run fairness` is the judge of any change here.
+// `npm run fairness` is the judge of any change here.
 // - Pegs start right after the gate and scatter the field.
 // - The opening turn is wide, because front-runners always reach it at about the same second.
 // - The spinner comes early. Its angle differs every race, so it shifts the timing of everything after it.
@@ -34,8 +34,15 @@ t.add('straight', { length: 90, slopeIn: 2.4, slopeOut: 7 });
 t.add('peg_field', { length: 117, rows: 21, rowGap: 4.4, pegGap: 4.3, poweredEvery: 4, pegStart: 11, slopeIn: 7, slopeOut: 8 });
 t.add('finish_line', { slopeIn: 8, slopeOut: 1 });
 
-// How long a marble usually takes, from `npm run check-track`. Computer racers spread random presses over this.
-const track = t.toTrack('The Kitchen Table', '7f0e5d3a-2c41-4b8e-9a57-1d6b3c9e0a01');
-track.test = { typicalSeconds: 33 };
-for (const p of track.pieces) console.log(p.uid, p.type.padEnd(13), p.pos.map((v) => v.toFixed(1)).join(', '), `yaw ${p.rot[1]}`);
-writeFileSync(resolve(dataDir, 'tracks/kitchen-table.mrtrack'), `${JSON.stringify(track, null, 2)}\n`);
+save('kitchen-table', t, {
+  name: 'The Kitchen Table',
+  about: 'Pegs at both ends and a long roll in between. Nobody is safe until the last row.',
+  id: '7f0e5d3a-2c41-4b8e-9a57-1d6b3c9e0a01',
+  // From `npm run check-track`.
+  seconds: 33,
+});
+
+function save(file: string, track: Turtle, o: { name: string; about: string; id: string; seconds: number; place?: string }): void {
+  const raw = { ...track.toTrack(o.name, o.id), about: o.about, place: o.place ?? 'tabletop', test: { typicalSeconds: o.seconds } };
+  writeFileSync(resolve(dataDir, `tracks/${file}.mrtrack`), `${JSON.stringify(raw, null, 2)}\n`);
+}

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { Turtle } from '../tools/turtle.ts';
+import { Turtle } from '../src/sim/turtle.ts';
 import { funnelMesh } from '../src/sim/mesh.ts';
 import { loadTrack } from '../src/sim/track.ts';
 import { data, newRace } from './fixtures.ts';

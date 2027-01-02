@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { kick, pegTouched } from '../src/sim/obstacles.ts';
 import type { Peg } from '../src/sim/pieces.ts';
 import { marbleBody } from '../src/sim/marble.ts';
-import { Turtle } from '../tools/turtle.ts';
+import { Turtle } from '../src/sim/turtle.ts';
 import { loadTrack } from '../src/sim/track.ts';
 import { data, newRace, RAPIER } from './fixtures.ts';
 

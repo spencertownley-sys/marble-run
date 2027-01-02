@@ -1,5 +1,5 @@
 import RAPIER from '@dimforge/rapier3d-deterministic-compat';
-import { Turtle } from '../tools/turtle.ts';
+import { Turtle } from '../src/sim/turtle.ts';
 import { loadGameData } from '../tools/node-data.ts';
 import { Race, type Racer } from '../src/sim/race.ts';
 import type { GameData } from '../src/sim/data.ts';

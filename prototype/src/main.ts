@@ -3,7 +3,7 @@ import './ui/style.css';
 import type { HudActions, Player, ViewState } from './app/contract.ts';
 import { commandOf } from './app/keys.ts';
 import { Session } from './app/session.ts';
-import { gameData, trackText } from './game-data.ts';
+import { gameData, levelFiles } from './game-data.ts';
 import { loadTrack } from './sim/track.ts';
 import { Hud } from './ui/hud.ts';
 import { Broadcast } from './view/broadcast.ts';
@@ -29,7 +29,7 @@ function firstPlayers(): Player[] {
 
 async function start(host: HTMLElement): Promise<void> {
   await Promise.all([RAPIER.init(), document.fonts.load('600 40px "Barlow Condensed"')]);
-  const track = loadTrack(trackText, gameData);
+  const track = loadTrack(levelFiles[0]!.text, gameData);
   const players = firstPlayers();
   const session = new Session(RAPIER, gameData, track, players);
   const stage = new Stage(host, gameData, track);
