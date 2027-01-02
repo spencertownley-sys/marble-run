@@ -53,6 +53,15 @@ export class Windows {
     for (const p of this.panes) p.age = Infinity;
   }
 
+  dispose(): void {
+    for (const { target, quad } of this.panes.splice(0)) {
+      target.dispose();
+      quad.geometry.dispose();
+      (quad.material as THREE.Material).dispose();
+      quad.removeFromParent();
+    }
+  }
+
   render(views: SmallView[], boxes: Box[]): void {
     this.scene.children.forEach((q, i) => { q.visible = i < views.length; });
     if (views.length === 0) return;

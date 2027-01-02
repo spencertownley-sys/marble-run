@@ -47,6 +47,11 @@ export class Broadcast implements BroadcastApi {
     this.windows = [];
   }
 
+  /** Gives back the small windows' graphics memory. Call before making another for the next track. */
+  dispose(): void {
+    this.small.dispose();
+  }
+
   next(): void {
     this.crew.next();
   }

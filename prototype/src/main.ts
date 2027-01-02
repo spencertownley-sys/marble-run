@@ -7,7 +7,7 @@ import { levelOf } from './app/levels.ts';
 import { Session } from './app/session.ts';
 import { Shelf } from './app/shelf.ts';
 import { gameData, levelFiles } from './game-data.ts';
-import { loadTrack, type Track } from './sim/track.ts';
+import { loadTrack, TrackError, type Track } from './sim/track.ts';
 import { Hud } from './ui/hud.ts';
 import { Broadcast } from './view/broadcast.ts';
 import { Stage } from './view/stage.ts';
@@ -81,6 +81,7 @@ async function start(host: HTMLElement): Promise<void> {
     stage.setTrack(track);
     if (session) session.track = track;
     else session = new Session(RAPIER, gameData, track, nobody);
+    if (broadcast) broadcast.dispose();
     broadcast = new Broadcast(stage, track, 1);
     resize();
   };
@@ -121,6 +122,8 @@ async function start(host: HTMLElement): Promise<void> {
     try {
       const draft = Draft.open(crypto.randomUUID(), text, gameData);
       draft.name = shelf.freeName(rename ?? draft.name);
+      const { track: fits, problem } = draft.lay(gameData);
+      if (!fits) throw new TrackError(problem?.say ?? 'That track could not be rebuilt.');
       build(draft);
     } catch (e) {
       hud.say(e instanceof Error ? e.message : 'That file could not be opened.');
