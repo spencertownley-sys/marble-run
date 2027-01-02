@@ -25,10 +25,11 @@ export class Session {
   race!: Race;
   /** The two racers in the photo finish, while it plays. */
   photo: [number, number] | null = null;
-  readonly players: Player[];
+  players: Player[];
+  /** Takes effect at the next load. */
+  track: Track;
   private readonly R: Rapier;
   private readonly data: GameData;
-  private readonly track: Track;
   private before = COUNTDOWN;
   private looked = false;
   /** Real seconds since the photo finish began, and since both marbles were over the line. */

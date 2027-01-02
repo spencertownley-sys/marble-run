@@ -22,6 +22,7 @@ interface PlayerLog {
 }
 
 export interface RaceLog {
+  track: string;
   players: PlayerLog[];
   margin: number | null;
 }
@@ -55,7 +56,7 @@ export function raceLog(card: FinalCard, marbles: MarbleDef[]): RaceLog {
       behind: seconds === null || best === null ? null : seconds - best,
     };
   });
-  return { players, margin: card.margin };
+  return { track: card.trackName, players, margin: card.margin };
 }
 
 export function addRace(saved: Saved, race: RaceLog): void {
@@ -84,7 +85,7 @@ export function feedbackText(answer: Answer, saved: Saved): string {
 function raceLines(race: RaceLog, number: number): string[] {
   const two = race.players.length > 1;
   const close = race.margin === null ? '' : `, top two ${race.margin.toFixed(3)} s apart`;
-  return [`Race ${number}${close}`, ...race.players.map((p, i) => `  ${two ? `P${i + 1} ` : ''}${playerText(p)}`)];
+  return [`Race ${number} on ${oneLine(race.track)}${close}`, ...race.players.map((p, i) => `  ${two ? `P${i + 1} ` : ''}${playerText(p)}`)];
 }
 
 function playerText(p: PlayerLog): string {

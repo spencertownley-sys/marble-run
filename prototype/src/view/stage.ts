@@ -10,6 +10,25 @@ import { buildTrackView, type TrackView } from './track-mesh.ts';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const LABEL_WIDTH = 0.088;
+/** What the track stands on, by place. */
+const TABLES: Record<string, string> = {
+  tabletop: '#7d4f2e', desk: '#4b3a33', workbench: '#8d6f4b', bookshelf: '#5d3523', garden: '#7b8257',
+};
+
+function tableGrain(): THREE.Texture {
+  const t = woodTexture().clone();
+  t.repeat.set(3, 9);
+  return t;
+}
+
+/** Frees the graphics memory of everything in here. Textures are shared, so they stay. */
+function scrap(root: THREE.Object3D): void {
+  root.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    (o.geometry as THREE.BufferGeometry).dispose();
+    for (const m of [o.material].flat() as THREE.Material[]) m.dispose();
+  });
+}
 
 export class Stage {
   readonly renderer: THREE.WebGLRenderer;
@@ -20,11 +39,18 @@ export class Stage {
   /** One ring for each person: yellow, then white. */
   private readonly rings: THREE.Sprite[];
   private players: number[] = [];
-  private readonly view: TrackView;
+  private view!: TrackView;
+  private table: THREE.Mesh | null = null;
+  private readonly names: string[];
+  private marks: { mesh: THREE.Mesh; was: THREE.Material; now: THREE.Material }[] = [];
   private readonly sun = new THREE.DirectionalLight('#ffe2b8', 2.6);
   private readonly pose: number[] = [];
+  private readonly data: GameData;
+  private readonly grain = tableGrain();
 
-  constructor(host: HTMLElement, data: GameData, track: Track) {
+  constructor(host: HTMLElement, data: GameData) {
+    this.data = data;
+    this.names = data.marbles.map((m) => m.id);
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -37,10 +63,7 @@ export class Stage {
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     this.scene.environmentIntensity = 0.42;
 
-    this.view = buildTrackView(track, data.obstacles);
-    this.scene.add(this.view.group);
-    this.bounds.setFromObject(this.view.group);
-    this.addTable();
+    this.addFloor();
     this.addLights();
     this.addMarbles(data);
     this.rings = ['#f2b632', '#f6f3ec'].map((color) => {
@@ -53,18 +76,72 @@ export class Stage {
     });
   }
 
+  /** Swaps in another track, and clears the old one out of graphics memory. */
+  setTrack(track: Track): void {
+    this.mark([]);
+    if (this.view) {
+      this.scene.remove(this.view.group);
+      scrap(this.view.group);
+    }
+    this.view = buildTrackView(track, this.data.obstacles);
+    this.scene.add(this.view.group);
+    this.bounds.setFromObject(this.view.group);
+    this.setTable(track.place);
+  }
+
+  /** Lights up pieces of the track: the one selected, or one with a problem. */
+  mark(pieces: { piece: number; color: string }[]): void {
+    for (const m of this.marks) {
+      m.mesh.material = m.was;
+      m.now.dispose();
+    }
+    this.marks = [];
+    for (const { piece, color } of pieces) {
+      for (const mesh of this.partsOf(piece)) {
+        if (this.marks.some((m) => m.mesh === mesh)) continue;
+        const was = mesh.material as THREE.MeshStandardMaterial;
+        const now = was.clone();
+        now.emissive = new THREE.Color(color);
+        now.emissiveIntensity = 0.45;
+        mesh.material = now;
+        this.marks.push({ mesh, was, now });
+      }
+    }
+  }
+
+  /** The middle of a piece. */
+  middleOf(piece: number): THREE.Vector3 {
+    const box = new THREE.Box3();
+    for (const mesh of this.partsOf(piece)) box.expandByObject(mesh);
+    return box.isEmpty() ? this.bounds.getCenter(new THREE.Vector3()) : box.getCenter(new THREE.Vector3());
+  }
+
+  /** The piece a ray hits first, or null. */
+  pieceAlong(ray: THREE.Raycaster): number | null {
+    const hit = ray.intersectObjects(this.view.group.children, true).find((h) => h.object.userData.piece !== undefined);
+    return hit ? (hit.object.userData.piece as number) : null;
+  }
+
+  private partsOf(piece: number): THREE.Mesh[] {
+    return this.view.group.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh && o.userData.piece === piece);
+  }
+
   /** Puts everything where the recording says it was at `seconds`. */
   show(race: Race, seconds: number): void {
     const rec = race.recording;
     if (!rec) return;
     const arms = this.view.arms;
-    for (let i = 0; i < rec.bodies; i++) {
-      const thing = i < this.marbles.length ? this.marbles[i]! : arms[i - this.marbles.length]!;
-      rec.pose(i, seconds, this.pose);
+    const { racers } = race.setup;
+    for (let k = 0; k < rec.bodies; k++) {
+      // A test drop has one marble, so racers and marbles don't always line up.
+      const i = k < racers.length ? this.names.indexOf(racers[k]!.marble) : -1;
+      const thing = i >= 0 ? this.marbles[i]! : arms[k - racers.length]!;
+      rec.pose(k, seconds, this.pose);
       const [x, y, z, qx, qy, qz, qw] = this.pose as [number, number, number, number, number, number, number];
       thing.position.set(x, y, z);
       thing.quaternion.set(qx, qy, qz, qw).normalize();
-      if (i < this.labels.length) this.labels[i]!.position.set(x, y + 0.2, z);
+      if (i < 0) continue;
+      this.labels[i]!.position.set(x, y + 0.2, z);
       this.rings[this.players.indexOf(i)]?.position.set(x, y, z);
     }
   }
@@ -136,21 +213,28 @@ export class Stage {
     }
   }
 
-  private addTable(): void {
+  private setTable(place: string): void {
+    // Whole steps, so the table stays put while a track is being built.
     const size = this.bounds.getSize(new THREE.Vector3());
     const mid = this.bounds.getCenter(new THREE.Vector3());
-    const grain = woodTexture();
-    grain.repeat.set(3, 9);
-    const top = new THREE.Mesh(
-      new THREE.BoxGeometry(size.x + 7, 0.5, size.z + 6),
-      new THREE.MeshStandardMaterial({ color: '#7d4f2e', map: grain, roughness: 0.5 }),
+    const step = (v: number): number => Math.ceil((v + 8) / 6) * 6;
+    if (this.table) scrap(this.table);
+    this.table?.removeFromParent();
+    const color = TABLES[place] ?? TABLES.tabletop!;
+    this.table = new THREE.Mesh(
+      new THREE.BoxGeometry(step(size.x), 0.5, step(size.z)),
+      new THREE.MeshStandardMaterial({ color, map: this.grain, roughness: 0.5 }),
     );
-    top.position.set(mid.x, -0.25, mid.z);
-    top.receiveShadow = true;
+    this.table.position.set(Math.round(mid.x / 2) * 2, -0.25, Math.round(mid.z / 2) * 2);
+    this.table.receiveShadow = true;
+    this.scene.add(this.table);
+  }
+
+  private addFloor(): void {
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.MeshStandardMaterial({ color: '#3a2d25', roughness: 1 }));
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -7.4;
-    this.scene.add(top, floor);
+    this.scene.add(floor);
   }
 
   private addLights(): void {

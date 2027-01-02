@@ -46,7 +46,6 @@ export function marbleTexture(look: MarbleDef['look']): THREE.Texture {
   return finish(c);
 }
 
-/** Simple wood grain: long soft streaks running along the piece. */
 /** A ring with a small arrow above it, for a player's marble. Dark edges keep it clear on any background. */
 export function ringTexture(color: string): THREE.Texture {
   const c = document.createElement('canvas');
@@ -71,7 +70,14 @@ export function ringTexture(color: string): THREE.Texture {
   return t;
 }
 
-export function woodTexture(): THREE.Texture {
+let wood: THREE.Texture | null = null;
+let checks: THREE.Texture | null = null;
+
+/** Simple wood grain: long soft streaks running along the piece. Made once, and shared. */
+export const woodTexture = (): THREE.Texture => (wood ??= paintWood());
+export const checkerTexture = (): THREE.Texture => (checks ??= paintChecks());
+
+function paintWood(): THREE.Texture {
   const [c, g] = canvas(1024, 256);
   g.fillStyle = '#ffffff';
   g.fillRect(0, 0, 1024, 256);
@@ -91,7 +97,7 @@ export function woodTexture(): THREE.Texture {
   return t;
 }
 
-export function checkerTexture(): THREE.Texture {
+function paintChecks(): THREE.Texture {
   const [c, g] = canvas(256, 32);
   for (let x = 0; x < 16; x++) {
     for (let y = 0; y < 2; y++) {

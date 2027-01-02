@@ -6,8 +6,7 @@ import { headline } from '../src/ui/results.ts';
 import { loadGameData } from '../tools/node-data.ts';
 
 const { marbles } = loadGameData();
-const card = (players: number): FinalCard => ({
-  results: [3, 0, 5].map((racer, i) => ({ racer, place: i + 1, status: 'finished', seconds: 28.5 + i * 0.25 })),
+const card = (players: number): FinalCard => ({ trackName: 'Test Track', own: false, results: [3, 0, 5].map((racer, i) => ({ racer, place: i + 1, status: 'finished', seconds: 28.5 + i * 0.25 })),
   players: [{ marble: 0 }, { marble: 3 }].slice(0, players),
   margin: 0.25,
 });
@@ -23,9 +22,9 @@ test('the message carries the answer, and the results', () => {
     'From: Sam',
     'Build: not built',
     'Races on this computer: 2',
-    'Race 1, top two 0.250 s apart',
+    'Race 1 on Test Track, top two 0.250 s apart',
     '  Steady: 2nd, 28.750 s (0.250 behind)',
-    'Race 2, top two 0.250 s apart',
+    'Race 2 on Test Track, top two 0.250 s apart',
     '  P1 Steady: 2nd, 28.750 s (0.250 behind)',
     '  P2 Gecko: 1st, 28.500 s',
   ].join('\n'));
@@ -39,7 +38,7 @@ test('optional lines are left out, and a marble that never finished says so', ()
   addRace(saved, raceLog(c, marbles));
   const text = feedbackText({ again: 'No', moment: '  ', name: '' }, saved);
   expect(text).not.toMatch(/moment|From/);
-  expect(text).toContain('Race 1\n  Steady: did not finish');
+  expect(text).toContain('Race 1 on Test Track\n  Steady: did not finish');
 });
 
 test('a long session keeps its race count and true race numbers', () => {
@@ -47,9 +46,9 @@ test('a long session keeps its race count and true race numbers', () => {
   for (let i = 0; i < 25; i++) addRace(saved, raceLog(card(1), marbles));
   expect(saved.races).toHaveLength(20);
   const text = feedbackText({ again: 'Maybe', moment: '', name: '' }, saved);
-  expect(text).toContain('Races on this computer: 25\nThe last 10:\nRace 16,');
-  expect(text).toContain('\nRace 25,');
-  expect(text).not.toContain('Race 15,');
+  expect(text).toContain('Races on this computer: 25\nThe last 10:\nRace 16 on Test Track,');
+  expect(text).toContain('\nRace 25 on Test Track,');
+  expect(text).not.toContain('Race 15 on');
 });
 
 test('asks after every third race until someone answers', () => {

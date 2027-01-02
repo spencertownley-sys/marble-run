@@ -1,0 +1,62 @@
+/** The plain menu cards: home, pause, and the player's own tracks. */
+import type { HudActions, LevelCard } from '../app/contract.ts';
+import { button, el } from './dom.ts';
+import { mapOf } from './map.ts';
+import { lengthText } from './picker.ts';
+
+/** A column of big buttons. The first one is the main one. */
+function column(...buttons: HTMLElement[]): HTMLElement {
+  const nav = el('div', 'menu');
+  nav.append(...buttons);
+  return nav;
+}
+
+export const homeMenu = (a: HudActions): HTMLElement => column(
+  button('go', 'Race', () => a.pick()),
+  button('ghost', 'Build a track', () => a.tracks()),
+);
+
+export const pauseMenu = (a: HudActions, own: boolean): HTMLElement => column(
+  button('go', 'Resume', () => a.resume()),
+  button('ghost', 'Restart race', () => a.restart()),
+  button('ghost', 'Change marble or track', () => a.pick()),
+  ...(own ? [button('ghost', 'Edit this track', () => a.editCurrent())] : []),
+  button('ghost', 'Main menu', () => a.home()),
+);
+
+export const keyHelp = (): HTMLElement => {
+  const p = el('p', 'keys');
+  for (const [key, what] of [['C', 'next camera'], ['V', 'hide the small windows'], ['Esc', 'pause']] as const) p.append(el('b', '', key), ` ${what}  `);
+  return p;
+};
+
+/** The player's tracks, and three ways to start another. */
+export function tracksList(own: LevelCard[], levels: LevelCard[], a: HudActions): HTMLElement[] {
+  const list = el('div', 'own');
+  for (const t of own) {
+    const row = el('div', 'row');
+    const words = el('div', 'words');
+    words.append(el('strong', 'cast', t.name), el('small', '', t.problem ? 'Needs fixing' : lengthText(t)));
+    const gone = button('plain', 'Delete', () => {
+      if (gone.textContent === 'Delete') gone.textContent = 'Really delete?';
+      else a.remove(t.id);
+    });
+    gone.onblur = () => { gone.textContent = 'Delete'; };
+    row.append(mapOf(t.outline), words, button('small', 'Edit', () => a.build(t.id)), button('plain', 'Save file', () => a.saveFile(t.id)), gone);
+    list.append(row);
+  }
+  const file = el('input', '');
+  file.type = 'file';
+  file.accept = '.mrtrack,.json,application/json';
+  file.hidden = true;
+  file.onchange = () => {
+    if (file.files?.[0]) a.openFile(file.files[0]);
+    file.value = '';
+  };
+  const foot = el('div', 'foot');
+  foot.append(button('go', 'New track', () => a.build(null)), button('plain', 'Open a track file', () => file.click()), file, button('plain', 'Main menu', () => a.home()));
+  const copies = el('div', 'copies');
+  copies.append(el('span', 'quiet', 'Or start from a copy of'));
+  for (const l of levels) copies.append(button('plain', l.name, () => a.copy(l.id)));
+  return [...(own.length ? [list] : []), foot, copies];
+}

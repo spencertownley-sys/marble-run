@@ -177,6 +177,14 @@ export class Draft {
     return s.turn !== undefined || (s.radius! > 0 && s.angle !== 0);
   }
 
+  /** What `stretch` changes about the selected piece. */
+  get sizeWord(): 'length' | 'size' | 'rows' | null {
+    const p = this.parts[this.selected]!;
+    if (p.type === 'start_gate') return null;
+    if (p.type === 'peg_field') return 'rows';
+    return p.type === 'swirl_funnel' || (full(p).radius! > 0 && full(p).angle !== 0) ? 'size' : 'length';
+  }
+
   /** Bends the piece the other way. */
   turn(): void {
     if (!this.canTurn) return;

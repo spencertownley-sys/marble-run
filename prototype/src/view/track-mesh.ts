@@ -118,7 +118,8 @@ export function buildTrackView(track: Track, obstacles: ObstaclesFile): TrackVie
     }
     return m;
   };
-  const add = (mesh: THREE.Mesh): THREE.Mesh => {
+  const add = (mesh: THREE.Mesh, piece: number): THREE.Mesh => {
+    mesh.userData.piece = piece;
     mesh.castShadow = !(mesh.material as THREE.Material).transparent;
     mesh.receiveShadow = true;
     group.add(mesh);
@@ -132,20 +133,21 @@ export function buildTrackView(track: Track, obstacles: ObstaclesFile): TrackVie
       g.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
       g.setIndex(indices);
       // Smooth across the bowl, crisp where the rim and tube meet it.
-      add(new THREE.Mesh(toCreasedNormals(g, 0.5), materialFor(section.piece)));
+      add(new THREE.Mesh(toCreasedNormals(g, 0.5), materialFor(section.piece)), section.piece);
       const lip = new THREE.Mesh(new THREE.TorusGeometry(section.rim, cm(0.35), 10, 96), materialFor(section.piece));
       lip.rotation.x = Math.PI / 2;
       lip.position.set(section.center[0], section.center[1] + section.wall, section.center[2]);
-      add(lip);
+      add(lip, section.piece);
       continue;
     }
     splitByPiece(section).forEach((rings, i, all) => {
-      add(new THREE.Mesh(channel(rings, i === 0, i === all.length - 1), materialFor(rings[rings.length - 1]!.piece)));
+      const { piece } = rings[rings.length - 1]!;
+      add(new THREE.Mesh(channel(rings, i === 0, i === all.length - 1), materialFor(piece)), piece);
     });
     const first = section.rings[0]!;
     const last = section.rings[section.rings.length - 1]!;
-    if (section.capStart) add(Object.assign(endBoard(first, -1), { material: materialFor(first.piece) }));
-    if (section.capEnd) add(Object.assign(endBoard(last, 1), { material: materialFor(last.piece) }));
+    if (section.capStart) add(Object.assign(endBoard(first, -1), { material: materialFor(first.piece) }), first.piece);
+    if (section.capEnd) add(Object.assign(endBoard(last, 1), { material: materialFor(last.piece) }), last.piece);
   }
 
   addPegs(group, track, obstacles);

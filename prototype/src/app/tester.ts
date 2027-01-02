@@ -17,6 +17,7 @@ export interface Report {
   /** How long a typical marble takes, once the whole field has raced. */
   seconds: number | null;
   tier: Tier | null;
+  leadChanges: number | null;
 }
 
 const FLEW = 'Marbles fly off here. Make the way in gentler, or use a banked curve.';
@@ -35,7 +36,7 @@ export function tierOf(track: Track, leadChanges: number, mostHeightCm: number):
 }
 
 export class Tester {
-  report: Report = { busy: false, problem: null, seconds: null, tier: null };
+  report: Report = { busy: false, problem: null, seconds: null, tier: null, leadChanges: null };
   private readonly R: Rapier;
   private readonly data: GameData;
   private readonly mostHeightCm: number;
@@ -55,7 +56,7 @@ export class Tester {
     this.stop();
     this.track = track;
     this.stage = 'one';
-    this.report = { busy: true, problem: null, seconds: null, tier: null };
+    this.report = { busy: true, problem: null, seconds: null, tier: null, leadChanges: null };
     this.line();
   }
 
@@ -99,6 +100,7 @@ export class Tester {
     }
     const times = race.results().flatMap((r) => (r.seconds === null ? [] : [r.seconds]));
     this.report.seconds = times[times.length >> 1] ?? null;
+    this.report.leadChanges = race.leadChanges;
     this.report.tier = tierOf(race.track, race.leadChanges, this.mostHeightCm);
     this.finish(null);
   }

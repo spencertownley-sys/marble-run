@@ -1,11 +1,12 @@
-import type { FinalCard, HudActions, HudApi, HudState, Player } from '../app/contract.ts';
+import type { FinalCard, HudActions, HudApi, HudState, LevelCard, Player } from '../app/contract.ts';
 import type { MarbleDef } from '../sim/data.ts';
 import { button, el } from './dom.ts';
 import { addRace, feedbackText, load, raceLog, save, shouldAsk, type Again, type Answer } from './feedback.ts';
 import { againButtons, feedbackForm, messageBox, type Draft } from './feedback-form.ts';
+import { homeMenu, keyHelp, pauseMenu, tracksList } from './home.ts';
 import { Countdown, PhotoFinish } from './moments.ts';
+import { picker } from './picker.ts';
 import { headline, resultsBody } from './results.ts';
-import { setupForm } from './setup.ts';
 import { Standings } from './standings.ts';
 import { TopBar } from './top-bar.ts';
 import { WindowFrames } from './window-frames.ts';
@@ -24,14 +25,14 @@ export class Hud implements HudApi {
   private readonly card = el('section', 'card panel');
   private readonly saved = load();
   private draft: Draft = { again: null, moment: '', name: '' };
-  /** The same list `main.ts` holds. The setup card edits it in place. */
+  /** The same list `main.ts` holds. The picker edits it in place. */
   private players: Player[] = [];
 
   constructor(host: HTMLElement, marbles: MarbleDef[], actions: HudActions) {
     this.marbles = marbles;
     this.actions = actions;
     this.standings = new Standings(marbles);
-    this.top = new TopBar(() => actions.nextCamera(), () => actions.cycleLayout());
+    this.top = new TopBar(() => actions.nextCamera(), () => actions.cycleLayout(), () => actions.pause());
     this.frames = new WindowFrames((index) => actions.swap(index));
     this.photo = new PhotoFinish(() => actions.skipPhoto());
     this.card.hidden = true;
@@ -53,17 +54,50 @@ export class Hud implements HudApi {
     this.countdown.update(state.countdown);
   }
 
-  showSetup(trackName: string, players: Player[]): void {
+  showHome(): void {
+    const menu = homeMenu(this.actions);
+    this.fill('home', 'Marble Run', 'Pick a marble, drop it, and hope. Or build the track yourself.', menu);
+    this.focus(menu);
+  }
+
+  showPick(levels: LevelCard[], current: string, players: Player[]): void {
     this.players = players;
     const body = el('div', '');
-    const go = setupForm(body, {
-      marbles: this.marbles,
-      players,
-      picked: () => this.actions.picked(),
+    const go = picker(body, {
+      marbles: this.marbles, levels, current, players,
+      level: (id) => this.actions.level(id),
       drop: () => this.actions.drop(),
+      build: () => this.actions.build(null),
     });
-    this.fill('', trackName, 'Pick a marble, then drop. Nobody can steer.', body);
+    this.fill('wide', 'Set up a race', 'Nobody can steer, so the pick is everything.', body);
+    this.card.prepend(button('plain back', 'Main menu', () => this.actions.home()));
     go.focus({ preventScroll: true });
+  }
+
+  showPause(own: boolean): void {
+    const menu = pauseMenu(this.actions, own);
+    this.fill('middle', 'Paused', 'The marbles will wait.', menu, keyHelp());
+    this.focus(menu);
+  }
+
+  showTracks(own: LevelCard[], levels: LevelCard[], keeps: boolean): void {
+    const line = keeps ? 'Saved in this browser only. Nobody else can see them.' : 'This browser won’t keep tracks. Save a file before you close the page.';
+    this.fill('middle', 'Your tracks', line, ...tracksList(own, levels, this.actions));
+    this.focus(this.card);
+  }
+
+  say(text: string): void {
+    let line = this.card.querySelector<HTMLElement>('.said');
+    if (!line) {
+      line = el('p', 'said');
+      line.setAttribute('role', 'status');
+      this.card.append(line);
+    }
+    line.textContent = text;
+  }
+
+  private focus(inside: HTMLElement): void {
+    inside.querySelector<HTMLElement>('.go')?.focus({ preventScroll: true });
   }
 
   hideCard(): void {
@@ -86,7 +120,9 @@ export class Hud implements HudApi {
     const { title, line } = headline(card, this.marbles);
     const go = button('go', 'Race again', () => this.actions.again());
     const foot = el('div', 'foot');
-    foot.append(go, button('plain', 'Change marble', () => this.actions.change()));
+    foot.append(go, button('plain', 'Change marble or track', () => this.actions.pick()));
+    if (card.own) foot.append(button('plain', 'Edit this track', () => this.actions.editCurrent()));
+    foot.append(button('plain', 'Main menu', () => this.actions.home()));
     const extra = [foot];
     if (ask) {
       const box = el('div', 'ask');
@@ -113,12 +149,12 @@ export class Hud implements HudApi {
     save(this.saved);
     const { nodes, copy } = messageBox(feedbackText(answer, this.saved));
     const foot = el('div', 'foot');
-    foot.append(copy, button('plain', 'Race again', () => this.actions.again()), button('plain', 'Change marble', () => this.actions.change()));
+    foot.append(copy, button('plain', 'Race again', () => this.actions.again()), button('plain', 'Change marble or track', () => this.actions.pick()));
     this.fill('side', 'Thank you', 'Copy this and paste it to Spencer. Nothing has been sent.', ...nodes, foot);
     copy.focus({ preventScroll: true });
   }
 
-  private fill(kind: '' | 'side', title: string, line: string, ...body: HTMLElement[]): void {
+  private fill(kind: 'home' | 'wide' | 'middle' | 'side', title: string, line: string, ...body: HTMLElement[]): void {
     this.card.className = `card panel ${kind}`;
     this.card.replaceChildren(el('h1', 'cast', title), el('p', '', line), ...body);
     this.card.hidden = false;

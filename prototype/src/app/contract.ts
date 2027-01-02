@@ -90,7 +90,38 @@ export interface HudState {
   countdown: number | null;
 }
 
+/** A track seen from straight above, in centimeters, ready to draw. */
+export interface Outline {
+  /** Each run of channel, as points along its middle. */
+  runs: [number, number][][];
+  bowls: { x: number; y: number; r: number }[];
+  pegs: [number, number][];
+  spinners: [number, number][];
+  /** Left, top, width, height. */
+  box: [number, number, number, number];
+}
+
+/** A track on the picker. */
+export interface LevelCard {
+  id: string;
+  name: string;
+  about: string;
+  /** How long a typical marble takes, or null until it has been raced. */
+  seconds: number | null;
+  tier: string;
+  /** Made by the player. */
+  own: boolean;
+  /** Why it can't be raced yet, or null. */
+  problem: string | null;
+  /** One to five dots each. They line up with the marbles' stats. */
+  traits: { name: string; dots: number }[];
+  outline: Outline;
+}
+
 export interface FinalCard {
+  trackName: string;
+  /** The player built this track, so offer to change it. */
+  own: boolean;
   results: Result[];
   players: Player[];
   /** First to second, in seconds. Null if fewer than two finished. */
@@ -100,9 +131,15 @@ export interface FinalCard {
 /** ui/hud.ts exports `class Hud implements HudApi`, built with (host, marbles, actions). */
 export interface HudApi {
   update(state: HudState): void;
-  /** Opens the setup card. The HUD edits `players` in place, adding or removing the second one. */
-  showSetup(trackName: string, players: Player[]): void;
+  showHome(): void;
+  /** Pick a track and a marble. The HUD edits `players` in place, adding or removing the second one. */
+  showPick(levels: LevelCard[], current: string, players: Player[]): void;
+  showPause(own: boolean): void;
+  /** The player's own tracks, and ways to start another. `keeps` is false if this browser won't save them. */
+  showTracks(own: LevelCard[], levels: LevelCard[], keeps: boolean): void;
   hideCard(): void;
+  /** One line at the bottom of the card that is open. */
+  say(text: string): void;
   /** The photo finish: null hides it. `margin` stays null until it is time to show the gap. */
   showPhoto(photo: { names: [string, string]; margin: number | null } | null): void;
   showResults(card: FinalCard): void;
@@ -110,15 +147,79 @@ export interface HudApi {
 
 /** What the HUD asks the game to do. */
 export interface HudActions {
+  home(): void;
+  /** Opens the picker. */
+  pick(): void;
+  /** The picker chose a track. */
+  level(id: string): void;
   drop(): void;
   /** Same picks, new race. */
   again(): void;
-  /** Back to the setup card. */
-  change(): void;
-  /** The setup card changed who is playing or what. */
-  picked(): void;
+  /** The same race from the start. */
+  restart(): void;
+  pause(): void;
+  resume(): void;
   nextCamera(): void;
   cycleLayout(): void;
   swap(index: number): void;
   skipPhoto(): void;
+  /** Opens the player's tracks, or the builder if they have none yet. */
+  tracks(): void;
+  /** Opens the builder on one of the player's tracks. Null starts a new one. */
+  build(id: string | null): void;
+  /** Opens the builder on a copy of any track. */
+  copy(id: string): void;
+  /** Opens the builder on the track that was just raced. */
+  editCurrent(): void;
+  remove(id: string): void;
+  saveFile(id: string): void;
+  openFile(file: File): void;
+}
+
+/** What the builder shows. */
+export interface BuilderState {
+  name: string;
+  piece: string;
+  /** Counting from 1. */
+  at: number;
+  count: number;
+  canTurn: boolean;
+  canRemove: boolean;
+  /** What longer and shorter do to this piece. */
+  sizeWord: 'length' | 'size' | 'rows' | null;
+  canUndo: boolean;
+  canRedo: boolean;
+  full: boolean;
+  /** One short reason, or null. */
+  problem: string | null;
+  /** The track can't be raced until the problem is fixed. */
+  blocked: boolean;
+  checking: boolean;
+  seconds: number | null;
+  tier: string | null;
+  testing: boolean;
+  /** False if this browser won't keep tracks. */
+  keeps: boolean;
+}
+
+export interface KitView {
+  name: string;
+  kit: { id: string; name: string; outline: Outline; color: string }[];
+}
+
+export interface BuilderActions {
+  add(kit: string): void;
+  remove(): void;
+  turn(): void;
+  tilt(way: 1 | -1): void;
+  stretch(way: 1 | -1): void;
+  step(by: 1 | -1): void;
+  undo(): void;
+  redo(): void;
+  clear(): void;
+  rename(name: string): void;
+  test(): void;
+  race(): void;
+  saveFile(): void;
+  leave(): void;
 }

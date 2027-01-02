@@ -1,4 +1,4 @@
-/** The card before a race: each player picks a marble, then drop. */
+/** The marble side of the picker: each player picks a marble, then drop. */
 import type { Player } from '../app/contract.ts';
 import type { MarbleDef } from '../sim/data.ts';
 import { button, el } from './dom.ts';
@@ -10,8 +10,6 @@ export interface SetupOptions {
   marbles: MarbleDef[];
   /** Edited in place. */
   players: Player[];
-  /** Someone changed a pick, or a player came or went. */
-  picked(): void;
   drop(): void;
 }
 
@@ -27,19 +25,14 @@ export function setupForm(host: HTMLElement, o: SetupOptions): HTMLButtonElement
   const parts: Part[] = [];
   const go = button('go', 'Drop', o.drop);
   const refresh = (): void => parts.forEach((p) => p.refresh());
-  const changed = (): void => {
-    refresh();
-    o.picked();
-  };
   const again = (focus: string): void => {
     setupForm(host, o);
-    o.picked();
     host.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
   };
 
   const form = el('div', two ? 'setup two' : 'setup');
   o.players.forEach((_, i) => {
-    const marble = marblePick(o, i, changed);
+    const marble = marblePick(o, i, refresh);
     parts.push(marble);
     if (!two) {
       form.append(marble.node);
@@ -83,7 +76,7 @@ function newPlayer(o: SetupOptions): Player {
 function marblePick(o: SetupOptions, i: number, changed: () => void): Part {
   const player = o.players[i]!;
   const node = el('fieldset', 'pick');
-  node.append(el('legend', 'cast', o.players.length > 1 ? 'Marble' : 'Your marble'));
+  node.append(el('legend', 'cast', o.players.length > 1 ? 'Marble' : '2. Your marble'));
   const row = el('div', 'marbles');
   const about = el('div', 'about');
   const balls = o.marbles.map((m, k) => {
