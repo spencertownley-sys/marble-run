@@ -44,3 +44,5 @@ li[data-player='2'] .tag, .tag[data-player='2'] { background: var(--paper); }
   .standings li { transition: none; }
   .standings, .top-bar, .countdown span, .photo .panel { animation: none; }
 }
+/* Standings and the top bar no longer fit side by side, so stack them. */
+@media (max-aspect-ratio: 11/10) { .standings { top: 12vh; } }
