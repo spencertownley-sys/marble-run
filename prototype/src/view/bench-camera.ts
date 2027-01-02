@@ -6,6 +6,8 @@ const NEAREST = 2;
 const FARTHEST = 34;
 /** Pixels a press may wander and still be a click. */
 const STILL = 5;
+/** How far up the picture moves to clear the tray, as a share of its height. */
+const TRAY = 0.11;
 const LOWEST = 0.12;
 const STEEPEST = 1.5;
 
@@ -76,7 +78,7 @@ export class BenchCamera {
     const size = this.stage.bounds.getSize(new THREE.Vector3());
     this.stage.bounds.getCenter(this.want);
     this.look.copy(this.want);
-    this.far = this.wantFar = THREE.MathUtils.clamp(size.length() * 1.25, 7, FARTHEST);
+    this.far = this.wantFar = THREE.MathUtils.clamp(size.length() * 1.35, 7, FARTHEST);
   }
 
   /** Glides over to a point. */
@@ -102,9 +104,9 @@ export class BenchCamera {
     const flat = Math.cos(this.tilt) * this.far;
     this.camera.position.set(this.look.x + Math.sin(this.turn) * flat, Math.max(0.15, this.look.y + Math.sin(this.tilt) * this.far), this.look.z + Math.cos(this.turn) * flat);
     this.camera.aspect = aspect;
-    // Look a little low, so the track sits above the tray of pieces.
-    this.camera.lookAt(this.look.x, this.look.y - this.far * 0.09, this.look.z);
-    this.camera.updateProjectionMatrix();
+    this.camera.lookAt(this.look);
+    // Slide the picture up, so what you look at sits in the middle of the space above the tray of pieces.
+    this.camera.setViewOffset(aspect, 1, 0, TRAY, aspect, 1);
   }
 
   render(): void {
