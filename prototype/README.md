@@ -69,6 +69,10 @@ The **Free build** button takes a snapped track into free building. There is no 
 
 After each change the track is raced in the background, and the top bar says how long it takes, how wild it is, or what is wrong and where. Tracks are saved in this browser only. **Save file** makes a `.mrtrack` file a friend can open from **Your tracks**.
 
+## Through the House
+
+One long level, about 75 seconds, from an upstairs landing to the fridge. `tools/house.ts` lays the track and `data/places/house.json` lists the furniture, in real centimeters. Marbles never touch the furniture; cameras stay out of it and supports stand on it. It is taller than a player's own track may be, so it can't be copied into the builder.
+
 ## Designing a marble
 
 Choose **Design a marble** on the main menu, or **+** beside the marbles on the picker. Every marble has 12 points over four stats, each from 1 to 5. In a race yours replaces the starter with the closest stats, so there are always eight. Marbles are saved in this browser only.

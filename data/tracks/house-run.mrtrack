@@ -1,0 +1,1309 @@
+{
+  "format": 1,
+  "id": "7f0e5d3a-2c41-4b8e-9a57-1d6b3c9e0a09",
+  "version": 1,
+  "name": "Through the House",
+  "author": {
+    "steamId": "0",
+    "displayName": "Marble Run"
+  },
+  "place": "house",
+  "pieces": [
+    {
+      "uid": 1,
+      "type": "start_gate",
+      "material": "wood",
+      "pos": [
+        -245,
+        -100,
+        319
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "settings": {
+        "slopeIn": 7,
+        "slopeOut": 7
+      }
+    },
+    {
+      "uid": 2,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        -231,
+        -100,
+        317.28102
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 1,
+      "settings": {
+        "length": 110,
+        "rows": 20,
+        "rowGap": 4.4,
+        "pegGap": 4,
+        "poweredEvery": 4,
+        "pegStart": 11,
+        "slopeIn": 6,
+        "slopeOut": 6,
+        "widthIn": 18,
+        "widthOut": 9
+      }
+    },
+    {
+      "uid": 3,
+      "type": "banked_curve",
+      "material": "plastic",
+      "color": "#1e5aa8",
+      "pos": [
+        -121,
+        -100,
+        305.71955
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 2,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "radius": 35,
+        "angle": 180,
+        "bank": 18,
+        "slopeIn": 2.2,
+        "slopeOut": 2.2
+      }
+    },
+    {
+      "uid": 4,
+      "type": "straight",
+      "material": "gravel",
+      "color": "#8a4038",
+      "pos": [
+        -121,
+        -30,
+        301.49548
+      ],
+      "rot": [
+        0,
+        180,
+        0
+      ],
+      "from": 3,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "length": 100,
+        "slopeIn": 3.3,
+        "slopeOut": 3.3
+      }
+    },
+    {
+      "uid": 5,
+      "type": "banked_curve",
+      "material": "plastic",
+      "color": "#1e5aa8",
+      "pos": [
+        -221,
+        -30,
+        295.72952
+      ],
+      "rot": [
+        0,
+        180,
+        0
+      ],
+      "from": 4,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "radius": 26,
+        "angle": -180,
+        "bank": 18,
+        "slopeIn": 2.2,
+        "slopeOut": 2.2
+      }
+    },
+    {
+      "uid": 6,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        -221,
+        22,
+        292.59164
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 5,
+      "settings": {
+        "length": 100,
+        "rows": 9,
+        "rowGap": 9,
+        "pegGap": 4.6,
+        "poweredEvery": 1,
+        "pegStart": 16,
+        "slopeIn": 4,
+        "slopeOut": 4,
+        "width": 14,
+        "widthIn": 9,
+        "widthOut": 9
+      }
+    },
+    {
+      "uid": 7,
+      "type": "straight",
+      "material": "wood",
+      "pos": [
+        -121,
+        22,
+        285.59896
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 6,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "length": 121,
+        "slopeIn": 3,
+        "slopeOut": 3
+      }
+    },
+    {
+      "uid": 8,
+      "type": "curve",
+      "material": "plastic",
+      "color": "#22784a",
+      "pos": [
+        0,
+        22,
+        279.25762
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 7,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "radius": 15,
+        "wall": 4,
+        "slopeIn": 2.5,
+        "slopeOut": 2.5,
+        "angle": 90
+      }
+    },
+    {
+      "uid": 9,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        15,
+        37,
+        278.22888
+      ],
+      "rot": [
+        0,
+        90,
+        0
+      ],
+      "from": 8,
+      "settings": {
+        "rows": 3,
+        "rowGap": 9,
+        "pegGap": 4.6,
+        "poweredEvery": 0,
+        "width": 13,
+        "taperIn": 12,
+        "taperOut": 12,
+        "length": 30,
+        "pegStart": 8,
+        "slopeIn": 2.5,
+        "slopeOut": 26,
+        "widthIn": 9,
+        "widthOut": 13
+      }
+    },
+    {
+      "uid": 10,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        15,
+        67,
+        270.25798
+      ],
+      "rot": [
+        0,
+        90,
+        0
+      ],
+      "from": 9,
+      "settings": {
+        "rows": 3,
+        "rowGap": 9,
+        "pegGap": 4.6,
+        "poweredEvery": 0,
+        "width": 13,
+        "taperIn": 12,
+        "taperOut": 12,
+        "length": 30,
+        "pegStart": 5,
+        "slopeIn": 26,
+        "slopeOut": 2.5,
+        "widthIn": 13,
+        "widthOut": 9
+      }
+    },
+    {
+      "uid": 11,
+      "type": "curve",
+      "material": "plastic",
+      "color": "#22784a",
+      "pos": [
+        15,
+        97,
+        262.28708
+      ],
+      "rot": [
+        0,
+        90,
+        0
+      ],
+      "from": 10,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "radius": 15,
+        "wall": 4,
+        "slopeIn": 2.5,
+        "slopeOut": 2.5,
+        "angle": -180
+      }
+    },
+    {
+      "uid": 12,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        45,
+        97,
+        260.22961
+      ],
+      "rot": [
+        0,
+        -90,
+        0
+      ],
+      "from": 11,
+      "settings": {
+        "rows": 3,
+        "rowGap": 9,
+        "pegGap": 4.6,
+        "poweredEvery": 0,
+        "width": 13,
+        "taperIn": 12,
+        "taperOut": 12,
+        "length": 30,
+        "pegStart": 8,
+        "slopeIn": 2.5,
+        "slopeOut": 26,
+        "widthIn": 9,
+        "widthOut": 13
+      }
+    },
+    {
+      "uid": 13,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        45,
+        67,
+        252.25871
+      ],
+      "rot": [
+        0,
+        -90,
+        0
+      ],
+      "from": 12,
+      "settings": {
+        "rows": 3,
+        "rowGap": 9,
+        "pegGap": 4.6,
+        "poweredEvery": 0,
+        "width": 13,
+        "taperIn": 12,
+        "taperOut": 12,
+        "length": 30,
+        "pegStart": 5,
+        "slopeIn": 26,
+        "slopeOut": 2.5,
+        "widthIn": 13,
+        "widthOut": 9
+      }
+    },
+    {
+      "uid": 14,
+      "type": "curve",
+      "material": "plastic",
+      "color": "#22784a",
+      "pos": [
+        45,
+        37,
+        244.28781
+      ],
+      "rot": [
+        0,
+        -90,
+        0
+      ],
+      "from": 13,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "radius": 15,
+        "wall": 4,
+        "slopeIn": 2.5,
+        "slopeOut": 2.5,
+        "angle": 90
+      }
+    },
+    {
+      "uid": 15,
+      "type": "ramp",
+      "material": "metal",
+      "color": "#8b939c",
+      "pos": [
+        60,
+        22,
+        243.25907
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 14,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "wall": 4,
+        "length": 30,
+        "slopeIn": 2.5,
+        "slopeOut": 36
+      }
+    },
+    {
+      "uid": 16,
+      "type": "straight",
+      "material": "metal",
+      "color": "#8b939c",
+      "pos": [
+        90,
+        22,
+        231.70602
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 15,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "wall": 4,
+        "length": 28,
+        "slopeIn": 36,
+        "slopeOut": 36
+      }
+    },
+    {
+      "uid": 17,
+      "type": "ramp",
+      "material": "metal",
+      "color": "#8b939c",
+      "pos": [
+        118,
+        22,
+        211.36283
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 16,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "wall": 4,
+        "length": 30,
+        "slopeIn": 36,
+        "slopeOut": 2.5
+      }
+    },
+    {
+      "uid": 18,
+      "type": "swirl_funnel",
+      "material": "plastic",
+      "color": "#c4342b",
+      "pos": [
+        148,
+        22,
+        199.80978
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 17,
+      "settings": {
+        "gradeRim": 0.06,
+        "gradeHole": 1.1,
+        "turn": 1,
+        "rim": 16,
+        "exitTurn": 90,
+        "slopeOut": 3,
+        "widthIn": 9,
+        "widthOut": 9,
+        "wall": 6
+      }
+    },
+    {
+      "uid": 19,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        162.38749,
+        48.75,
+        188.24552
+      ],
+      "rot": [
+        0,
+        90,
+        0
+      ],
+      "from": 18,
+      "settings": {
+        "rows": 3,
+        "rowGap": 9,
+        "pegGap": 4.6,
+        "poweredEvery": 0,
+        "width": 13,
+        "taperIn": 12,
+        "taperOut": 12,
+        "length": 26,
+        "pegStart": 8,
+        "slopeIn": 2.5,
+        "slopeOut": 20,
+        "widthIn": 9,
+        "widthOut": 13
+      }
+    },
+    {
+      "uid": 20,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        162.38749,
+        74.75,
+        182.94631
+      ],
+      "rot": [
+        0,
+        90,
+        0
+      ],
+      "from": 19,
+      "settings": {
+        "rows": 3,
+        "rowGap": 9,
+        "pegGap": 4.6,
+        "poweredEvery": 0,
+        "width": 13,
+        "taperIn": 12,
+        "taperOut": 12,
+        "length": 26,
+        "pegStart": 5,
+        "slopeIn": 20,
+        "slopeOut": 2.5,
+        "widthIn": 13,
+        "widthOut": 9
+      }
+    },
+    {
+      "uid": 21,
+      "type": "curve",
+      "material": "plastic",
+      "color": "#22784a",
+      "pos": [
+        162.38749,
+        100.75,
+        177.6471
+      ],
+      "rot": [
+        0,
+        90,
+        0
+      ],
+      "from": 20,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "radius": 15,
+        "wall": 4,
+        "slopeIn": 2.5,
+        "slopeOut": 2.5,
+        "angle": -180
+      }
+    },
+    {
+      "uid": 22,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        192.38749,
+        100.75,
+        175.58963
+      ],
+      "rot": [
+        0,
+        -90,
+        0
+      ],
+      "from": 21,
+      "settings": {
+        "rows": 3,
+        "rowGap": 9,
+        "pegGap": 4.6,
+        "poweredEvery": 0,
+        "width": 13,
+        "taperIn": 12,
+        "taperOut": 12,
+        "length": 30,
+        "pegStart": 8,
+        "slopeIn": 2.5,
+        "slopeOut": 26,
+        "widthIn": 9,
+        "widthOut": 13
+      }
+    },
+    {
+      "uid": 23,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        192.38749,
+        70.75,
+        167.61873
+      ],
+      "rot": [
+        0,
+        -90,
+        0
+      ],
+      "from": 22,
+      "settings": {
+        "rows": 3,
+        "rowGap": 9,
+        "pegGap": 4.6,
+        "poweredEvery": 0,
+        "width": 13,
+        "taperIn": 12,
+        "taperOut": 12,
+        "length": 30,
+        "pegStart": 5,
+        "slopeIn": 26,
+        "slopeOut": 2.5,
+        "widthIn": 13,
+        "widthOut": 9
+      }
+    },
+    {
+      "uid": 24,
+      "type": "straight",
+      "material": "wood",
+      "pos": [
+        192.38749,
+        40.75,
+        159.64783
+      ],
+      "rot": [
+        0,
+        -90,
+        0
+      ],
+      "from": 23,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "length": 39,
+        "slopeIn": 2.5,
+        "slopeOut": 2.5
+      }
+    },
+    {
+      "uid": 25,
+      "type": "banked_curve",
+      "material": "plastic",
+      "color": "#1e5aa8",
+      "pos": [
+        192.38749,
+        1.75,
+        157.94505
+      ],
+      "rot": [
+        0,
+        -90,
+        0
+      ],
+      "from": 24,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "radius": 27,
+        "angle": 90,
+        "bank": 18,
+        "slopeIn": 2.5,
+        "slopeOut": 2.5
+      }
+    },
+    {
+      "uid": 26,
+      "type": "ramp",
+      "material": "metal",
+      "color": "#8b939c",
+      "pos": [
+        219.38749,
+        -25.25,
+        156.09332
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 25,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "wall": 4,
+        "length": 30,
+        "slopeIn": 2.5,
+        "slopeOut": 36
+      }
+    },
+    {
+      "uid": 27,
+      "type": "straight",
+      "material": "metal",
+      "color": "#8b939c",
+      "pos": [
+        249.38749,
+        -25.25,
+        144.54027
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 26,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "wall": 4,
+        "length": 8,
+        "slopeIn": 36,
+        "slopeOut": 36
+      }
+    },
+    {
+      "uid": 28,
+      "type": "ramp",
+      "material": "metal",
+      "color": "#8b939c",
+      "pos": [
+        257.38749,
+        -25.25,
+        138.72793
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 27,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "wall": 4,
+        "length": 30,
+        "slopeIn": 36,
+        "slopeOut": 2.5
+      }
+    },
+    {
+      "uid": 29,
+      "type": "straight",
+      "material": "wood",
+      "pos": [
+        287.38749,
+        -25.25,
+        127.17488
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 28,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "length": 30,
+        "slopeIn": 2.5,
+        "slopeOut": 2.5
+      }
+    },
+    {
+      "uid": 30,
+      "type": "spinner",
+      "material": "wood",
+      "pos": [
+        317.38749,
+        -25.25,
+        125.86505
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 29,
+      "settings": {
+        "length": 46,
+        "slopeIn": 2.5,
+        "slopeOut": 2.5,
+        "width": 13,
+        "widthIn": 9,
+        "widthOut": 13
+      }
+    },
+    {
+      "uid": 31,
+      "type": "straight",
+      "material": "wood",
+      "pos": [
+        363.38749,
+        -25.25,
+        123.85665
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 30,
+      "settings": {
+        "length": 100,
+        "slopeIn": 2.3,
+        "slopeOut": 2.3,
+        "width": 9,
+        "widthIn": 13
+      }
+    },
+    {
+      "uid": 32,
+      "type": "curve",
+      "material": "wood",
+      "pos": [
+        463.38749,
+        -25.25,
+        119.84024
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 31,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "radius": 60,
+        "angle": 45,
+        "slopeIn": 2.3,
+        "slopeOut": 2.3
+      }
+    },
+    {
+      "uid": 33,
+      "type": "straight",
+      "material": "wood",
+      "pos": [
+        505.8139,
+        -7.67641,
+        117.94755
+      ],
+      "rot": [
+        0,
+        45,
+        0
+      ],
+      "from": 32,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "length": 99,
+        "slopeIn": 2.3,
+        "slopeOut": 2.3
+      }
+    },
+    {
+      "uid": 34,
+      "type": "curve",
+      "material": "wood",
+      "pos": [
+        575.81747,
+        62.32716,
+        113.9713
+      ],
+      "rot": [
+        0,
+        45,
+        0
+      ],
+      "from": 33,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "radius": 60,
+        "angle": -45,
+        "slopeIn": 2.3,
+        "slopeOut": 2.3
+      }
+    },
+    {
+      "uid": 35,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        618.24388,
+        79.90075,
+        112.07861
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 34,
+      "settings": {
+        "length": 100,
+        "rows": 9,
+        "rowGap": 9,
+        "pegGap": 4.6,
+        "poweredEvery": 1,
+        "pegStart": 16,
+        "slopeIn": 3,
+        "slopeOut": 3,
+        "width": 14,
+        "widthIn": 9
+      }
+    },
+    {
+      "uid": 36,
+      "type": "swirl_funnel",
+      "material": "plastic",
+      "color": "#c4342b",
+      "pos": [
+        718.24388,
+        79.90075,
+        106.83783
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 35,
+      "settings": {
+        "gradeRim": 0.06,
+        "gradeHole": 1.1,
+        "turn": 1,
+        "rim": 20,
+        "exitTurn": -90,
+        "slopeOut": 3
+      }
+    },
+    {
+      "uid": 37,
+      "type": "straight",
+      "material": "wood",
+      "pos": [
+        733.00023,
+        81.40075,
+        93.6469
+      ],
+      "rot": [
+        0,
+        -90,
+        0
+      ],
+      "from": 36,
+      "settings": {
+        "length": 70,
+        "slopeIn": 2.5,
+        "slopeOut": 2.5,
+        "widthOut": 9
+      }
+    },
+    {
+      "uid": 38,
+      "type": "banked_curve",
+      "material": "plastic",
+      "color": "#1e5aa8",
+      "pos": [
+        733.00023,
+        11.40075,
+        90.59063
+      ],
+      "rot": [
+        0,
+        -90,
+        0
+      ],
+      "from": 37,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "radius": 30,
+        "angle": -90,
+        "bank": 18,
+        "slopeIn": 2.2,
+        "slopeOut": 2.2
+      }
+    },
+    {
+      "uid": 39,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        703.00023,
+        -18.59925,
+        88.78031
+      ],
+      "rot": [
+        0,
+        -180,
+        0
+      ],
+      "from": 38,
+      "settings": {
+        "length": 120,
+        "rows": 11,
+        "rowGap": 9,
+        "pegGap": 4.6,
+        "poweredEvery": 1,
+        "pegStart": 16,
+        "slopeIn": 5,
+        "slopeOut": 5,
+        "widthIn": 9,
+        "widthOut": 9
+      }
+    },
+    {
+      "uid": 40,
+      "type": "straight",
+      "material": "wood",
+      "pos": [
+        583.00023,
+        -18.59925,
+        78.28167
+      ],
+      "rot": [
+        0,
+        -180,
+        0
+      ],
+      "from": 39,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "length": 15,
+        "slopeIn": 2.5,
+        "slopeOut": 2.5
+      }
+    },
+    {
+      "uid": 41,
+      "type": "banked_curve",
+      "material": "plastic",
+      "color": "#cfe6f2",
+      "pos": [
+        568.00023,
+        -18.59925,
+        77.62676
+      ],
+      "rot": [
+        0,
+        -180,
+        0
+      ],
+      "from": 40,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "radius": 28,
+        "angle": 540,
+        "bank": 18,
+        "slopeIn": 2,
+        "slopeOut": 2
+      }
+    },
+    {
+      "uid": 42,
+      "type": "ramp",
+      "material": "metal",
+      "color": "#8b939c",
+      "pos": [
+        568.00023,
+        -74.59925,
+        68.41139
+      ],
+      "rot": [
+        0,
+        360,
+        0
+      ],
+      "from": 41,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "wall": 4,
+        "length": 30,
+        "slopeIn": 2.5,
+        "slopeOut": 36
+      }
+    },
+    {
+      "uid": 43,
+      "type": "straight",
+      "material": "metal",
+      "color": "#8b939c",
+      "pos": [
+        598.00023,
+        -74.59925,
+        56.85834
+      ],
+      "rot": [
+        0,
+        360,
+        0
+      ],
+      "from": 42,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "wall": 4,
+        "length": 4,
+        "slopeIn": 36,
+        "slopeOut": 36
+      }
+    },
+    {
+      "uid": 44,
+      "type": "ramp",
+      "material": "metal",
+      "color": "#8b939c",
+      "pos": [
+        602.00023,
+        -74.59925,
+        53.95217
+      ],
+      "rot": [
+        0,
+        360,
+        0
+      ],
+      "from": 43,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "wall": 4,
+        "length": 30,
+        "slopeIn": 36,
+        "slopeOut": 2.5
+      }
+    },
+    {
+      "uid": 45,
+      "type": "straight",
+      "material": "wood",
+      "pos": [
+        632.00023,
+        -74.59925,
+        42.39912
+      ],
+      "rot": [
+        0,
+        360,
+        0
+      ],
+      "from": 44,
+      "settings": {
+        "length": 50,
+        "slopeIn": 2.5,
+        "slopeOut": 2.5,
+        "widthIn": 9
+      }
+    },
+    {
+      "uid": 46,
+      "type": "swirl_funnel",
+      "material": "plastic",
+      "color": "#c4342b",
+      "pos": [
+        682.00023,
+        -74.59925,
+        40.21607
+      ],
+      "rot": [
+        0,
+        360,
+        0
+      ],
+      "from": 45,
+      "settings": {
+        "gradeRim": 0.04,
+        "gradeHole": 1.1,
+        "turn": -1,
+        "rim": 22,
+        "exitTurn": 0,
+        "slopeOut": 3
+      }
+    },
+    {
+      "uid": 47,
+      "type": "spinner",
+      "material": "wood",
+      "pos": [
+        712.86272,
+        -93.34925,
+        26.46914
+      ],
+      "rot": [
+        0,
+        360,
+        0
+      ],
+      "from": 46,
+      "settings": {
+        "length": 46,
+        "slopeIn": 2.5,
+        "slopeOut": 2.5,
+        "width": 13
+      }
+    },
+    {
+      "uid": 48,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        758.86272,
+        -93.34925,
+        24.46074
+      ],
+      "rot": [
+        0,
+        360,
+        0
+      ],
+      "from": 47,
+      "settings": {
+        "length": 160,
+        "rows": 30,
+        "rowGap": 4.4,
+        "pegGap": 4,
+        "poweredEvery": 4,
+        "pegStart": 11,
+        "slopeIn": 4.5,
+        "slopeOut": 4.5
+      }
+    },
+    {
+      "uid": 49,
+      "type": "finish_line",
+      "material": "wood",
+      "pos": [
+        918.86272,
+        -93.34925,
+        11.86847
+      ],
+      "rot": [
+        0,
+        360,
+        0
+      ],
+      "from": 48,
+      "settings": {
+        "slopeIn": 4.5,
+        "slopeOut": 1
+      }
+    }
+  ],
+  "customPieces": [],
+  "cameras": [],
+  "about": "Down the stairs, along the hall and across the kitchen to the fridge. It is a long way, so never count anyone out.",
+  "test": {
+    "typicalSeconds": 74,
+    "leadChanges": 11
+  }
+}

@@ -57,6 +57,8 @@ async function start(host: HTMLElement): Promise<void> {
   const starters = gameData.marbles;
   const ownMarbles = (): MarbleDef[] => marbleShelf.tracks.flatMap((k) => readMarble(k.id, k.text) ?? []);
   const builtIn = levelFiles.flatMap((f) => levelOf(f.id, f.text, false, gameData) ?? []);
+  /** The levels small enough for a player to build on. The house is not. */
+  const copyable = builtIn.filter((l) => Draft.open(l.id, levelFiles.find((f) => f.id === l.id)!.text, gameData).lay(gameData).problem === null);
   const ownLevels = (): LevelCard[] => shelf.tracks.flatMap((t) => levelOf(t.id, t.text, true, gameData) ?? []);
   const textOf = (id: string): string | undefined => levelFiles.find((f) => f.id === id)?.text ?? shelf.get(id)?.text;
   const isOwn = (id: string): boolean => shelf.get(id) !== undefined;
@@ -225,7 +227,7 @@ async function start(host: HTMLElement): Promise<void> {
     tracks: () => {
       const own = ownLevels();
       if (own.length === 0) actions.build(null);
-      else hud.showTracks(own, builtIn, shelf.keeps);
+      else hud.showTracks(own, copyable, shelf.keeps);
     },
     build: (id) => {
       const kept = id === null ? undefined : shelf.get(id);
@@ -237,7 +239,7 @@ async function start(host: HTMLElement): Promise<void> {
     editCurrent: () => actions.build(level),
     remove: (id) => {
       shelf.remove(id);
-      hud.showTracks(ownLevels(), builtIn, shelf.keeps);
+      hud.showTracks(ownLevels(), copyable, shelf.keeps);
     },
     saveFile: (id) => {
       const kept = shelf.get(id);
@@ -256,7 +258,7 @@ async function start(host: HTMLElement): Promise<void> {
     },
     leave: () => {
       actions.home();
-      hud.showTracks(ownLevels(), builtIn, shelf.keeps);
+      hud.showTracks(ownLevels(), copyable, shelf.keeps);
     },
     download,
   });

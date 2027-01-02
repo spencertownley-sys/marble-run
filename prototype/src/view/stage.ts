@@ -5,6 +5,8 @@ import type { GameData, MarbleDef } from '../sim/data.ts';
 import { cm } from '../sim/pieces.ts';
 import type { Race } from '../sim/race.ts';
 import type { Track } from '../sim/track.ts';
+import { buildScenery } from './house.ts';
+import { sceneryOf, type Scenery } from './scenery.ts';
 import { labelTexture, marbleTexture, ringTexture, woodTexture } from './textures.ts';
 import { buildTrackView, type TrackView } from './track-mesh.ts';
 
@@ -40,7 +42,9 @@ export class Stage {
   private readonly rings: THREE.Sprite[];
   private players: number[] = [];
   private view!: TrackView;
+  /** The table a track stands on, or the room it runs through. */
   private table: THREE.Mesh | null = null;
+  private readonly floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.MeshStandardMaterial({ color: '#3a2d25', roughness: 1 }));
   /** Who each marble is right now. */
   private field: MarbleDef[];
   private marks: { mesh: THREE.Mesh; was: THREE.Material; now: THREE.Material }[] = [];
@@ -58,8 +62,6 @@ export class Stage {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     host.append(this.renderer.domElement);
 
-    this.scene.background = new THREE.Color('#2a211b');
-    this.scene.fog = new THREE.Fog('#2a211b', 26, 60);
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     this.scene.environmentIntensity = 0.42;
@@ -84,10 +86,11 @@ export class Stage {
       this.scene.remove(this.view.group);
       scrap(this.view.group);
     }
-    this.view = buildTrackView(track, this.data.obstacles);
+    const scenery = sceneryOf(track);
+    this.view = buildTrackView(track, this.data.obstacles, scenery?.solids);
     this.scene.add(this.view.group);
     this.bounds.setFromObject(this.view.group);
-    this.setTable(track.place);
+    this.setRoom(track.place, scenery);
   }
 
   /** Repaints the marbles that change, so a player's own can take a starter's place. */
@@ -228,13 +231,23 @@ export class Stage {
     }
   }
 
+  /** Puts up the furniture and the air of a place, or a table in the dark where a place has none yet. */
+  private setRoom(place: string, scenery: Scenery | null): void {
+    if (this.table) scrap(this.table);
+    this.table?.removeFromParent();
+    const air = new THREE.Color(scenery?.air ?? '#2a211b');
+    this.scene.background = air;
+    this.scene.fog = new THREE.Fog(air, ...(scenery?.fog ?? [26, 60]));
+    this.floor.visible = !scenery;
+    if (scenery) this.scene.add(this.table = buildScenery(scenery));
+    else this.setTable(place);
+  }
+
   private setTable(place: string): void {
     // Whole steps, so the table stays put while a track is being built.
     const size = this.bounds.getSize(new THREE.Vector3());
     const mid = this.bounds.getCenter(new THREE.Vector3());
     const step = (v: number): number => Math.ceil((v + 8) / 6) * 6;
-    if (this.table) scrap(this.table);
-    this.table?.removeFromParent();
     const color = TABLES[place] ?? TABLES.tabletop!;
     this.table = new THREE.Mesh(
       new THREE.BoxGeometry(step(size.x), 0.5, step(size.z)),
@@ -246,10 +259,9 @@ export class Stage {
   }
 
   private addFloor(): void {
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.MeshStandardMaterial({ color: '#3a2d25', roughness: 1 }));
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -7.4;
-    this.scene.add(floor);
+    this.floor.rotation.x = -Math.PI / 2;
+    this.floor.position.y = -7.4;
+    this.scene.add(this.floor);
   }
 
   private addLights(): void {

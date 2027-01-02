@@ -5,6 +5,7 @@ import type { Track } from '../sim/track.ts';
 import { Director, RULES, same, type Lens, type OnAir, type Option, type Shot } from './director.ts';
 import { Operator } from './operator.ts';
 import { Rigs, type Actors } from './rigs.ts';
+import { sceneryOf } from './scenery.ts';
 import { Scout } from './scout.ts';
 import { Sight } from './sight.ts';
 import { placeTrackside } from './trackside.ts';
@@ -48,7 +49,7 @@ export class Crew {
   private last: ViewState | null = null;
 
   constructor(actors: Actors, track: Track, seed: number) {
-    const sight = new Sight(track);
+    const sight = new Sight(track, sceneryOf(track)?.solids);
     this.rigs = new Rigs(actors, track, sight, placeTrackside(track, sight));
     this.scout = new Scout(this.rigs, sight, track);
     this.director = new Director(track, seed);

@@ -153,7 +153,9 @@ test('snap tracks still open for snapping, and every level can be opened for fre
   for (const id of trackIds()) {
     const was = loadTrack(loadTrackText(id), data);
     const now = FreeDraft.open('x', loadTrackText(id), data).lay(data);
-    expect(now.problem, id).toBeNull();
+    // The house is bigger than a player's own track may be.
+    if (id === 'house-run') expect(now.problem?.say).toMatch(/too tall|too long/i);
+    else expect(now.problem, id).toBeNull();
     expect(now.course!.endS, id).toBeCloseTo(was.endS, 1);
   }
 });

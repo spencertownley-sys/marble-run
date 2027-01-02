@@ -1,4 +1,5 @@
 /** The built-in levels, written as lists of pieces. `npm run track` turns them into track files. */
+import { houseRun } from './house.ts';
 import { loadGameData } from './node-data.ts';
 import type { V3 } from '../src/sim/dmath.ts';
 import { loadTrack } from '../src/sim/track.ts';
@@ -236,9 +237,10 @@ const grandTour: Level = {
   },
 };
 
-/** Easiest first: the fewer lead changes, the easier a race is to call. Players see them in this order. */
+/** Easiest first: the fewer lead changes, the easier a race is to call. Players see them in this order, with the long one last. */
 export const levels: readonly Level[] = [
   gardenHairpins, deskCorkscrew, bookshelfDrop, kitchenTable, spinnerAlley, pegboard, grandTour, mixingBowls,
+  houseRun,
 ];
 
 const CLEAR_OF_TABLE = 1;
