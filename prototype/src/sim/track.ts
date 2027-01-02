@@ -19,10 +19,7 @@ export interface Checkpoint {
   section: number;
 }
 
-/**
- * A stretch of road a player would plan for. Anything not listed is open road.
- * The start gate counts, so nobody can win the first pegs by pressing Tailwind at the drop.
- */
+/** A stretch worth watching. Anything not listed is open road. */
 export interface Feature {
   kind: 'gate' | 'curve' | 'pegs' | 'spinner' | 'funnel';
   s0: number;

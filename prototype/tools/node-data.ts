@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { GameData } from '../src/sim/data.ts';
 
@@ -13,7 +13,6 @@ export function loadGameData(): GameData {
     stats: readJson('stats.json'),
     marbles: readJson('marbles.json'),
     surfaces: readJson('surfaces.json'),
-    boosts: readJson('boosts.json'),
     obstacles: readJson('obstacles.json'),
     physics: readJson('physics.json'),
     rules: readJson('rules.json'),
@@ -23,3 +22,6 @@ export function loadGameData(): GameData {
 export function loadTrackText(name: string): string {
   return readFileSync(resolve(dataDir, 'tracks', `${name}.mrtrack`), 'utf8');
 }
+
+/** Every built-in track, by file name. */
+export const trackIds = (): string[] => readdirSync(resolve(dataDir, 'tracks')).filter((f) => f.endsWith('.mrtrack')).map((f) => f.slice(0, -8)).sort();

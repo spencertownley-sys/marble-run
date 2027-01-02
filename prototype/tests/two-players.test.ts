@@ -21,7 +21,7 @@ function watch(seed: number, players: [number, number]): { seen: number; blind: 
       phase: 'racing', seconds: race.time, dt: 1 / 60, order: race.standings(), players, photo: null, events: race.events.slice(told),
       racers: data.marbles.map((_, i) => ({
         speed: race.speedOf(i), progress: race.progressOf(i), heading: race.headingOf(i), inBowl: race.inBowl(i),
-        racing: race.statusOf(i) === 'racing', gap: 0, boosting: false,
+        racing: race.statusOf(i) === 'racing', gap: 0,
       })),
     });
     told = race.events.length;

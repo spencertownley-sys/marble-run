@@ -3,13 +3,11 @@
  * It decides how fast time runs on screen. It never changes what happens in the race.
  */
 import type { Rapier } from '../sim/marble.ts';
-import { boostOf, wasWasted } from '../sim/boosts.ts';
-import { Bots, computerRacers, type Habit } from '../sim/bots.ts';
 import type { GameData } from '../sim/data.ts';
 import { Race } from '../sim/race.ts';
 import type { RaceEvent } from '../sim/recorder.ts';
 import type { Track } from '../sim/track.ts';
-import type { BoostNote, ButtonView, Phase, Player } from './contract.ts';
+import type { Phase, Player } from './contract.ts';
 
 const COUNTDOWN = 3;
 /** World meters before the line where we look ahead for a photo finish. About 0.4 seconds at racing speed. */
@@ -31,11 +29,8 @@ export class Session {
   private readonly R: Rapier;
   private readonly data: GameData;
   private readonly track: Track;
-  private readonly auto: boolean;
-  private bots!: Bots;
   private before = COUNTDOWN;
   private looked = false;
-  private photoDone = false;
   /** Real seconds since the photo finish began, and since both marbles were over the line. */
   private photoFor = 0;
   private heldFor = 0;
@@ -43,35 +38,22 @@ export class Session {
   /** The longest look ahead so far, in race seconds. */
   lookedFor = 0;
 
-  /** `auto` lets the computer press the players' buttons, for checking. */
-  constructor(R: Rapier, data: GameData, track: Track, players: Player[], auto = false) {
+  constructor(R: Rapier, data: GameData, track: Track, players: Player[]) {
     this.R = R;
     this.data = data;
     this.track = track;
     this.players = players;
-    this.auto = auto;
   }
 
-  /** Lines up a new race. Everyone without a person is a computer racer, and the seed decides how they play. */
+  /** Lines up a new race. */
   load(seed: number): void {
     this.race?.dispose();
-    const field = computerRacers(this.data, seed);
-    const habit = (i: number, own: Habit): Habit => (this.playerOf(i) < 0 ? own : this.auto ? 'reading' : 'none');
-    const racers = field.map((r, i) => {
-      const p = this.players[this.playerOf(i)];
-      return { name: r.name, marble: r.marble, boosts: p ? [...p.boosts] : r.boosts };
-    });
-    this.bots = new Bots(this.data, seed, field.map((r, i) => ({ habit: habit(i, r.habit) })), this.track.typicalSeconds);
+    const racers = this.data.marbles.map((m) => ({ name: m.name, marble: m.id }));
     this.race = new Race(this.R, this.data, this.track, { seed, racers, record: true });
     this.phase = 'setup';
     this.seconds = this.seen = 0;
     this.photo = null;
-    this.looked = this.photoDone = false;
-  }
-
-  /** Which player has this marble, or -1. */
-  playerOf(racer: number): number {
-    return this.players.findIndex((p) => p.marble === racer);
+    this.looked = false;
   }
 
   /** Starts the countdown. The picks may have changed since the line-up, so the race is set up again with the same seed. */
@@ -83,15 +65,6 @@ export class Session {
 
   get countdown(): number | null {
     return this.phase === 'countdown' ? Math.max(1, Math.ceil(this.before)) : null;
-  }
-
-  press(player: number, slot: number): boolean {
-    const p = this.players[player];
-    if (!p || (this.phase !== 'racing' && this.phase !== 'photo')) return false;
-    const pressed = this.race.press(p.marble, slot);
-    // A late press can change who wins, so look again.
-    if (pressed && this.looked && !this.photoDone) this.lookAhead();
-    return pressed;
   }
 
   /** Moves everything on by `dt` real seconds. */
@@ -129,32 +102,10 @@ export class Session {
     return fresh;
   }
 
-  /** A player's buttons, or null once their marble is home. */
-  buttons(player: number): ButtonView[] | null {
-    const { marble } = this.players[player]!;
-    if (this.phase === 'setup' || this.phase === 'over' || this.race.statusOf(marble) !== 'racing') return null;
-    const notes = this.notes(player);
-    // Nothing is good or bad before the gate opens.
-    return this.race.boosts(marble).map((v, k) => ({ ...v, ready: v.ready && this.phase !== 'countdown', wasted: notes[k]!.wasted }));
-  }
-
-  /** When each of a player's boosts went, and whether it did anything. */
-  notes(player: number): BoostNote[] {
-    const { marble, boosts } = this.players[player]!;
-    return boosts.map((boost, slot) => {
-      // The race stops with the last marble, so a boost still running then was never judged.
-      const s = this.race.slots(marble)[slot];
-      const unjudged = this.race.done && s !== undefined && s.used && s.left > 0 && wasWasted(s, boostOf(this.data, s.id));
-      const find = (type: string): RaceEvent | undefined => this.race.events.find((e) => e.type === type && e.racer === marble && e.value === slot);
-      return { boost, at: find('boost_used')?.t ?? null, wasted: unjudged || find('boost_wasted') !== undefined };
-    });
-  }
-
   /** Runs the physics just far enough to cover the moment on screen. */
   private run(dt: number): void {
     this.seconds += dt;
     while (!this.race.done && this.race.time < this.seconds) {
-      this.bots.act(this.race);
       this.race.step();
       if (!this.looked && this.race.progressOf(this.race.standings()[0]!) > this.track.finishS - LOOK_AHEAD) {
         this.looked = true;
@@ -171,7 +122,6 @@ export class Session {
   /** Runs a copy of the race to the line. A copy carries on exactly like the real one, so this is never wrong. */
   private lookAhead(): void {
     const copy = this.race.fork();
-    const bots = this.bots.fork();
     const close = this.data.rules.photoFinishSeconds;
     const from = copy.time;
     // Settled once second place is home, or too late to be close. It all runs in one frame, so stop as soon as we can.
@@ -179,20 +129,15 @@ export class Session {
       const [first, second] = copy.results();
       return first!.seconds !== null && (second!.seconds !== null || copy.time > first!.seconds + close);
     };
-    while (!copy.done && copy.time < from + 3 && !settled()) {
-      bots.act(copy);
-      copy.step();
-    }
+    while (!copy.done && copy.time < from + 3 && !settled()) copy.step();
     const [a, b] = copy.results();
     const photo = a!.seconds !== null && b!.seconds !== null && b!.seconds - a!.seconds <= close;
     this.lookedFor = Math.max(this.lookedFor, copy.time - from);
     copy.dispose();
     this.photo = photo ? [a!.racer, b!.racer] : null;
-    if (photo && this.phase !== 'photo') {
+    if (photo) {
       this.phase = 'photo';
       this.photoFor = this.heldFor = 0;
-    } else if (!photo && this.phase === 'photo') {
-      this.phase = 'racing';
     }
   }
 
@@ -205,7 +150,6 @@ export class Session {
 
   private endPhoto(): void {
     this.photo = null;
-    this.photoDone = true;
     this.phase = 'racing';
   }
 }

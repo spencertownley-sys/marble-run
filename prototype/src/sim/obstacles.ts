@@ -47,11 +47,8 @@ export function addSpinner(R: Rapier, world: World, data: GameData, spin: Spinne
   return arm;
 }
 
-/**
- * Powered pegs kick a marble away and down the course on contact. The kick is a fixed push, so light
- * marbles leave faster than heavy ones, and it grows with Bounce.
- */
-export function kickFromPegs(body: RigidBody, b: MarbleBody, pegs: readonly Peg[], dir: V3, data: GameData): boolean {
+/** The peg a marble is touching, and the flat direction from the peg to the marble. */
+export function pegTouched(body: RigidBody, b: MarbleBody, pegs: readonly Peg[], data: GameData): { peg: Peg; away: V3 } | null {
   const o = data.obstacles.pegs;
   const reach = b.radius + cm(o.radiusCm) + cm(0.05);
   const p = body.translation();
@@ -61,12 +58,30 @@ export function kickFromPegs(body: RigidBody, b: MarbleBody, pegs: readonly Peg[
     if (h < 0 || h > cm(o.heightCm)) continue;
     const fx = dx - h * peg.up[0], fy = dy - h * peg.up[1], fz = dz - h * peg.up[2];
     const d = Math.sqrt(fx * fx + fy * fy + fz * fz);
-    if (d > reach || d < 1e-6) continue;
-    const kick = (o.poweredKick * b.restitution) / data.stats.levels.restitution[2]!;
-    const k = kick / d;
-    const on = kick * o.poweredForward;
-    body.applyImpulse({ x: fx * k + dir[0] * on, y: fy * k + dir[1] * on, z: fz * k + dir[2] * on }, true);
-    return true;
+    if (d <= reach && d > 1e-6) return { peg, away: [fx / d, fy / d, fz / d] };
   }
-  return false;
+  return null;
+}
+
+/**
+ * Powered pegs kick a marble away and down the course on contact. The kick is a fixed push, so light
+ * marbles leave faster than heavy ones, and it grows with Bounce.
+ */
+export function kick(body: RigidBody, b: MarbleBody, away: V3, dir: V3, data: GameData): void {
+  const o = data.obstacles.pegs;
+  const k = (o.poweredKick * b.restitution) / data.stats.levels.restitution[2]!;
+  const on = k * o.poweredForward;
+  body.applyImpulse({ x: away[0] * k + dir[0] * on, y: away[1] * k + dir[1] * on, z: away[2] * k + dir[2] * on }, true);
+}
+
+/**
+ * A marble that meets a peg nose-on can balance there, held by friction. This rolls it off sideways, to
+ * whichever side it already leans, or toward the middle of the track if it is dead center.
+ */
+export function rollOff(body: RigidBody, b: MarbleBody, peg: Peg, away: V3, dir: V3, lateral: number, seconds: number, data: GameData): void {
+  const side = cross(dir, peg.up);
+  const lean = away[0] * side[0] + away[1] * side[1] + away[2] * side[2];
+  const sign = Math.abs(lean) > 0.02 ? Math.sign(lean) : lateral > 0 ? -1 : 1;
+  const k = sign * b.mass * data.obstacles.pegs.rollOff * seconds;
+  body.applyImpulse({ x: side[0] * k, y: side[1] * k, z: side[2] * k }, true);
 }

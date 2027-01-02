@@ -6,5 +6,5 @@
   { "id": "pinball", "name": "Pinball", "goodAt": "Pegs and bumpers", "stats": { "heft": 2, "roll": 3, "grip": 2, "bounce": 5 }, "look": { "base": "#e0529c", "swirl": "#ffe3f1", "pattern": "dots" } },
   { "id": "slick", "name": "Slick", "goodAt": "Steep drops", "stats": { "heft": 4, "roll": 4, "grip": 1, "bounce": 3 }, "look": { "base": "#7a4fd0", "swirl": "#c9b6ff", "pattern": "swirl" } },
   { "id": "brawler", "name": "Brawler", "goodAt": "Tight, bumpy pack racing", "stats": { "heft": 4, "roll": 2, "grip": 4, "bounce": 2 }, "look": { "base": "#d23b2f", "swirl": "#2b0d0a", "pattern": "stripes" } },
-  { "id": "skipper", "name": "Skipper", "goodAt": "Boosts, powered bumpers, gravel", "stats": { "heft": 1, "roll": 4, "grip": 3, "bounce": 4 }, "look": { "base": "#f08a24", "swirl": "#fff3dc", "pattern": "band" } }
+  { "id": "skipper", "name": "Skipper", "goodAt": "Powered bumpers and gravel", "stats": { "heft": 1, "roll": 4, "grip": 3, "bounce": 4 }, "look": { "base": "#f08a24", "swirl": "#fff3dc", "pattern": "band" } }
 ]

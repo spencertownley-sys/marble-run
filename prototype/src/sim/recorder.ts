@@ -1,6 +1,6 @@
 /** The one record of a race. Every screen, replay and check reads this, never the physics. */
 
-export type EventType = 'drop' | 'boost_used' | 'boost_wasted' | 'lead_change' | 'checkpoint' | 'stuck' | 'reset' | 'out' | 'finish' | 'dead_heat';
+export type EventType = 'drop' | 'lead_change' | 'checkpoint' | 'stuck' | 'reset' | 'out' | 'finish' | 'dead_heat';
 
 export interface RaceEvent {
   t: number;

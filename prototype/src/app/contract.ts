@@ -3,7 +3,7 @@
  * `view/` draws cameras and windows, `ui/` draws words and buttons. Neither imports the other.
  */
 import type { V3 } from '../sim/dmath.ts';
-import type { BoostView, Result } from '../sim/race.ts';
+import type { Result } from '../sim/race.ts';
 import type { RaceEvent } from '../sim/recorder.ts';
 
 export type Phase = 'setup' | 'countdown' | 'racing' | 'photo' | 'over';
@@ -21,8 +21,6 @@ export interface RacerView {
   racing: boolean;
   /** Seconds behind the leader. */
   gap: number;
-  /** A boost is running right now. */
-  boosting: boolean;
 }
 
 /** Everything a camera may use. Positions come from the stage's own marbles. */
@@ -78,11 +76,7 @@ export interface BroadcastApi {
 export interface Player {
   /** Index into the marble list, which is also the racer index. */
   marble: number;
-  boosts: string[];
 }
-
-/** A boost button's state, plus whether a finished boost did nothing. */
-export type ButtonView = BoostView & { wasted: boolean };
 
 export interface HudState {
   phase: Phase;
@@ -90,30 +84,20 @@ export interface HudState {
   results: Result[];
   /** Seconds behind the leader, by racer. */
   gaps: number[];
-  /** Each player's buttons, in the order of `players`. Null once that player has finished. */
-  boosts: (ButtonView[] | null)[];
   windows: WindowFrame[];
   cameraName: string;
   /** Whole seconds left before the drop, or null. */
   countdown: number | null;
 }
 
-/** One boost a player used or didn't, for the results card. */
-export interface BoostNote {
-  boost: string;
-  at: number | null;
-  wasted: boolean;
-}
-
 export interface FinalCard {
   results: Result[];
   players: Player[];
-  notes: BoostNote[][];
   /** First to second, in seconds. Null if fewer than two finished. */
   margin: number | null;
 }
 
-/** ui/hud.ts exports `class Hud implements HudApi`, built with (host, marbles, playable boosts, actions). */
+/** ui/hud.ts exports `class Hud implements HudApi`, built with (host, marbles, actions). */
 export interface HudApi {
   update(state: HudState): void;
   /** Opens the setup card. The HUD edits `players` in place, adding or removing the second one. */
@@ -131,8 +115,6 @@ export interface HudActions {
   again(): void;
   /** Back to the setup card. */
   change(): void;
-  /** Player 0 or 1, slot 0 or 1. */
-  boost(player: number, slot: number): void;
   /** The setup card changed who is playing or what. */
   picked(): void;
   nextCamera(): void;

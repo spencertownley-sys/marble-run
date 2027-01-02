@@ -1,5 +1,5 @@
 /**
- * npm run stat-worth [races]: what one more point in each stat is worth, in seconds, on every piece.
+ * npm run stat-worth [races] [track]: what one more point in each stat is worth, in seconds, on every piece.
  * Races random builds from all 85. If the four columns are close, no stat is the one to buy.
  */
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
@@ -9,7 +9,7 @@ import { loadTrack } from '../src/sim/track.ts';
 import { loadGameData, loadTrackText } from './node-data.ts';
 
 const data = loadGameData();
-const track = loadTrack(loadTrackText('kitchen-table'), data);
+const track = loadTrack(loadTrackText(process.argv[3] ?? 'kitchen-table'), data);
 const PIECES = track.pieces.length;
 interface Row { s: number[]; piece: number[]; total: number; place: number }
 
@@ -60,7 +60,6 @@ if (isMainThread) {
 } else {
   const { default: RAPIER } = await import('@dimforge/rapier3d-deterministic-compat');
   const { Race } = await import('../src/sim/race.ts');
-  const { Bots, computerRacers } = await import('../src/sim/bots.ts');
   await RAPIER.init();
   const { w, count } = workerData as { w: number; count: number };
   const rows: Row[] = [];
@@ -71,13 +70,9 @@ if (isMainThread) {
       ...data.marbles[i]!, stats: { heft: heft!, roll: roll!, grip: grip!, bounce: bounce! },
     }));
     const mine: GameData = { ...data, marbles };
-    const racers = computerRacers(mine, seed);
+    const racers = marbles.map((m) => ({ name: m.name, marble: m.id }));
     const race = new Race(RAPIER, mine, track, { seed, racers, record: false });
-    const bots = new Bots(mine, seed, racers, track.typicalSeconds);
-    while (!race.done) {
-      bots.act(race);
-      race.step();
-    }
+    race.runToEnd();
     for (const r of race.results()) {
       if (r.seconds === null) continue;
       const enter: number[] = [0];

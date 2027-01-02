@@ -1,6 +1,5 @@
 import type { FinalCard, HudActions, HudApi, HudState, Player } from '../app/contract.ts';
-import type { BoostDef, MarbleDef } from '../sim/data.ts';
-import { BoostBar } from './boost-bar.ts';
+import type { MarbleDef } from '../sim/data.ts';
 import { button, el } from './dom.ts';
 import { addRace, feedbackText, load, raceLog, save, shouldAsk, type Again, type Answer } from './feedback.ts';
 import { againButtons, feedbackForm, messageBox, type Draft } from './feedback-form.ts';
@@ -16,11 +15,9 @@ export { clockText, ordinal } from './format.ts';
 /** Every word and button over the race, and the cards before and after it. */
 export class Hud implements HudApi {
   private readonly marbles: MarbleDef[];
-  private readonly boosts: BoostDef[];
   private readonly actions: HudActions;
   private readonly standings: Standings;
   private readonly top: TopBar;
-  private readonly bar: BoostBar;
   private readonly frames: WindowFrames;
   private readonly countdown = new Countdown();
   private readonly photo: PhotoFinish;
@@ -30,31 +27,28 @@ export class Hud implements HudApi {
   /** The same list `main.ts` holds. The setup card edits it in place. */
   private players: Player[] = [];
 
-  constructor(host: HTMLElement, marbles: MarbleDef[], boosts: BoostDef[], actions: HudActions) {
+  constructor(host: HTMLElement, marbles: MarbleDef[], actions: HudActions) {
     this.marbles = marbles;
-    this.boosts = boosts;
     this.actions = actions;
     this.standings = new Standings(marbles);
     this.top = new TopBar(() => actions.nextCamera(), () => actions.cycleLayout());
-    this.bar = new BoostBar(marbles, boosts, (player, slot) => actions.boost(player, slot));
     this.frames = new WindowFrames((index) => actions.swap(index));
     this.photo = new PhotoFinish(() => actions.skipPhoto());
     this.card.hidden = true;
-    // Typing a 1 into the feedback form must never press a boost.
+    // Typing into the feedback form must never press a game key.
     for (const type of ['keydown', 'keyup', 'keypress'] as const) {
       this.card.addEventListener(type, (e) => {
         if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) e.stopPropagation();
       });
     }
     const hud = el('div', 'hud');
-    hud.append(this.frames.node, this.standings.node, this.top.node, this.bar.node, this.countdown.node, this.photo.node, this.card);
+    hud.append(this.frames.node, this.standings.node, this.top.node, this.countdown.node, this.photo.node, this.card);
     host.append(hud);
   }
 
   update(state: HudState): void {
     this.standings.update(state, this.players);
-    this.top.update(state);
-    this.bar.update(state, this.players);
+    this.top.update(state, this.players.length);
     this.frames.update(state.windows);
     this.countdown.update(state.countdown);
   }
@@ -64,12 +58,11 @@ export class Hud implements HudApi {
     const body = el('div', '');
     const go = setupForm(body, {
       marbles: this.marbles,
-      boosts: this.boosts,
       players,
       picked: () => this.actions.picked(),
       drop: () => this.actions.drop(),
     });
-    this.fill('', trackName, 'You can’t steer. You get two boosts, once each. A button fills yellow when conditions are good.', body);
+    this.fill('', trackName, 'Pick a marble, then drop. Nobody can steer.', body);
     go.focus({ preventScroll: true });
   }
 
@@ -83,7 +76,7 @@ export class Hud implements HudApi {
 
   showResults(card: FinalCard): void {
     this.players = card.players;
-    addRace(this.saved, raceLog(card, this.marbles, this.nameOf));
+    addRace(this.saved, raceLog(card, this.marbles));
     const ask = shouldAsk(this.saved);
     save(this.saved);
     this.results(card, ask);
@@ -93,7 +86,7 @@ export class Hud implements HudApi {
     const { title, line } = headline(card, this.marbles);
     const go = button('go', 'Race again', () => this.actions.again());
     const foot = el('div', 'foot');
-    foot.append(go, button('plain', 'Change marble or boosts', () => this.actions.change()));
+    foot.append(go, button('plain', 'Change marble', () => this.actions.change()));
     const extra = [foot];
     if (ask) {
       const box = el('div', 'ask');
@@ -102,7 +95,7 @@ export class Hud implements HudApi {
     } else {
       foot.append(button('plain', 'Give feedback', () => this.feedback(card, null)));
     }
-    this.fill('side', title, line, ...resultsBody(card, this.marbles, this.nameOf), ...extra);
+    this.fill('side', title, line, ...resultsBody(card, this.marbles), ...extra);
     go.focus({ preventScroll: true });
   }
 
@@ -120,12 +113,10 @@ export class Hud implements HudApi {
     save(this.saved);
     const { nodes, copy } = messageBox(feedbackText(answer, this.saved));
     const foot = el('div', 'foot');
-    foot.append(copy, button('plain', 'Race again', () => this.actions.again()), button('plain', 'Change marble or boosts', () => this.actions.change()));
+    foot.append(copy, button('plain', 'Race again', () => this.actions.again()), button('plain', 'Change marble', () => this.actions.change()));
     this.fill('side', 'Thank you', 'Copy this and paste it to Spencer. Nothing has been sent.', ...nodes, foot);
     copy.focus({ preventScroll: true });
   }
-
-  private readonly nameOf = (boost: string): string => this.boosts.find((b) => b.id === boost)?.name ?? boost;
 
   private fill(kind: '' | 'side', title: string, line: string, ...body: HTMLElement[]): void {
     this.card.className = `card panel ${kind}`;

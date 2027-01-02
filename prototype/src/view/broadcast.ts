@@ -71,7 +71,7 @@ export class Broadcast implements BroadcastApi {
     if (renderer.getPixelRatio() !== this.budget.ratio) renderer.setPixelRatio(this.budget.ratio);
     this.crew.wanted = windowsFor(this.layout, this.budget.allowed, this.players);
     this.crew.scout.covered = [
-      ...coveredBy(this.windows, this.width, this.height), ...coveredByHud(this.width, this.height, state.players.length),
+      ...coveredBy(this.windows, this.width, this.height), ...coveredByHud(this.width, this.height),
     ];
     this.crew.update(state);
     this.small.tick(state.dt);

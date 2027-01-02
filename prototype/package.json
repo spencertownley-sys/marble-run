@@ -9,7 +9,6 @@
     "test": "vitest run",
     "track": "node tools/layout.ts",
     "check-track": "node tools/check-track.ts",
-    "boost-map": "node tools/boost-map.ts",
     "stat-worth": "node tools/stat-worth.ts",
     "fairness": "node tools/fairness.ts"
   },

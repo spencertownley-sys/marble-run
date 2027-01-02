@@ -16,7 +16,7 @@ const plain = { features: [], finishS: 100 };
 const track = loadTrack(loadTrackText('kitchen-table'), data);
 
 const racer = (progress: number, over: Partial<RacerView> = {}): RacerView => ({
-  speed: 4, progress, heading: [1, 0, 0], inBowl: false, racing: true, gap: 0, boosting: false, ...over,
+  speed: 4, progress, heading: [1, 0, 0], inBowl: false, racing: true, gap: 0, ...over,
 });
 const stateOf = (racers: RacerView[], over: Partial<ViewState> = {}): ViewState => ({
   phase: 'racing', seconds: 0, dt: DT, racers, players: [0], events: [], photo: null,
@@ -95,7 +95,7 @@ describe('not turning the race around', () => {
 describe('what is worth watching', () => {
   test('the finish beats everything else', () => {
     const d = new Director(plain, 1);
-    const busy = stateOf([racer(50, { boosting: true }), racer(50.1, { boosting: true }), racer(96)], { players: [], events: [{ t: 0, type: 'lead_change', racer: 0, value: 0 }] });
+    const busy = stateOf([racer(50), racer(50.1), racer(96)], { players: [], events: [{ t: 0, type: 'lead_change', racer: 0, value: 0 }] });
     d.update(busy, null, () => [option('overhead')]);
     expect(d.interest(busy, 2)).toBeGreaterThan(d.interest(busy, 0));
     run(d, 0.6, { ...busy, events: [] }, [option('overhead'), option('trackside', 1, { fit: 2 }), option('finish', 2)]);
@@ -113,16 +113,14 @@ describe('what is worth watching', () => {
     expect(at(racer(20))).toBeGreaterThan(alone);
   });
 
-  test('a player with a boost left stays on screen whatever the others do', () => {
+  test('a player stays on screen whatever the others do, until they are home', () => {
     const d = new Director(plain, 1);
     const state = stateOf([racer(20), racer(40), racer(40.1)]);
     const offers = [option('overhead'), option('trackside', 1, { fit: 3 })];
     run(d, 8, state, offers);
     expect(d.shot?.subject).toBe(0);
     expect(d.waiting(state, 0)).toBe(true);
-    const used = { t: 0, type: 'boost_used' as const, racer: 0 };
-    d.note({ ...state, events: [{ ...used, value: 0 }, { ...used, value: 1 }] });
-    expect(d.waiting(state, 0)).toBe(false);
+    expect(d.waiting(stateOf([racer(100, { racing: false }), racer(40)]), 0)).toBe(false);
   });
 });
 
@@ -216,14 +214,14 @@ test('camera presses before the drop or during a photo finish are not saved up',
   race.dispose();
 });
 
-test('windows are 16:9, on screen, and clear of the buttons and the camera name', () => {
+test('windows are 16:9, on screen, and clear of the camera name', () => {
   for (const [w, h] of [[1280, 720], [1920, 1080], [1024, 768], [420, 800]] as const) {
     const boxes = windowBoxes(w, h, 2);
     for (const b of boxes) {
       expect(b.width / b.height).toBeCloseTo(16 / 9, 1);
       expect(b.x).toBeGreaterThanOrEqual(0);
       expect(b.x + b.width).toBeLessThanOrEqual(w);
-      expect(b.y + b.height).toBeLessThanOrEqual(h - (b.x < w / 2 ? 90 : 50));
+      expect(b.y + b.height).toBeLessThanOrEqual(h - 50);
     }
     expect(boxes[0]!.x + boxes[0]!.width).toBeLessThan(boxes[1]!.x);
   }

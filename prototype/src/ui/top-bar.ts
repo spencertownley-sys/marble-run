@@ -23,10 +23,10 @@ export class TopBar {
     this.node.append(this.camera, this.layout, this.clock);
   }
 
-  update(state: HudState): void {
+  update(state: HudState, players: number): void {
     setHidden(this.node, state.phase === 'setup' || state.phase === 'photo');
     // With two players both windows stay, so each can always see their marble.
-    setHidden(this.layout, state.boosts.length > 1);
+    setHidden(this.layout, players > 1);
     setHidden(this.live, state.phase !== 'racing');
     if (this.shot.textContent !== state.cameraName) {
       this.shot.textContent = state.cameraName;

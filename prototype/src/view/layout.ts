@@ -12,8 +12,6 @@ const GAP = 10;
 const MARGIN = 20;
 /** Room under the windows for the camera name. */
 const NAME_STRIP = 50;
-/** Boost buttons sit in this strip on the left. */
-const BUTTON_STRIP = 90;
 
 /** Windows side by side along the bottom right, in CSS pixels from the top left. */
 export function windowBoxes(width: number, height: number, count: number): Box[] {
@@ -21,8 +19,7 @@ export function windowBoxes(width: number, height: number, count: number): Box[]
   const w = Math.round(Math.min(360, Math.max(width * 0.21, 150), (width - MARGIN * 2 - GAP) / 2));
   const h = Math.round((w * 9) / 16);
   const left = width - MARGIN - count * w - (count - 1) * GAP;
-  // On a narrow screen they reach the boost buttons, so they move up.
-  const bottom = height - (left < width * 0.5 ? BUTTON_STRIP : NAME_STRIP) - 6;
+  const bottom = height - NAME_STRIP - 6;
   return Array.from({ length: count }, (_, i) => ({ x: left + i * (w + GAP), y: bottom - h, width: w, height: h }));
 }
 
@@ -37,12 +34,10 @@ export function coveredBy(boxes: Box[], width: number, height: number): Covered[
   }];
 }
 
-/** Roughly where the HUD's standings and boost buttons sit, as shares of the screen's height. */
-export function coveredByHud(width: number, height: number, players: number): Covered[] {
+/** Roughly where the HUD's standings sit, as shares of the screen's height. */
+export function coveredByHud(width: number, height: number): Covered[] {
   const across = (share: number): number => Math.min(1, ((share * height) / width) * 2 - 1);
-  const out = [{ left: -1, right: across(0.38), top: 1, bottom: 0.24 }];
-  if (players > 0) out.push({ left: -1, right: across(0.6), top: players > 1 ? -0.38 : -0.74, bottom: -1 });
-  return out;
+  return [{ left: -1, right: across(0.38), top: 1, bottom: 0.24 }];
 }
 
 /** How many small windows to run. With two players the windows are how each keeps sight of their marble, so both stay. */

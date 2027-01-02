@@ -4,16 +4,14 @@ import type { HudActions, Player, ViewState } from './app/contract.ts';
 import { commandOf } from './app/keys.ts';
 import { Session } from './app/session.ts';
 import { gameData, trackText } from './game-data.ts';
-import { boostOf, PLAYABLE } from './sim/boosts.ts';
 import { loadTrack } from './sim/track.ts';
 import { Hud } from './ui/hud.ts';
 import { Broadcast } from './view/broadcast.ts';
 import { Stage } from './view/stage.ts';
 
 /**
- * For checking the game: ?seed=5 picks the race, ?at=12 plays to 12 seconds and freezes, ?auto lets the computer
- * press your buttons, ?marble=gecko&boosts=grip,tailwind makes the picks, ?two adds a second player,
- * ?layout=big starts with the main view only.
+ * For checking the game: ?seed=5 picks the race, ?at=12 plays to 12 seconds and freezes,
+ * ?marble=gecko makes the pick, ?two adds a second player, ?layout=big starts with the main view only.
  */
 const params = new URLSearchParams(location.search);
 const GATE_SECONDS = 0.18;
@@ -24,9 +22,8 @@ const randomSeed = (): number => crypto.getRandomValues(new Uint32Array(1))[0]! 
 
 function firstPlayers(): Player[] {
   const marble = Math.max(0, gameData.marbles.findIndex((m) => m.id === params.get('marble')));
-  const asked = (params.get('boosts') ?? '').split(',').filter((id) => PLAYABLE.includes(id)).slice(0, 2);
-  const players: Player[] = [{ marble, boosts: asked.length === 2 ? asked : ['tailwind', 'grip'] }];
-  if (params.has('two')) players.push({ marble: (marble + 3) % gameData.marbles.length, boosts: ['grip', 'bounce_save'] });
+  const players: Player[] = [{ marble }];
+  if (params.has('two')) players.push({ marble: (marble + 3) % gameData.marbles.length });
   return players;
 }
 
@@ -34,7 +31,7 @@ async function start(host: HTMLElement): Promise<void> {
   await Promise.all([RAPIER.init(), document.fonts.load('600 40px "Barlow Condensed"')]);
   const track = loadTrack(trackText, gameData);
   const players = firstPlayers();
-  const session = new Session(RAPIER, gameData, track, players, params.has('auto'));
+  const session = new Session(RAPIER, gameData, track, players);
   const stage = new Stage(host, gameData, track);
   const firstSeed = params.has('seed') ? Number(params.get('seed')) : randomSeed();
   const broadcast = new Broadcast(stage, track, firstSeed);
@@ -64,16 +61,13 @@ async function start(host: HTMLElement): Promise<void> {
       fresh();
       hud.showSetup(track.name, players);
     },
-    boost: (player, slot) => {
-      if (!frozen) session.press(player, slot);
-    },
     picked: () => stage.setPlayers(players.map((p) => p.marble)),
     nextCamera: () => broadcast.next(),
     cycleLayout: () => broadcast.cycleLayout(),
     swap: (i) => broadcast.swap(i),
     skipPhoto: () => session.skipPhoto(),
   };
-  const hud = new Hud(host, gameData.marbles, PLAYABLE.map((id) => boostOf(gameData, id)), actions);
+  const hud = new Hud(host, gameData.marbles, actions);
 
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -82,7 +76,6 @@ async function start(host: HTMLElement): Promise<void> {
     if (command === 'camera') actions.nextCamera();
     else if (command === 'layout') actions.cycleLayout();
     else if (command === 'skip') actions.skipPhoto();
-    else if (command) actions.boost(...command.boost);
   });
   const resize = (): void => {
     stage.renderer.setSize(window.innerWidth, window.innerHeight);
@@ -104,7 +97,6 @@ async function start(host: HTMLElement): Promise<void> {
         inBowl: race.inBowl(i),
         racing: race.statusOf(i) === 'racing',
         gap: race.gapSeconds(i),
-        boosting: race.slots(i).some((s) => s.left > 0),
       })),
       players: players.map((p) => p.marble),
       events: session.newEvents(),
@@ -130,7 +122,6 @@ async function start(host: HTMLElement): Promise<void> {
       seconds: phase === 'over' ? race.time : session.seconds,
       results,
       gaps: gameData.marbles.map((_, i) => race.gapSeconds(i)),
-      boosts: players.map((_, i) => session.buttons(i)),
       windows: broadcast.windows,
       cameraName: broadcast.mainName,
       countdown: session.countdown,
@@ -139,7 +130,7 @@ async function start(host: HTMLElement): Promise<void> {
     hud.showPhoto(photo && { names: [name(photo[0]), name(photo[1])], margin: session.photoMargin });
     if (phase === 'over' && !cardShown) {
       cardShown = true;
-      hud.showResults({ results, players, notes: players.map((_, i) => session.notes(i)), margin: session.margin });
+      hud.showResults({ results, players, margin: session.margin });
     }
   };
 

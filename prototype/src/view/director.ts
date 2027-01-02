@@ -54,13 +54,12 @@ export const RULES = {
   lostForRival: 1.3,
 };
 const SCORE = {
-  closePair: 3, leadChange: 3, obstacle: 1.5, boosting: 1.5, most: 5, finish: 9, player: 2, leader: 0.5,
+  closePair: 3, leadChange: 3, obstacle: 1.5, most: 5, finish: 9, player: 2, leader: 0.5,
   finishLens: 7, playerShown: 8, playerShownAfter: 5, bothShown: 2.5, waiting: 1.5, stale: 0.6, mood: 1,
 };
 /** Two marbles are close when the gap between them is under one marble-width. */
 const CLOSE = cm(0.8) * 4;
 const FINISH_RUN = 14;
-const BOOSTS = 2;
 
 /** The finish camera is one fixed shot, whoever is coming. */
 export const same = (a: Shot, b: Shot): boolean => a.lens === b.lens && (a.lens === 'finish' || (a.subject === b.subject && a.spot === b.spot));
@@ -85,7 +84,6 @@ export class Director {
   private mood: number[] = [];
   private readonly ledAt = new Map<number, number>();
   private readonly homeAt = new Map<number, number>();
-  private readonly used = new Map<number, number>();
 
   constructor(track: Pick<Track, 'features' | 'finishS'>, seed: number) {
     this.track = track;
@@ -100,7 +98,6 @@ export class Director {
     this.lookedAt = this.manualUntil = -1;
     this.ledAt.clear();
     this.homeAt.clear();
-    this.used.clear();
     this.feel();
   }
 
@@ -124,9 +121,9 @@ export class Director {
     this.asked = shot;
   }
 
-  /** This player is racing and may still have a boost to use, so they need to see their marble. */
+  /** This player's marble is still racing, so they want to see it. */
   waiting(state: ViewState, player: number): boolean {
-    return state.racers[player]!.racing && (this.used.get(player) ?? 0) < BOOSTS;
+    return state.racers[player]!.racing;
   }
 
   /** Call once a frame. `look` lists every shot on offer, and is only asked when there is something to decide. */
@@ -154,7 +151,6 @@ export class Director {
     if (i === state.order.find((k) => state.racers[k]!.racing)) score += SCORE.leader;
     if (state.racers.some((o, k) => k !== i && o.racing && Math.abs(o.progress - r.progress) < CLOSE)) score += SCORE.closePair;
     if (this.clock - (this.ledAt.get(i) ?? -9) < 1) score += SCORE.leadChange;
-    if (r.boosting) score += SCORE.boosting;
     const ahead = this.track.features.find((f) => f.s0 > r.progress);
     if (ahead && ahead.s0 - r.progress < Math.max(2, r.speed)) score += SCORE.obstacle;
     const left = this.track.finishS - r.progress;
@@ -293,7 +289,6 @@ export class Director {
     for (const e of state.events) {
       if (e.type === 'lead_change') this.ledAt.set(e.racer, this.clock);
       if (e.type === 'finish') this.homeAt.set(e.racer, this.clock);
-      if (e.type === 'boost_used') this.used.set(e.racer, (this.used.get(e.racer) ?? 0) + 1);
     }
   }
 }

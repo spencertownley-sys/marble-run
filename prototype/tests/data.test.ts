@@ -27,12 +27,3 @@ test('each stat has five levels that move in one direction', () => {
   expect(rising(friction)).toBe(true);
   expect(rising(restitution)).toBe(true);
 });
-
-test('all six boosts are listed and players start with three', () => {
-  expect(data.boosts.list.map((b) => b.id)).toEqual([
-    'tailwind', 'grip', 'bounce_save', 'anchor', 'featherweight', 'gate_call',
-  ]);
-  expect(data.boosts.list.filter((b) => b.starter).map((b) => b.id)).toEqual([
-    'tailwind', 'grip', 'bounce_save',
-  ]);
-});

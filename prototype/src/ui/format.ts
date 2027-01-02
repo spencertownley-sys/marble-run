@@ -10,6 +10,3 @@ export const ordinal = (n: number): string => `${n}${['th', 'st', 'nd', 'rd'][n 
 
 /** Closer than the clock can show. */
 export const isDeadHeat = (margin: number): boolean => margin < 0.0005;
-
-/** The keys each player presses, by player and slot. `main.ts` listens for the same ones. */
-export const KEYS = [['1', '2'], ['9', '0']] as const;

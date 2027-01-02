@@ -1,14 +1,8 @@
 /** The card after a race. */
-import type { BoostNote, FinalCard } from '../app/contract.ts';
+import type { FinalCard } from '../app/contract.ts';
 import type { MarbleDef } from '../sim/data.ts';
 import { el } from './dom.ts';
-import { clockText, isDeadHeat, ordinal } from './format.ts';
-
-/** One line for each boost: when it went, and how it turned out. */
-export function noteText(name: string, note: BoostNote): string {
-  if (note.at === null) return `${name}: never used`;
-  return `${name} at ${clockText(note.at)}: ${note.wasted ? 'wasted' : 'it kicked in'}`;
-}
+import { isDeadHeat, ordinal } from './format.ts';
 
 /** The headline and the line under it. */
 export function headline(card: FinalCard, marbles: MarbleDef[]): { title: string; line: string } {
@@ -30,8 +24,8 @@ export function headline(card: FinalCard, marbles: MarbleDef[]): { title: string
   return { title, line: said.join(' ') || 'First across the line.' };
 }
 
-/** Times for everyone, then how each player's boosts went. */
-export function resultsBody(card: FinalCard, marbles: MarbleDef[], nameOf: (boost: string) => string): HTMLElement[] {
+/** Times for everyone. */
+export function resultsBody(card: FinalCard, marbles: MarbleDef[]): HTMLElement[] {
   const two = card.players.length > 1;
   const table = el('table', 'cast');
   for (const r of card.results) {
@@ -46,12 +40,5 @@ export function resultsBody(card: FinalCard, marbles: MarbleDef[], nameOf: (boos
     tr.append(el('td', '', String(r.place)), name, el('td', '', r.seconds === null ? 'Out' : r.seconds.toFixed(3)));
     table.append(tr);
   }
-  const notes = el('div', 'notes');
-  card.players.forEach((p, i) => {
-    const list = el('ul', '');
-    if (two) list.append(el('li', 'cast', `Player ${i + 1}, ${marbles[p.marble]?.name ?? ''}`));
-    for (const n of card.notes[i] ?? []) list.append(el('li', '', noteText(nameOf(n.boost), n)));
-    notes.append(list);
-  });
-  return [table, notes];
+  return [table];
 }

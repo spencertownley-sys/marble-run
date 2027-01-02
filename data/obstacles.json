@@ -13,6 +13,8 @@
     "poweredKick": 11,
     "poweredForward": 0.8,
     "poweredCooldownSeconds": 0.25,
-    "friction": 0.4
+    "friction": 0.1,
+    "rollOffBelow": 1.0,
+    "rollOff": 5
   }
 }

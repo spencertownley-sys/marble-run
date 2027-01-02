@@ -1,22 +1,13 @@
-/** The card before a race: each player picks a marble and two boosts, then drop. */
+/** The card before a race: each player picks a marble, then drop. */
 import type { Player } from '../app/contract.ts';
-import type { BoostDef, MarbleDef } from '../sim/data.ts';
-import { button, el, setText } from './dom.ts';
-import { KEYS } from './format.ts';
+import type { MarbleDef } from '../sim/data.ts';
+import { button, el } from './dom.ts';
 
-/** What to tell a player about each boost: what it does, when to press, how it goes wrong. */
-const HELP: Record<string, string> = {
-  tailwind: 'Blows you along when you’re slow on open road. Best just out of a curve. No help in one.',
-  grip: 'Keeps your speed through a curve. Press as you reach a hard one. Nothing on a straight.',
-  bounce_save: 'Saves your next hard landing. Press just before a drop. Runs out if you don’t land.',
-};
 const STATS = [['heft', 'Heft'], ['roll', 'Roll'], ['grip', 'Grip'], ['bounce', 'Bounce']] as const;
-const BOOSTS_EACH = 2;
-const MAX_PLAYERS = KEYS.length;
+const MAX_PLAYERS = 2;
 
 export interface SetupOptions {
   marbles: MarbleDef[];
-  boosts: BoostDef[];
   /** Edited in place. */
   players: Player[];
   /** Someone changed a pick, or a player came or went. */
@@ -35,12 +26,7 @@ export function setupForm(host: HTMLElement, o: SetupOptions): HTMLButtonElement
   const two = o.players.length > 1;
   const parts: Part[] = [];
   const go = button('go', 'Drop', o.drop);
-  const refresh = (): void => {
-    parts.forEach((p) => p.refresh());
-    const short = o.players.findIndex((p) => p.boosts.length !== BOOSTS_EACH);
-    go.disabled = short >= 0;
-    setText(go, short < 0 ? 'Drop' : two ? `Player ${short + 1}: pick ${BOOSTS_EACH} boosts` : `Pick ${BOOSTS_EACH} boosts`);
-  };
+  const refresh = (): void => parts.forEach((p) => p.refresh());
   const changed = (): void => {
     refresh();
     o.picked();
@@ -54,26 +40,24 @@ export function setupForm(host: HTMLElement, o: SetupOptions): HTMLButtonElement
   const form = el('div', two ? 'setup two' : 'setup');
   o.players.forEach((_, i) => {
     const marble = marblePick(o, i, changed);
-    const boosts = boostPick(o, i, changed);
-    parts.push(marble, boosts);
+    parts.push(marble);
     if (!two) {
-      form.append(marble.node, boosts.node);
+      form.append(marble.node);
       return;
     }
     const side = el('section', 'player');
     side.dataset.player = String(i + 1);
     const head = el('header', '');
-    head.append(el('h2', 'cast', `Player ${i + 1}`), el('span', 'quiet', `Keys ${KEYS[i]!.join(' and ')}`));
+    head.append(el('h2', 'cast', `Player ${i + 1}`));
     if (i > 0) {
       head.append(button('plain', 'Remove', () => {
         o.players.splice(i, 1);
         again('.add');
       }));
     }
-    side.append(head, marble.node, boosts.node);
+    side.append(head, marble.node);
     form.append(side);
   });
-  if (two) form.append(boostHelp(o.boosts));
 
   const foot = el('div', 'foot');
   foot.append(go);
@@ -88,12 +72,12 @@ export function setupForm(host: HTMLElement, o: SetupOptions): HTMLButtonElement
   return go;
 }
 
-/** The next free marble, and the first two boosts, so a friend can sit down and drop. */
+/** The next free marble, so a friend can sit down and drop. */
 function newPlayer(o: SetupOptions): Player {
   const taken = o.players.map((p) => p.marble);
   const from = taken[0] ?? 0;
   const free = o.marbles.map((_, k) => (from + k + 1) % o.marbles.length).find((m) => !taken.includes(m)) ?? 0;
-  return { marble: free, boosts: o.boosts.slice(0, BOOSTS_EACH).map((b) => b.id) };
+  return { marble: free };
 }
 
 function marblePick(o: SetupOptions, i: number, changed: () => void): Part {
@@ -134,44 +118,4 @@ function marblePick(o: SetupOptions, i: number, changed: () => void): Part {
     about.replaceChildren(el('strong', 'cast', m.name), el('span', 'quiet', `Good at: ${m.goodAt.toLowerCase()}`), bars);
   };
   return { node, refresh };
-}
-
-function boostPick(o: SetupOptions, i: number, changed: () => void): Part {
-  const player = o.players[i]!;
-  const two = o.players.length > 1;
-  const node = el('fieldset', 'pick');
-  node.append(el('legend', 'cast', `Boosts: pick ${BOOSTS_EACH}`));
-  const row = el('div', 'boost-row');
-  const picks = o.boosts.map((def) => {
-    const b = button('boost-pick', '', () => {
-      // Picking a third swaps out the older pick, so there is never an error to read.
-      if (player.boosts.includes(def.id)) player.boosts = player.boosts.filter((id) => id !== def.id);
-      else player.boosts = [...player.boosts, def.id].slice(-BOOSTS_EACH);
-      changed();
-    });
-    const name = el('strong', 'cast', def.name);
-    const key = el('kbd', 'cast');
-    b.append(name, key);
-    // With two players the help sits once under both columns.
-    if (!two) b.append(el('span', '', HELP[def.id] ?? def.does));
-    row.append(b);
-    return { b, key, id: def.id };
-  });
-  node.append(row);
-  const refresh = (): void => picks.forEach(({ b, key, id }) => {
-    const slot = player.boosts.indexOf(id);
-    b.setAttribute('aria-pressed', String(slot >= 0));
-    setText(key, slot < 0 ? '' : `Key ${KEYS[i]![slot]}`);
-  });
-  return { node, refresh };
-}
-
-function boostHelp(boosts: BoostDef[]): HTMLElement {
-  const list = el('dl', 'boost-help');
-  for (const def of boosts) {
-    const item = el('div', '');
-    item.append(el('dt', 'cast', def.name), el('dd', '', HELP[def.id] ?? def.does));
-    list.append(item);
-  }
-  return list;
 }

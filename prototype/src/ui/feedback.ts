@@ -2,7 +2,7 @@
 import { BUILD } from '../app/build.ts';
 import type { FinalCard } from '../app/contract.ts';
 import type { MarbleDef } from '../sim/data.ts';
-import { clockText, ordinal } from './format.ts';
+import { ordinal } from './format.ts';
 
 export type Again = 'Yes' | 'Maybe' | 'No';
 export const AGAIN: readonly Again[] = ['Yes', 'Maybe', 'No'];
@@ -13,19 +13,12 @@ export interface Answer {
   name: string;
 }
 
-interface BoostLog {
-  name: string;
-  at: number | null;
-  wasted: boolean;
-}
-
 interface PlayerLog {
   marble: string;
   place: number;
   seconds: number | null;
   /** Seconds behind the winner. */
   behind: number | null;
-  boosts: BoostLog[];
 }
 
 export interface RaceLog {
@@ -50,9 +43,9 @@ const keyFor = (build: string): string => `marble-run-feedback ${build}`;
 export const nothingSaved = (): Saved => ({ played: 0, races: [], answers: [] });
 
 /** The parts of a finished race worth telling Spencer. */
-export function raceLog(card: FinalCard, marbles: MarbleDef[], nameOf: (boost: string) => string): RaceLog {
+export function raceLog(card: FinalCard, marbles: MarbleDef[]): RaceLog {
   const best = card.results[0]?.seconds ?? null;
-  const players = card.players.map((p, i) => {
+  const players = card.players.map((p) => {
     const r = card.results.find((x) => x.racer === p.marble);
     const seconds = r?.seconds ?? null;
     return {
@@ -60,7 +53,6 @@ export function raceLog(card: FinalCard, marbles: MarbleDef[], nameOf: (boost: s
       place: r?.place ?? 0,
       seconds,
       behind: seconds === null || best === null ? null : seconds - best,
-      boosts: (card.notes[i] ?? []).map((n) => ({ name: nameOf(n.boost), at: n.at, wasted: n.wasted })),
     };
   });
   return { players, margin: card.margin };
@@ -98,8 +90,7 @@ function raceLines(race: RaceLog, number: number): string[] {
 function playerText(p: PlayerLog): string {
   const behind = p.behind !== null && p.behind > 0 ? ` (${p.behind.toFixed(3)} behind)` : '';
   const result = p.seconds === null ? 'did not finish' : `${ordinal(p.place)}, ${p.seconds.toFixed(3)} s${behind}`;
-  const boosts = p.boosts.map((b) => (b.at === null ? `${b.name} never used` : `${b.name} at ${clockText(b.at)} ${b.wasted ? 'wasted' : 'worked'}`));
-  return [`${p.marble}: ${result}`, ...boosts].join('. ');
+  return `${p.marble}: ${result}`;
 }
 
 const oneLine = (s: string): string => s.replace(/\s+/g, ' ').trim();
