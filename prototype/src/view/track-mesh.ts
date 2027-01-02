@@ -5,6 +5,7 @@ import type { V3 } from '../sim/dmath.ts';
 import { funnelMesh, place, profile } from '../sim/mesh.ts';
 import { cm, ringAt, type Ring, type SweepSection } from '../sim/pieces.ts';
 import type { Track } from '../sim/track.ts';
+import { groundUnder, type Solid } from './scenery.ts';
 import { checkerTexture, woodTexture } from './textures.ts';
 
 const THICK = cm(0.5);
@@ -94,7 +95,7 @@ export interface TrackView {
   gate: THREE.Object3D;
 }
 
-export function buildTrackView(track: Track, obstacles: ObstaclesFile): TrackView {
+export function buildTrackView(track: Track, obstacles: ObstaclesFile, solids: readonly Solid[] = []): TrackView {
   const group = new THREE.Group();
   const grain = woodTexture();
   const woods = ['#d9a866', '#cf9a57', '#e0b377'].map(
@@ -151,7 +152,7 @@ export function buildTrackView(track: Track, obstacles: ObstaclesFile): TrackVie
   }
 
   addPegs(group, track, obstacles);
-  addSupports(group, track, woods[1]!);
+  addSupports(group, track, woods[1]!, solids);
   addFinish(group, track);
   return { group, finish: new THREE.Vector3(...ringAtS(track, track.finishS).c), arms: buildArms(group, track, obstacles), gate: buildGate(group, track) };
 }
@@ -204,8 +205,8 @@ function buildArms(group: THREE.Group, track: Track, o: ObstaclesFile): THREE.Ob
   });
 }
 
-/** Dowels from the table up to the track, skipped where a lower level is in the way. */
-function addSupports(group: THREE.Group, track: Track, material: THREE.Material): void {
+/** Dowels up to the track from the table, or from the furniture under it, skipped where a lower level is in the way. */
+function addSupports(group: THREE.Group, track: Track, material: THREE.Material, solids: readonly Solid[]): void {
   const rings = track.sections.flatMap((s) => (s.kind === 'sweep' ? s.rings : []));
   const spots: V3[] = [];
   let next = 0;
@@ -230,8 +231,9 @@ function addSupports(group: THREE.Group, track: Track, material: THREE.Material)
   const unit = new THREE.CylinderGeometry(cm(0.55), cm(0.55), 1, 12);
   for (const p of spots) {
     const post = new THREE.Mesh(unit, material);
-    post.scale.y = p[1];
-    post.position.set(p[0], p[1] / 2, p[2]);
+    const foot = groundUnder(solids, p);
+    post.scale.y = p[1] - foot;
+    post.position.set(p[0], (p[1] + foot) / 2, p[2]);
     post.castShadow = post.receiveShadow = true;
     group.add(post);
   }

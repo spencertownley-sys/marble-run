@@ -3,6 +3,7 @@ import { dot, sub, type V3 } from '../sim/dmath.ts';
 import { funnelMesh, place } from '../sim/mesh.ts';
 import { cm, type Ring } from '../sim/pieces.ts';
 import type { Track } from '../sim/track.ts';
+import type { Solid } from './scenery.ts';
 
 const THICK = cm(0.5);
 const CELL = 1;
@@ -21,6 +22,27 @@ const outline = (r: Ring): V3[] => [
   place(r, r.half, 0), place(r, r.half, r.wall), place(r, r.half + THICK, r.wall), place(r, r.half + THICK, -THICK), place(r, -r.half - THICK, -THICK),
 ];
 
+/** A flat face, by its four corners in order. */
+type Face = [V3, V3, V3, V3];
+const SIDES = 12;
+
+/** The sides and top of a piece of furniture. Nobody looks at a race from under the floor. */
+function facesOf({ lo, hi, round }: Solid): Face[] {
+  const [x, z] = [(lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2];
+  const corners = round
+    ? Array.from({ length: SIDES }, (_, k): [number, number] => {
+      const a = (k * 2 * Math.PI) / SIDES;
+      return [x + (Math.cos(a) * (hi[0] - lo[0])) / 2, z + (Math.sin(a) * (hi[2] - lo[2])) / 2];
+    })
+    : [[lo[0], lo[2]], [hi[0], lo[2]], [hi[0], hi[2]], [lo[0], hi[2]]] as [number, number][];
+  const up = ([cx, cz]: [number, number], y: number): V3 => [cx, y, cz];
+  return corners.flatMap((a, k): Face[] => {
+    const b = corners[(k + 1) % corners.length]!;
+    const middle: V3 = [x, hi[1], z];
+    return [[up(a, lo[1]), up(b, lo[1]), up(b, hi[1]), up(a, hi[1])], [up(a, hi[1]), up(b, hi[1]), middle, middle]];
+  });
+}
+
 export class Sight {
   private readonly tris: number[] = [];
   private readonly hazy: boolean[] = [];
@@ -28,8 +50,15 @@ export class Sight {
   private readonly stamp: Int32Array;
   private check = 0;
   private readonly rings: Ring[] = [];
+  private readonly solids: readonly Solid[];
 
-  constructor(track: Track) {
+  /** `solids` is the furniture, where there is any. */
+  constructor(track: Track, solids: readonly Solid[] = []) {
+    this.solids = solids;
+    for (const [a, b, c, d] of solids.flatMap(facesOf)) {
+      this.add(a, b, c, false);
+      this.add(a, c, d, false);
+    }
     for (const sec of track.sections) {
       if (sec.kind === 'funnel') {
         const { vertices: v, indices } = funnelMesh(sec);
@@ -81,9 +110,10 @@ export class Sight {
     return haze;
   }
 
-  /** True if a camera here has room around it: not inside wood, not under the track, not on the table. */
+  /** True if a camera here has room around it: not inside wood or furniture, not under the track, not on the table. */
   room(p: V3, space = 0.35): boolean {
     if (p[1] < 0.5) return false;
+    if (this.solids.some((s) => p.every((v, k) => v > s.lo[k]! - space && v < s.hi[k]! + space))) return false;
     for (const r of this.rings) {
       const d = sub(p, r.c);
       if (Math.abs(dot(d, r.t)) > 0.6 || Math.abs(dot(d, r.right)) > r.half + space) continue;

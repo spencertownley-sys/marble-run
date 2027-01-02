@@ -131,7 +131,9 @@ test('a saved draft opens as it was, and so does every built-in level', () => {
     const level = Draft.open('x', loadTrackText(id), data);
     const was = loadTrack(loadTrackText(id), data);
     const { track, problem } = level.lay(data);
-    expect(problem, id).toBeNull();
+    // The house is a real one, two floors tall. That is more than a player's own track may be.
+    if (id === 'house-run') expect(problem?.say).toMatch(/too tall|too long/i);
+    else expect(problem, id).toBeNull();
     expect(track!.endS, id).toBeCloseTo(was.endS, 1);
   }
 });
