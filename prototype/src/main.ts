@@ -8,6 +8,7 @@ import { Session } from './app/session.ts';
 import { Shelf } from './app/shelf.ts';
 import { gameData, levelFiles } from './game-data.ts';
 import { loadTrack, TrackError, type Track } from './sim/track.ts';
+import { ignoreHeldButtons } from './ui/dom.ts';
 import { Hud } from './ui/hud.ts';
 import { Broadcast } from './view/broadcast.ts';
 import { Stage } from './view/stage.ts';
@@ -108,11 +109,11 @@ async function start(host: HTMLElement): Promise<void> {
     drop(level, people, seed, 'race');
     hud.hideCard();
   };
-  const build = (draft: Draft): void => {
+  const build = (draft: Draft, fresh = false): void => {
     mode = 'build';
     hud.hideCard();
     loaded = { id: '', text: '' };
-    workshop.start(draft, window.innerWidth / window.innerHeight);
+    workshop.start(draft, window.innerWidth / window.innerHeight, fresh);
   };
   const stopBuilding = (): void => {
     if (workshop.open) workshop.close();
@@ -178,7 +179,7 @@ async function start(host: HTMLElement): Promise<void> {
     build: (id) => {
       const kept = id === null ? undefined : shelf.get(id);
       if (kept) build(Draft.open(kept.id, kept.text, gameData));
-      else build(new Draft(crypto.randomUUID(), shelf.freeName()));
+      else build(new Draft(crypto.randomUUID(), shelf.freeName()), true);
     },
     copy: (id) => adopt(textOf(id)!, `My ${builtIn.find((l) => l.id === id)!.name.replace(/^The /, '')}`),
     editCurrent: () => actions.build(level),
@@ -212,6 +213,7 @@ async function start(host: HTMLElement): Promise<void> {
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
     if (mode === 'build') {
       // Space on a button that has focus presses it, as everywhere else. The piece buttons would then add a piece, so Space only ever drops.
+      if (e.key === ' ' && e.target instanceof HTMLButtonElement) e.target.blur();
       if (workshop.key(e)) e.preventDefault();
       return;
     }
@@ -228,6 +230,7 @@ async function start(host: HTMLElement): Promise<void> {
     }
   });
   window.addEventListener('resize', resize);
+  ignoreHeldButtons();
 
   const view = (dt: number): ViewState => {
     const { race: r } = session;

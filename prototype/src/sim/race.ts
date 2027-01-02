@@ -325,7 +325,7 @@ export class Race {
   private freeSpot(r: Runner): V3 {
     const cp = this.track.checkpoints[r.checkpoint]!;
     r.cursor.section = cp.section;
-    r.cursor.ring = 0;
+    r.cursor.ring = cp.index;
     const { c, right, up } = cp.ring;
     const gap = r.build.radius * 2.1;
     for (let layer = 0; ; layer++) {

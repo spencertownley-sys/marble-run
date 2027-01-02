@@ -22,6 +22,8 @@ export interface Checkpoint {
   s: number;
   ring: Ring;
   section: number;
+  /** Where in that section to start looking for a marble put down here. */
+  index: number;
 }
 
 /** A stretch worth watching. Anything not listed is open road. */
@@ -59,8 +61,11 @@ const isTriple = (v: unknown): v is V3 => Array.isArray(v) && v.length === 3 && 
 
 function checkPiece(p: PieceData, data: GameData): void {
   if (typeof p !== 'object' || p === null) fail('This is not a track file.');
-  const limits = Object.hasOwn(PIECES, p.type) ? PIECES[p.type]! : fail(`This track uses a piece this game doesn't have: "${p.type}".`);
-  if (!Object.hasOwn(data.surfaces, p.material)) fail(`Unknown material: "${p.material}".`);
+  if (!isNumber(p.uid)) fail('This is not a track file.');
+  if (typeof p.type !== 'string' || typeof p.material !== 'string') fail(`Piece ${p.uid} can't be read.`);
+  if (p.settings !== undefined && (typeof p.settings !== 'object' || p.settings === null)) fail(`Piece ${p.uid} can't be read.`);
+  const limits = Object.hasOwn(PIECES, p.type) ? PIECES[p.type]! : fail(`This track uses a piece this game doesn't have: "${p.type.slice(0, 30)}".`);
+  if (!Object.hasOwn(data.surfaces, p.material)) fail(`Unknown material: "${p.material.slice(0, 30)}".`);
   if (p.color !== undefined && !/^#[0-9a-f]{6}$/i.test(String(p.color))) fail(`Piece ${p.uid} has a bad color.`);
   if (!isTriple(p.pos) || !isTriple(p.rot)) fail(`Piece ${p.uid} has a bad position.`);
   for (const [key, limit] of Object.entries(limits)) {
@@ -107,7 +112,7 @@ function parse(text: string, data: GameData): { name: string; about: string; pla
   }
   if (pieces[pieces.length - 1]!.type !== 'finish_line') fail('A track needs a finish line at the end.');
   for (const p of pieces) {
-    if (p.pos.some((v, k) => Math.abs(v - pieces[0]!.pos[k]!) > MAX_DISTANCE_CM)) fail(`Piece ${p.uid} is too far from the start.`);
+    if (p.pos.some((v, k) => Math.abs(v - pieces[0]!.pos[k]!) > MAX_DISTANCE_CM)) fail(`The track would end up too far from the start. It can reach ${MAX_DISTANCE_CM / 100} meters each way.`);
   }
   checkSize(pieces);
   const typical = raw.test?.typicalSeconds;
@@ -169,7 +174,8 @@ export function loadTrack(text: string, data: GameData): Track {
     const at = track.sections.findIndex((sec) => sec.kind === 'sweep' && sec.rings.some((r) => r.piece === i));
     if (firstSweep && i > 0) {
       const ring = ringAt(firstSweep.rings, s + cm(1));
-      track.checkpoints.push({ s: ring.s, ring, section: at });
+      const index = (track.sections[at] as SweepSection).rings.findIndex((r) => r.piece === i);
+      track.checkpoints.push({ s: ring.s, ring, section: at, index });
     }
     track.pegs.push(...built.pegs);
     track.spinners.push(...built.spinners);
@@ -190,7 +196,7 @@ export function loadTrack(text: string, data: GameData): Track {
   });
   const first = track.sections[0] as SweepSection;
   const start = ringAt(first.rings, first.rings[0]!.s + cm(3));
-  track.checkpoints.unshift({ s: start.s, ring: start, section: 0 });
+  track.checkpoints.unshift({ s: start.s, ring: start, section: 0, index: 0 });
   track.gates = gateSpots(first, cm(data.physics.marbleRadiusCm), data.rules.racers);
   track.endS = s;
   return track;

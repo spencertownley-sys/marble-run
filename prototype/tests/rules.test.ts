@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
 import { Turtle } from '../src/sim/turtle.ts';
 import { loadTrack } from '../src/sim/track.ts';
-import { data, newRace } from './fixtures.ts';
+import { Race } from '../src/sim/race.ts';
+import { data, newRace, RAPIER, starters } from './fixtures.ts';
 
 /** A chute that runs uphill at the end, so nobody can ever finish. */
 function valley() {
@@ -34,4 +35,18 @@ test('finish times fall between physics steps, and order follows time', () => {
   expect(times).toHaveLength(8);
   expect([...times].sort((a, b) => a - b)).toEqual(times);
   expect(times.some((s) => Math.abs(s * 240 - Math.round(s * 240)) > 0.01)).toBe(true);
+});
+
+test('a marble sent back beyond a hairpin goes to its own checkpoint, not one it can only see from the first lane', () => {
+  const t = new Turtle([0, 0, 60], 0);
+  t.add('start_gate', { slopeIn: 6, slopeOut: 6 }).add('straight', { length: 120, slopeIn: 5, slopeOut: 5, widthIn: 18 });
+  for (const angle of [180, -180]) t.add('curve', { radius: 12, angle, slopeIn: 5, slopeOut: 5 }).add('straight', { length: 120, slopeIn: 5, slopeOut: 5 });
+  const track = loadTrack(JSON.stringify(t.add('finish_line', { slopeIn: 5, slopeOut: 1 }).toTrack('Switchback')), data);
+  for (const c of track.checkpoints.slice(1)) {
+    const race = new Race(RAPIER, data, track, { seed: 1, racers: starters, record: false, from: c.ring.piece });
+    for (let k = 0; k < 24; k++) race.step();
+    expect(race.escapes, `piece ${c.ring.piece}`).toBe(0);
+    starters.forEach((_, i) => expect(race.progressOf(i), `piece ${c.ring.piece}`).toBeGreaterThan(c.s - 0.3));
+    race.dispose();
+  }
 });

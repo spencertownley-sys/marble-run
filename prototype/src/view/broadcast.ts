@@ -34,6 +34,11 @@ export class Broadcast implements BroadcastApi {
     this.height = Math.max(1, height);
     this.crew.aspect = this.width / this.height;
     this.small.resize(this.width, this.height);
+    // While paused nothing calls update, so the picture has to change shape here.
+    this.crew.main.camera.aspect = this.crew.aspect;
+    this.crew.main.camera.updateProjectionMatrix();
+    const boxes = windowBoxes(this.width, this.height, this.windows.length);
+    this.windows = this.windows.map((w, i) => ({ ...w, ...boxes[i]! }));
     if (pixelRatio === this.screen) return;
     this.screen = pixelRatio;
     this.budget.screen(pixelRatio);

@@ -4,6 +4,10 @@ import { button, el } from './dom.ts';
 import { mapOf } from './map.ts';
 import { lengthText } from './picker.ts';
 
+/** Milliseconds "Really delete?" stays up, and how soon after the first press a second one doesn't count. */
+const ASK_FOR = 5000;
+const DOUBLE_CLICK = 500;
+
 /** A column of big buttons. The first one is the main one. */
 function column(...buttons: HTMLElement[]): HTMLElement {
   const nav = el('div', 'menu');
@@ -37,9 +41,15 @@ export function tracksList(own: LevelCard[], levels: LevelCard[], a: HudActions)
     const row = el('div', 'row');
     const words = el('div', 'words');
     words.append(el('strong', 'cast', t.name), el('small', '', t.problem ? 'Needs fixing' : lengthText(t)));
+    let asked = 0;
     const gone = button('plain', 'Delete', () => {
-      if (gone.textContent === 'Delete') gone.textContent = 'Really delete?';
-      else a.remove(t.id);
+      const waited = performance.now() - asked;
+      // A double-click is not a yes, and neither is a press long after the question.
+      if (gone.textContent === 'Delete' || waited > ASK_FOR) {
+        asked = performance.now();
+        gone.textContent = 'Really delete?';
+        setTimeout(() => { if (performance.now() - asked >= ASK_FOR) gone.textContent = 'Delete'; }, ASK_FOR + 50);
+      } else if (waited > DOUBLE_CLICK) a.remove(t.id);
     });
     gone.onblur = () => { gone.textContent = 'Delete'; };
     row.append(mapOf(t.outline), words, button('small', 'Edit', () => a.build(t.id)), button('plain', 'Save file', () => a.saveFile(t.id)), gone);

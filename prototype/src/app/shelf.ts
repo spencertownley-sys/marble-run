@@ -7,7 +7,10 @@ export interface Kept {
 }
 
 const KEY = 'marble-run tracks';
-type Store = Pick<Storage, 'getItem' | 'setItem'>;
+/** Where a shelf that can't be read is set aside before anything is saved over it. */
+const ASIDE = `${KEY} (damaged)`;
+const PROBE = `${KEY} (test)`;
+type Store = Pick<Storage, 'getItem' | 'setItem'> & Partial<Pick<Storage, 'removeItem'>>;
 
 /** Reading the storage at all can throw, for a page opened from disk or in a private window. */
 const browserStore = (): Store | null => {
@@ -22,20 +25,35 @@ const isKept = (v: unknown): v is Kept => {
   return typeof k === 'object' && k !== null && typeof k.id === 'string' && typeof k.name === 'string' && typeof k.text === 'string';
 };
 
+/**
+ * The storage is shared by every open tab, so it is read again before each look and each change. Only the one track
+ * being saved or deleted is ever changed.
+ */
 export class Shelf {
-  /** Newest first. */
-  tracks: Kept[] = [];
   /** False if this browser won't keep anything, so tracks last only until the page closes. */
   keeps = true;
   private readonly store: Store | null;
+  private list: Kept[] = [];
+  /** Saved here but not yet in the storage, because it was full or refused. */
+  private readonly unsaved = new Set<string>();
+  /** What the storage held, if it couldn't all be read. */
+  private damaged: string | null = null;
 
   constructor(store: Store | null = browserStore()) {
     this.store = store;
     try {
-      const raw: unknown = JSON.parse(store?.getItem(KEY) ?? '[]');
-      if (Array.isArray(raw)) this.tracks = raw.filter(isKept);
-    } catch { /* an unreadable shelf is an empty one */ }
-    this.write();
+      store?.setItem(PROBE, '1');
+      store?.removeItem?.(PROBE);
+      this.keeps = store !== null;
+    } catch {
+      this.keeps = false;
+    }
+  }
+
+  /** Newest first. */
+  get tracks(): readonly Kept[] {
+    this.read();
+    return this.list;
   }
 
   get(id: string): Kept | undefined {
@@ -44,12 +62,16 @@ export class Shelf {
 
   /** Saves a track, in place of the one with the same id. */
   put(track: Kept): void {
-    this.tracks = [track, ...this.tracks.filter((t) => t.id !== track.id)];
+    this.read();
+    this.list = [track, ...this.list.filter((t) => t.id !== track.id)];
+    this.unsaved.add(track.id);
     this.write();
   }
 
   remove(id: string): void {
-    this.tracks = this.tracks.filter((t) => t.id !== id);
+    this.read();
+    this.list = this.list.filter((t) => t.id !== id);
+    this.unsaved.delete(id);
     this.write();
   }
 
@@ -61,10 +83,27 @@ export class Shelf {
     return name;
   }
 
+  private read(): void {
+    let text: string | null = null;
+    try {
+      text = this.store?.getItem(KEY) ?? null;
+    } catch { /* nothing to read, so what this page remembers stands */ }
+    let raw: unknown = [];
+    try {
+      raw = JSON.parse(text ?? '[]');
+    } catch { /* damaged, which the next lines notice */ }
+    const stored = Array.isArray(raw) ? raw.filter(isKept) : [];
+    const whole = text === null || (Array.isArray(raw) && raw.length === stored.length && (raw.length > 0 || text.trim() === '[]'));
+    this.damaged = whole ? null : text;
+    this.list = [...this.list.filter((t) => this.unsaved.has(t.id)), ...stored.filter((t) => !this.unsaved.has(t.id))];
+  }
+
   private write(): void {
     try {
-      this.store?.setItem(KEY, JSON.stringify(this.tracks));
+      if (this.damaged !== null) this.store?.setItem(ASIDE, this.damaged);
+      this.store?.setItem(KEY, JSON.stringify(this.list));
       this.keeps = this.store !== null;
+      if (this.keeps) this.unsaved.clear();
     } catch {
       this.keeps = false;
     }

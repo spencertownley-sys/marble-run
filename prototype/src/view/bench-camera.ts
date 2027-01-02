@@ -19,7 +19,7 @@ export interface BenchClicks {
 }
 
 export class BenchCamera {
-  on = false;
+  private active = false;
   readonly camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.05, 200);
   private readonly stage: Stage;
   private readonly look = new THREE.Vector3();
@@ -71,6 +71,16 @@ export class BenchCamera {
       e.preventDefault();
       this.wantFar = THREE.MathUtils.clamp(this.wantFar * Math.exp(THREE.MathUtils.clamp(e.deltaY, -120, 120) * 0.0016), NEAREST, FARTHEST);
     }, { passive: false });
+  }
+
+  get on(): boolean {
+    return this.active;
+  }
+
+  /** A press that began before the builder closed, or opened, counts for nothing. */
+  set on(on: boolean) {
+    this.active = on;
+    this.press = null;
   }
 
   /** Steps back until the whole track fits between the top bar and the tray. */

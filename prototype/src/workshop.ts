@@ -17,6 +17,8 @@ const TROUBLE = '#ff2a1a';
 const WOOD = '#d9a866';
 /** Wait this long after a change before test-racing it, so quick building stays smooth. */
 const SETTLE = 0.35;
+/** Keys that may be held down. Anything else counts once a press. */
+const HOLD = new Set(['f', 'r', '+', '=', '-', 'arrowleft', 'arrowright']);
 /** Test racing gets this many milliseconds of each frame. */
 const TEST_MS = 5;
 const GATE_SECONDS = 0.18;
@@ -44,6 +46,10 @@ export class Workshop {
   private laid!: Laid;
   private startHeight = 0;
   private settle = 0;
+  /** Why the last change was taken back, until the next one. */
+  private refused: string | null = null;
+  /** A new track is only worth saving once something is done to it. */
+  private touched = false;
   private drop: { race: Race; seconds: number; over: number; back: number } | null = null;
 
   constructor(host: HTMLElement, stage: Stage, R: Rapier, data: GameData, shelf: Shelf, hooks: WorkshopHooks) {
@@ -66,16 +72,17 @@ export class Workshop {
       clear: change((d) => d.clear()),
       rename: (name) => {
         this.draft.rename(name);
-        this.laid = { ...this.laid, text: this.draft.lay(this.data).text };
-        this.keep();
+        this.touched = true;
+        this.write();
       },
       test: () => (this.drop ? this.stopDrop() : this.startDrop()),
       race: () => {
         if (this.laid.problem) return;
+        this.touched = true;
         this.keep();
         this.hooks.race(this.draft.id);
       },
-      saveFile: () => hooks.download(this.draft.name, this.fileText()),
+      saveFile: () => hooks.download(this.draft.name, this.laid.text),
       leave: () => {
         this.keep();
         this.hooks.leave();
@@ -99,15 +106,18 @@ export class Workshop {
     return this.camera.on;
   }
 
-  start(draft: Draft, aspect: number): void {
+  /** `fresh` is a track nobody has changed yet, which isn't saved until they do. */
+  start(draft: Draft, aspect: number, fresh: boolean): void {
     this.draft = draft;
+    this.touched = !fresh;
+    this.refused = null;
     this.camera.on = true;
     this.panel.show(true);
     this.stage.setPlayers([]);
     this.stage.setLabels(false);
     this.stage.setGate(0);
     this.hideMarbles();
-    this.lay();
+    this.show(draft.lay(this.data), false);
     this.camera.fit(aspect);
   }
 
@@ -143,7 +153,7 @@ export class Workshop {
       escape: () => (this.drop ? this.stopDrop() : a.leave()),
     };
     if (!keys[k]) return false;
-    keys[k]();
+    if (!e.repeat || HOLD.has(k)) keys[k]();
     return true;
   }
 
@@ -151,7 +161,7 @@ export class Workshop {
   get state(): { pieces: number; selected: number; problem: string | null; blocked: boolean; checking: boolean; seconds: number | null; testing: boolean } {
     const { problem, seconds } = this.tester.report;
     return {
-      pieces: this.draft.parts.length, selected: this.draft.selected, problem: (this.laid.problem ?? problem)?.say ?? null, blocked: this.laid.problem !== null,
+      pieces: this.draft.parts.length, selected: this.draft.selected, problem: this.refused ?? (this.laid.problem ?? problem)?.say ?? null, blocked: this.laid.problem !== null,
       checking: this.checking, seconds, testing: this.drop !== null,
     };
   }
@@ -162,28 +172,30 @@ export class Workshop {
 
   private change(act: (d: Draft) => void): void {
     this.stopDrop();
-    const was = this.draft.parts;
-    const before = JSON.stringify(was);
-    act(this.draft);
-    if (JSON.stringify(this.draft.parts) !== before) this.lay();
+    const { laid, refused } = this.draft.attempt(act, this.data);
+    this.refused = refused && `That change was undone. ${refused}`;
+    if (laid) {
+      this.touched = true;
+      this.show(laid, true);
+    }
     this.focus();
   }
 
   private select(piece: number): void {
     this.stopDrop();
+    this.refused = null;
     this.draft.select(piece);
     this.focus();
   }
 
-  private lay(): void {
+  private show(laid: Laid, changed: boolean): void {
     this.tester.stop();
-    const had = this.laid?.track;
-    this.laid = this.draft.lay(this.data);
-    const { track, problem } = this.laid;
+    this.laid = laid;
+    const { track, problem } = laid;
     if (!track) return;
     this.stage.setTrack(track);
     const height = cm(track.pieces[0]!.pos[2]);
-    if (had) this.camera.lift(height - this.startHeight);
+    if (changed) this.camera.lift(height - this.startHeight);
     this.startHeight = height;
     this.settle = problem ? 0 : SETTLE;
     this.tester.report = { busy: false, problem: null, seconds: null, tier: null, leadChanges: null };
@@ -211,21 +223,24 @@ export class Workshop {
     }
     if (!this.tester.report.busy) return;
     this.tester.work(TEST_MS, () => performance.now());
-    if (this.tester.report.busy) return;
+    const { busy, seconds, leadChanges } = this.tester.report;
+    if (busy) return;
     this.mark();
+    if (seconds === null) return;
+    this.draft.measured(seconds, leadChanges ?? 0);
+    this.write();
+  }
+
+  /** Writes the track file again after a new name or a new time. The track itself is the same. */
+  private write(): void {
+    this.laid = { ...this.laid, text: this.draft.lay(this.data).text };
     this.keep();
   }
 
-  /** The track file, with what the test races found. */
-  private fileText(): string {
-    const { seconds, leadChanges } = this.tester.report;
-    const raw = JSON.parse(this.laid.text) as object;
-    return JSON.stringify(seconds === null ? raw : { ...raw, test: { typicalSeconds: Math.round(seconds * 10) / 10, leadChanges } }, null, 1);
-  }
-
-  /** Saves as you go. A track that can't be laid is never saved over one that could. */
+  /** Saves as you go. Saving the same thing again would only shuffle the list. */
   private keep(): void {
-    if (this.laid.track) this.shelf.put({ id: this.draft.id, name: this.draft.name, text: this.fileText() });
+    const { draft: { id, name }, laid: { text, track } } = this;
+    if (this.touched && track && this.shelf.get(id)?.text !== text) this.shelf.put({ id, name, text });
   }
 
   private startDrop(): void {
@@ -274,7 +289,7 @@ export class Workshop {
       name: draft.name, piece: nameOf(piece), at: draft.selected + 1, count: draft.parts.length,
       canTurn: draft.canTurn, canRemove: draft.canRemove, sizeWord: draft.sizeWord,
       canUndo: draft.canUndo, canRedo: draft.canRedo, full: draft.full,
-      problem: (laid.problem ?? report.problem)?.say ?? null, blocked: laid.problem !== null, checking: this.checking,
+      problem: this.refused ?? (laid.problem ?? report.problem)?.say ?? null, blocked: laid.problem !== null, checking: this.checking,
       seconds: report.seconds, tier: report.tier, testing: this.drop !== null, keeps: this.shelf.keeps,
     });
   }
