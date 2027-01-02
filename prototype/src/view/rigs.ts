@@ -5,6 +5,7 @@ import type { V3 } from '../sim/dmath.ts';
 import { cm, ringAt, type Ring, type SweepSection } from '../sim/pieces.ts';
 import type { Track } from '../sim/track.ts';
 import { RULES, type Shot } from './director.ts';
+import { sceneryOf, type Scenery } from './scenery.ts';
 import type { Sight } from './sight.ts';
 import { samplesOf, type Spot } from './trackside.ts';
 
@@ -18,6 +19,11 @@ export interface Pose {
 export interface Actors {
   readonly marbles: readonly { readonly position: THREE.Vector3 }[];
 }
+
+/** How steeply the view from above looks down, flattest first, how far back it stands, and how much a tripod camera takes in. */
+const ON_A_TABLE = { tilts: [1.08, 1.28, 1.45], back: 1, tripod: 2.7 };
+/** In a house, stand back and look across, so you can see which room the race is in. */
+const INDOORS = { tilts: [0.8, 1.08, 1.28, 1.45], back: 1.6, tripod: 4 };
 
 const UP = new THREE.Vector3(0, 1, 0);
 const vec = (v: V3): THREE.Vector3 => new THREE.Vector3(v[0], v[1], v[2]);
@@ -34,10 +40,14 @@ export class Rigs {
   private readonly bowls: { center: THREE.Vector3; rim: number }[];
   /** Which side of the finish line has the clear view. 1 is the right of the track. */
   private readonly side: number;
+  private readonly house: Scenery | null;
+  private readonly framing: typeof INDOORS;
 
   constructor(actors: Actors, track: Track, sight: Sight, spots: readonly Spot[]) {
     this.actors = actors;
     this.sight = sight;
+    this.house = sceneryOf(track);
+    this.framing = this.house ? INDOORS : ON_A_TABLE;
     this.spots = spots;
     this.bowls = track.sections.flatMap((s) => (s.kind === 'funnel' ? [{ center: vec(s.center), rim: s.rim }] : []));
     const end = track.sections.find((s): s is SweepSection => s.kind === 'sweep' && s.rings[s.rings.length - 1]!.s >= track.finishS)!;
@@ -75,9 +85,9 @@ export class Rigs {
     const box = new THREE.Box3().setFromPoints(near);
     const look = box.getCenter(new THREE.Vector3()).lerp(star, mates.length > 1 ? 0.25 : 0.55);
     const spread = box.getSize(new THREE.Vector3()).length();
-    const back = THREE.MathUtils.clamp(3.1 + spread * 0.95, 3.4, 6.2) / Math.min(1, this.aspect / 1.3);
+    const back = THREE.MathUtils.clamp(3.1 + spread * 0.95, 3.4, 6.2) * this.framing.back / Math.min(1, this.aspect / 1.3);
     // Steeper if something hides the star from the usual angle.
-    for (const tilt of [1.08, 1.28, 1.45]) {
+    for (const tilt of this.framing.tilts) {
       const at = new THREE.Vector3(0, Math.sin(tilt), Math.cos(tilt)).multiplyScalar(back).add(look);
       if (tilt > 1.3 || this.sight.clear(v3(at), this.top(star))) return { at, look, fov: 40 };
     }
@@ -99,7 +109,7 @@ export class Rigs {
     const at = vec(spot.pos);
     const near = state.racers.flatMap((r, k) => (r.racing && this.place(k).distanceTo(star) < 1.6 ? [this.place(k)] : []));
     const look = new THREE.Box3().setFromPoints([star, ...near]).getCenter(new THREE.Vector3()).lerp(star, 0.6);
-    return { at, look, fov: THREE.MathUtils.clamp(degrees(2.7, at.distanceTo(look)), 16, 46) };
+    return { at, look, fov: THREE.MathUtils.clamp(degrees(this.framing.tripod, at.distanceTo(look)), 16, 46) };
   }
 
   /** Behind and above, looking past the marble at what is coming. Comes in close if something is in the way. */
@@ -146,6 +156,12 @@ export class Rigs {
     return { at, look, fov: degrees(wide / this.aspect, at.distanceTo(look)) };
   }
 
+  /** Before the drop in a house: the whole place, then a flight to the gate. */
+  private flyIn({ wide }: Scenery, close: number, gate: Pose): Pose {
+    const k = THREE.MathUtils.smoothstep(close, 0.13, 0.72);
+    return { at: vec(wide.at).lerp(gate.at, k), look: vec(wide.look).lerp(gate.look, Math.min(1, k * 1.6)), fov: gate.fov };
+  }
+
   /** Before the drop: in front of the gate looking back at every face. `close` goes from 0 on the setup card to 1 at the drop. */
   lineUp(close: number): Pose {
     const box = new THREE.Box3().setFromPoints(this.actors.marbles.map((m) => m.position));
@@ -153,7 +169,8 @@ export class Rigs {
     const k = THREE.MathUtils.smoothstep(close, 0, 1);
     const at = mid.clone().add(new THREE.Vector3(3.3 - 1.1 * k, 1.05 - 0.3 * k, 0.3 - 0.1 * k));
     // On the setup card they sit high in the picture, clear of the card.
-    return { at, look: mid.clone().addScaledVector(UP, -0.98 * (1 - k) - 0.05 * k), fov: 40 };
+    const gate = { at, look: mid.clone().addScaledVector(UP, -0.98 * (1 - k) - 0.05 * k), fov: 40 };
+    return this.house ? this.flyIn(this.house, close, gate) : gate;
   }
 
   place(i: number): THREE.Vector3 {

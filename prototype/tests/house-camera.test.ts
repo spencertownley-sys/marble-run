@@ -4,7 +4,9 @@ import type { ViewState } from '../src/app/contract.ts';
 import type { V3 } from '../src/sim/dmath.ts';
 import { loadTrack } from '../src/sim/track.ts';
 import { Crew } from '../src/view/crew.ts';
+import { Rigs } from '../src/view/rigs.ts';
 import { sceneryOf } from '../src/view/scenery.ts';
+import { Sight } from '../src/view/sight.ts';
 import { loadTrackText } from '../tools/node-data.ts';
 import { data, newRace } from './fixtures.ts';
 
@@ -44,8 +46,32 @@ function film(seed: number, player: number): { seen: number; buried: number; sha
 test('a race through the house stays on camera, and no camera goes through the furniture', () => {
   for (const [seed, player] of [[5, 3], [8, 0]] as const) {
     const f = film(seed, player);
-    console.log(f);
     expect(f.seen).toBeGreaterThan(0.9);
     expect(f.buried).toBe(0);
   }
+});
+
+test('before the drop, the camera flies in from a view of the whole house to the faces at the gate', () => {
+  const marbles = track.gates.map((g) => ({ position: new THREE.Vector3(...g) }));
+  const rigs = new Rigs({ marbles }, track, new Sight(track, solids), []);
+  const lens = new THREE.PerspectiveCamera(40, 16 / 9, 0.04, 140);
+  const shown = (p: V3): boolean => {
+    const q = new THREE.Vector3(...p).project(lens);
+    return Math.abs(q.x) < 1 && Math.abs(q.y) < 1;
+  };
+  const aim = (close: number): void => {
+    const pose = rigs.lineUp(close);
+    lens.position.copy(pose.at);
+    lens.lookAt(pose.look);
+    lens.updateMatrixWorld();
+  };
+  aim(0);
+  for (const sec of track.sections) if (sec.kind === 'sweep') for (const r of sec.rings) expect(shown(r.c)).toBe(true);
+  for (let close = 0; close <= 1; close += 0.01) {
+    aim(close);
+    expect(buried(lens.position)).toBe(false);
+  }
+  aim(1);
+  expect(lens.position.distanceTo(marbles[3]!.position)).toBeLessThan(3);
+  for (const g of track.gates) expect(shown(g)).toBe(true);
 });

@@ -18,6 +18,8 @@ interface Place {
   gate: number[];
   air: string;
   fog: number[];
+  /** Where one camera sees the whole place from. */
+  wide: { at: number[]; look: number[] };
   things: Thing[];
 }
 
@@ -35,6 +37,7 @@ export interface Scenery {
   /** Color of the far distance. */
   air: string;
   fog: readonly [near: number, far: number];
+  wide: { at: V3; look: V3 };
 }
 
 function solidsOf(thing: Thing): Solid[] {
@@ -50,8 +53,13 @@ function solidsOf(thing: Thing): Solid[] {
   });
 }
 
-const read = (p: Place): { gate: number[]; scenery: Scenery } =>
-  ({ gate: p.gate, scenery: { solids: p.things.flatMap(solidsOf), air: p.air, fog: [cm(p.fog[0]!), cm(p.fog[1]!)] } });
+const read = (p: Place): { gate: number[]; scenery: Scenery } => ({
+  gate: p.gate,
+  scenery: {
+    solids: p.things.flatMap(solidsOf), air: p.air, fog: [cm(p.fog[0]!), cm(p.fog[1]!)],
+    wide: { at: toWorld(p.wide.at as V3), look: toWorld(p.wide.look as V3) },
+  },
+});
 const PLACES: Record<string, ReturnType<typeof read>> = { house: read(house) };
 
 /** The room a track runs through, or null if it just stands on a table, as a copy that starts somewhere else does. */
