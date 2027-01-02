@@ -4,7 +4,7 @@ import type { Draft } from './app/draft.ts';
 import { docked, FreeDraft, overTable, shapeOfKit, type End, type Shape, type Spot } from './app/free.ts';
 import type { Laid, Making } from './app/making.ts';
 import { outlineOfPiece } from './app/outline.ts';
-import { KIT, LIMITS, nameOf } from './app/parts.ts';
+import { KIT, LIMITS, nameOf, PUT_AT } from './app/parts.ts';
 import type { Shelf } from './app/shelf.ts';
 import { Tester } from './app/tester.ts';
 import type { GameData } from './sim/data.ts';
@@ -24,6 +24,8 @@ const WOOD = '#d9a866';
 const SETTLE = 0.35;
 /** Keys that may be held down. Anything else counts once a press. */
 const HOLD = new Set(['f', 'r', '+', '=', '-', 'arrowleft', 'arrowright', 'pageup', 'pagedown', '[', ']']);
+/** Keys that still work with a piece in hand. */
+const HAND_KEYS = new Set(['q', 'e', 'pageup', 'pagedown', 'escape', ' ']);
 /** Test racing gets this many milliseconds of each frame. */
 const TEST_MS = 5;
 const GATE_SECONDS = 0.18;
@@ -35,7 +37,6 @@ const SPIN = 15;
 const RAISE = 5;
 /** This many pixels from a green end, a piece joins it. */
 const NEAR = 44;
-const FIRST_HEIGHT = 60;
 
 /** What free building has in hand: a new piece from the tray, or a run being dragged. */
 interface Hand {
@@ -74,7 +75,7 @@ export class Workshop {
   /** The height a run is held at, which is the height of the piece that was grabbed. */
   private grabbedAt = 0;
   /** The height and heading new pieces are put at. */
-  private last = { height: FIRST_HEIGHT, yaw: 0 };
+  private last = { height: PUT_AT, yaw: 0 };
   private laid!: Laid;
   private startHeight = 0;
   private settle = 0;
@@ -107,8 +108,21 @@ export class Workshop {
       free: () => {
         if (this.draft.kind === 'free' || !this.laid.track) return;
         this.stopDrop();
-        const { selected, id } = this.draft;
-        this.draft = FreeDraft.open(id, this.laid.text, this.data);
+        const { selected, id, name } = this.draft;
+        let next: FreeDraft;
+        try {
+          next = FreeDraft.open(id, this.laid.text, this.data);
+        } catch (e) {
+          if (!(e instanceof TrackError)) throw e;
+          this.refused = e.message;
+          return;
+        }
+        // There is no way back to snapping, so the snapped track stays as it was and this is a copy.
+        if (this.shelf.get(id)) {
+          next.id = crypto.randomUUID();
+          next.name = this.shelf.freeName(name);
+        }
+        this.draft = next;
         this.draft.select(selected);
         this.touched = true;
         this.show(this.draft.lay(this.data), true);
@@ -144,7 +158,6 @@ export class Workshop {
     this.camera = new BenchCamera(stage, {
       chose: (piece) => this.select(piece),
       rightClicked: (piece) => {
-        this.letGo();
         this.draft.select(piece);
         // The finish line of a snapped track can't be selected, so check it is the one that was clicked.
         if (this.draft.selected === piece && this.draft.canRemove) this.change((d) => d.remove());
@@ -155,6 +168,11 @@ export class Workshop {
         if (!this.hand) return false;
         this.point(x, y);
         this.putDown();
+        return true;
+      },
+      dropped: () => {
+        if (!this.hand) return false;
+        this.letGo();
         return true;
       },
       grabbed: (piece, x, y) => this.grab(piece, x, y),
@@ -180,7 +198,7 @@ export class Workshop {
     this.stage.setGate(0);
     this.hideMarbles();
     this.hand = null;
-    this.last = { height: FIRST_HEIGHT, yaw: 0 };
+    this.last = { height: PUT_AT, yaw: 0 };
     this.show(draft.lay(this.data), false);
     this.camera.fit(aspect);
   }
@@ -226,6 +244,11 @@ export class Workshop {
       });
     }
     if (!keys[k]) return false;
+    // With a piece in hand, keys are about that piece. Nothing on the table changes.
+    if (this.hand && !HAND_KEYS.has(k)) {
+      if (k === 'delete' || k === 'backspace') this.letGo();
+      return true;
+    }
     if (!e.repeat || HOLD.has(k)) keys[k]();
     return true;
   }

@@ -21,6 +21,8 @@ export interface KitPiece {
 /** The pieces a player can place, by family. */
 export const KIT = pieceData.groups as unknown as { name: string; kit: KitPiece[] }[];
 export const LIMITS = pieceData.limits;
+/** How high a new piece appears: well below the gate, so track can run downhill to it. */
+export const PUT_AT = pieceData.free.height;
 
 /** Steps change more than this at a join and marbles trip or fly, so the next piece bends to meet the last one. */
 export const BIGGEST_KINK = 5;

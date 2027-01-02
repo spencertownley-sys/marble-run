@@ -116,6 +116,8 @@ export interface LevelCard {
   problem: string | null;
   /** A free build that isn't joined up yet. Nothing is wrong with it. */
   unfinished: boolean;
+  /** One of the player's own that no longer opens at all. */
+  broken: boolean;
   /** One to five dots each. They line up with the marbles' stats. */
   traits: { name: string; dots: number }[];
   outline: Outline;

@@ -1,7 +1,7 @@
 /** Everything there is to race on: the built-in levels, then the player's own tracks. */
 import type { GameData } from '../sim/data.ts';
 import { cm } from '../sim/pieces.ts';
-import { loadTrack, type Track } from '../sim/track.ts';
+import { loadTrack, TrackError, type Track } from '../sim/track.ts';
 import type { LevelCard } from './contract.ts';
 import { openMaking } from './open.ts';
 import { outlineOf } from './outline.ts';
@@ -48,20 +48,25 @@ export function levelOf(id: string, text: string, own: boolean, data: GameData):
   try {
     if (own) {
       const laid = openMaking(id, text, data).lay(data);
-      if (!laid.track) return null;
+      if (!laid.track) throw new TrackError(laid.problem!.say);
       track = laid.course ?? laid.track;
       problem = laid.problem?.say ?? laid.todo;
       unfinished = !laid.problem && !laid.course;
     } else track = loadTrack(text, data);
   } catch {
-    return null;
+    if (!own) return null;
+    // Still the player's. Listed, so it can be saved to a file or deleted.
+    return {
+      id, own, name: 'A track that won’t open', about: '', seconds: null, tier: 'simple', problem: 'It can’t be opened.', unfinished: false, broken: true,
+      traits: [], outline: { box: [0, 0, 1, 1], runs: [], bowls: [], pegs: [], spinners: [] },
+    };
   }
   const { typicalSeconds, leadChanges } = measuredIn(text);
   return {
     id, own, name: track.name, about: track.about,
     seconds: typeof typicalSeconds === 'number' ? typicalSeconds : null,
     tier: tierOf(track, typeof leadChanges === 'number' ? leadChanges : USUAL_LEADS, LIMITS.heightCm),
-    problem, unfinished,
+    problem, unfinished, broken: false,
     traits: traitsOf(track),
     outline: outlineOf(track),
   };

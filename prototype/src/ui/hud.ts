@@ -86,6 +86,7 @@ export class Hud implements HudApi {
     const body = el('div', '');
     designer(body, marble, fresh, this.actions);
     this.fill('middle', fresh ? 'Design a marble' : 'Change your marble', 'Every marble gets the same 12 points. Yours is different, never stronger.', body);
+    if (fresh) this.card.querySelector<HTMLInputElement>('.name')?.focus({ preventScroll: true });
   }
 
   showPick(levels: LevelCard[], current: string, marbles: MarbleDef[], players: Player[]): void {

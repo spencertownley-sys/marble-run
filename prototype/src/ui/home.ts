@@ -69,16 +69,8 @@ export function marblesList(own: MarbleDef[], a: HudActions): HTMLElement[] {
   return [...(own.length ? [list] : []), foot];
 }
 
-/** The player's tracks, and three ways to start another. */
-export function tracksList(own: LevelCard[], levels: LevelCard[], a: HudActions): HTMLElement[] {
-  const list = el('div', 'own');
-  for (const t of own) {
-    const row = el('div', 'row');
-    const words = el('div', 'words');
-    words.append(el('strong', 'cast', t.name), el('small', '', t.problem ? t.unfinished ? 'Not joined up yet' : 'Needs fixing' : lengthText(t)));
-    row.append(mapOf(t.outline), words, button('small', 'Edit', () => a.build(t.id)), button('plain', 'Save file', () => a.saveFile(t.id)), deleteButton(() => a.remove(t.id)));
-    list.append(row);
-  }
+/** Opens a file from this computer. */
+function openButton(a: HudActions): HTMLElement[] {
   const file = el('input', '');
   file.type = 'file';
   file.accept = '.mrtrack,.json,application/json';
@@ -87,8 +79,21 @@ export function tracksList(own: LevelCard[], levels: LevelCard[], a: HudActions)
     if (file.files?.[0]) a.openFile(file.files[0]);
     file.value = '';
   };
+  return [button('plain', 'Open a track file', () => file.click()), file];
+}
+
+/** The player's tracks, and three ways to start another. */
+export function tracksList(own: LevelCard[], levels: LevelCard[], a: HudActions): HTMLElement[] {
+  const list = el('div', 'own');
+  for (const t of own) {
+    const row = el('div', 'row');
+    const words = el('div', 'words');
+    words.append(el('strong', 'cast', t.name), el('small', '', t.broken ? 'Save the file to keep it' : t.problem ? t.unfinished ? 'Not joined up yet' : 'Needs fixing' : lengthText(t)));
+    row.append(mapOf(t.outline), words, ...(t.broken ? [] : [button('small', 'Edit', () => a.build(t.id))]), button('plain', 'Save file', () => a.saveFile(t.id)), deleteButton(() => a.remove(t.id)));
+    list.append(row);
+  }
   const foot = el('div', 'foot');
-  foot.append(button('go', 'New track', () => a.build(null)), button('plain', 'Open a track file', () => file.click()), file, button('plain', 'Main menu', () => a.home()));
+  foot.append(button('go', 'New track', () => a.build(null)), ...openButton(a), button('plain', 'Main menu', () => a.home()));
   const copies = el('div', 'copies');
   copies.append(el('span', 'quiet', 'Or start from a copy of'));
   for (const l of levels) copies.append(button('plain', l.name, () => a.copy(l.id)));
@@ -108,7 +113,7 @@ export const buildChoice = (a: HudActions): HTMLElement => {
     way('free', 'Free build', 'Put pieces anywhere, at any height. Drag, spin and raise them.', 'Join them up when you’re ready.'),
   );
   const foot = el('div', 'foot');
-  foot.append(button('plain', 'Main menu', () => a.home()));
+  foot.append(...openButton(a), button('plain', 'Main menu', () => a.home()));
   const all = el('div', '');
   all.append(both, foot);
   return all;

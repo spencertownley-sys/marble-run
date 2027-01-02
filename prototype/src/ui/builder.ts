@@ -36,7 +36,7 @@ export class BuilderPanel {
       test: small('Drop a marble here', 'Space', () => a.test()),
       race: button('small go', 'Race it', () => a.race()),
       clear: small('Start over', 'You can undo this', () => a.clear()),
-      free: small('Free build', 'Move this track’s pieces anywhere', () => a.free()),
+      free: small('Free build', 'Move pieces anywhere. Opens a copy, so this track stays as it is', () => a.free()),
       left: small('⟲', 'Spin left. Q', () => a.spin(1)),
       right: small('⟳', 'Spin right. E', () => a.spin(-1)),
       up: small('Higher', 'Page Up, or drag with Shift', () => a.raise(1)),

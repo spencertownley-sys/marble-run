@@ -113,7 +113,11 @@ function paintChecks(): THREE.Texture {
 export function labelTexture(name: string, color: string): THREE.Texture {
   const [c, g] = canvas(256, 64);
   g.font = '600 40px "Barlow Condensed", sans-serif';
-  const w = g.measureText(name.toUpperCase()).width + 44;
+  // Wide names shrink to fit.
+  const most = 212;
+  const wide = g.measureText(name.toUpperCase()).width;
+  if (wide > most) g.font = `600 ${Math.floor((40 * most) / wide)}px "Barlow Condensed", sans-serif`;
+  const w = Math.min(wide, most) + 44;
   g.fillStyle = 'rgba(22, 32, 43, 0.86)';
   g.fillRect(128 - w / 2, 6, w, 52);
   g.fillStyle = color;

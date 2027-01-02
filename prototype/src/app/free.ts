@@ -7,7 +7,7 @@ import { findClash } from '../sim/clearance.ts';
 import type { GameData } from '../sim/data.ts';
 import { dcos, dsin, radians, type V3 } from '../sim/dmath.ts';
 import { buildPiece, cm, type PieceData } from '../sim/pieces.ts';
-import { checkPiece, checkSize, loadTrack, TrackError, type Track } from '../sim/track.ts';
+import { checkPiece, checkSize, FORMAT, loadTrack, NEWER, TrackError, type Track } from '../sim/track.ts';
 import { Turtle, type RawTrack } from '../sim/turtle.ts';
 import { bridges } from './bridge.ts';
 import { heights } from './draft.ts';
@@ -59,6 +59,9 @@ const layRun = (run: Run): Turtle => {
 };
 /** Fixes the first piece as it looks now, so cutting or joining never changes its shape. */
 const settled = (parts: Part[]): Part[] => [join(parts)[0]!, ...parts.slice(1)];
+/** Two ends this close, and heading the same way, already meet. */
+const TOUCHING = 0.5;
+const meets = (a: Spot, b: Spot): boolean => a.at.every((v, k) => Math.abs(v - b.at[k]!) < TOUCHING) && Math.abs(((a.yaw - b.yaw + 540) % 360 + 360) % 360 - 180) < 1;
 
 const clone = (runs: readonly Run[]): Run[] => JSON.parse(JSON.stringify(runs)) as Run[];
 
@@ -130,6 +133,8 @@ export class FreeDraft extends Making {
   static open(id: string, text: string, data: GameData): FreeDraft {
     const bad = (say: string): never => { throw new TrackError(say); };
     const raw = JSON.parse(text) as Partial<RawTrack> & { loose?: unknown };
+    if (typeof raw.format !== 'number') bad('This is not a track file.');
+    if (raw.format! > FORMAT) bad(NEWER);
     const loose = raw.loose ?? [];
     if (!Array.isArray(raw.pieces) || !Array.isArray(loose) || !loose.every((r) => Array.isArray(r))) bad('This is not a track file.');
     const lists = [raw.pieces as PieceData[], ...(loose as PieceData[][])];
@@ -218,11 +223,6 @@ export class FreeDraft extends Making {
     if (this.full) return;
     this.edit(() => {
       const part = partOf(kitPiece(kit));
-      const next = this.runs[end.run]!;
-      if (end.kind === 'entry') {
-        const slope = full(join(next.parts)[0]!).slopeIn;
-        if (slope !== undefined) part.settings.slopeOut = slope;
-      }
       this.runs.push({ at: end.at, yaw: end.yaw, parts: [part] });
       this.dockRun(this.runs.length - 1, end);
       this.choose(part);
@@ -275,7 +275,8 @@ export class FreeDraft extends Making {
       if (r.parts.length > 0) this.choose(r.parts.at(-1)!);
       else {
         this.runs.splice(run, 1);
-        this.choose(after ?? this.runs[0]!.parts[0]!);
+        if (after) this.choose(after);
+        else this.select(this.selected - 1);
       }
     });
   }
@@ -306,6 +307,11 @@ export class FreeDraft extends Making {
     const entries = ends.filter((e) => e.kind === 'entry');
     const own = exits.find((e) => e.run === mine);
     const into = entries.find((e) => e.run === mine);
+    // Ends that already meet, as after breaking a track apart, need nothing between them.
+    const ahead = into && exits.find((e) => e.run !== mine && meets(e, into));
+    if (into && ahead) return { from: ahead.run, to: mine, parts: [] };
+    const after = own && entries.find((e) => e.run !== mine && meets(own, e));
+    if (own && after) return { from: mine, to: after.run, parts: [] };
     const pairs = (own ? entries.filter((e) => e.run !== mine).map((to) => ({ from: own, to })) : exits.filter((e) => e.run !== mine && into).map((from) => ({ from, to: into! })))
       .sort((a, b) => far(a.from, a.to) - far(b.from, b.to));
     let why: string | null = null;
@@ -332,9 +338,11 @@ export class FreeDraft extends Making {
   fill({ from, to, parts }: Filling): void {
     this.edit(() => {
       const a = this.runs[from]!;
+      const next = this.runs[to]!;
+      const chosen = parts.at(-1) ?? next.parts[0]!;
       a.parts.push(...parts);
-      this.merge(a, this.runs[to]!);
-      this.choose(parts.at(-1)!);
+      this.merge(a, next);
+      this.choose(chosen);
     });
   }
 
@@ -366,6 +374,9 @@ export class FreeDraft extends Making {
     const problem = this.problemWith(track);
     const joined = isFinish(this.runs[0]!.parts.at(-1));
     try {
+      // Loose pieces count too, or the file could be saved and never opened again.
+      for (const p of track.pieces) checkPiece(p, data);
+      checkSize(track.pieces);
       return {
         text, track, problem, course: joined ? loadTrack(text, data) : null,
         todo: joined ? null : 'Not joined up yet. Bring the green ends together, or press Join the gap.',
@@ -388,8 +399,9 @@ export class FreeDraft extends Making {
     const gate = !isGate(parts[0]);
     let at = r.at;
     if (gate) {
-      const { slopeIn = USUAL_SLOPE } = full(join(parts)[0]!);
-      const lead: Part = { type: 'start_gate', material: 'wood', settings: { slopeIn, slopeOut: slopeIn } };
+      // As wide as the piece it leads to, or that piece would be tested in a shape nobody sees.
+      const { slopeIn = USUAL_SLOPE, widthIn } = full(join(parts)[0]!);
+      const lead: Part = { type: 'start_gate', material: 'wood', settings: { slopeIn, slopeOut: slopeIn, ...(widthIn === undefined ? {} : { widthOut: widthIn }) } };
       const exit = layRun({ at: [0, 0, 0], yaw: r.yaw, parts: [lead] }).pos;
       at = [at[0] - exit[0], at[1] - exit[1], at[2] - exit[2]];
       parts.unshift(lead);
@@ -400,7 +412,7 @@ export class FreeDraft extends Making {
     const t = layRun({ at, yaw: r.yaw, parts });
     const track = loadTrack(JSON.stringify(t.toTrack('Trial')), data);
     const last = track.checkpoints.at(-1)!.s;
-    return { track, from: k + (gate ? 1 : 0), first: first - (gate ? 1 : 0), until: open ? last : Infinity };
+    return { track, from: k + (gate ? 1 : 0), first, until: open ? last : Infinity };
   }
 
   private pieces(): PieceData[][] {
@@ -454,6 +466,9 @@ export class FreeDraft extends Making {
       this.merge(other, moving);
       return;
     }
+    // End as steeply as the next piece begins, so nothing after the joint has to move.
+    const { slopeIn } = full(join(other.parts)[0]!);
+    if (slopeIn !== undefined) moving.parts.at(-1)!.settings.slopeOut = slopeIn;
     const t = layRun({ ...moving, at: [0, 0, 0], yaw: 0 });
     Object.assign(moving, docked({ at: t.pos, yaw: t.yaw }, end));
     this.merge(moving, other);

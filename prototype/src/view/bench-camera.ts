@@ -22,6 +22,8 @@ export interface BenchClicks {
   moved(x: number, y: number): void;
   /** Clicked anywhere, before asking which piece. True if that did something. */
   clicked(x: number, y: number): boolean;
+  /** Right-clicked anywhere, before asking which piece. True if that did something. */
+  dropped(): boolean;
   /** Began to drag a piece. True to take the drag, or the camera turns instead. */
   grabbed(piece: number, x: number, y: number): boolean;
   /** Dragging what was grabbed. `up` is how many pixels it went up with Shift held, or null without it. */
@@ -80,6 +82,7 @@ export class BenchCamera {
       if (p.carry) clicks.released(e.type === 'pointerup');
       if (p.moved || e.type === 'pointercancel') return;
       if (e.button === 0 && clicks.clicked(e.clientX, e.clientY)) return;
+      if (e.button === 2 && clicks.dropped()) return;
       const piece = this.pieceAt(e.clientX, e.clientY);
       if (piece === null) return;
       if (e.button === 2) clicks.rightClicked(piece);

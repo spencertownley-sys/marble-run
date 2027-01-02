@@ -16,7 +16,7 @@ const RADII = [20, 28, 14, 40];
 const MOST_LOOPS = 4;
 /** Any flatter and marbles stop. Any steeper and they fly. */
 const FLATTEST = 1.5;
-const STEEPEST = 25;
+const STEEPEST = 16;
 const NICEST = 5;
 /** Pieces can't be shorter than this. */
 const SHORTEST = 2;
@@ -83,7 +83,7 @@ export function bridges(from: Open, to: Open): Part[][] | string {
               ? { type: 'banked_curve', material: 'plastic', color: '#1E5AA8', settings: { radius: l.radius, angle: l.angle, bank: l.radius < 18 ? 12 : 18, ...slopes } }
               : { type: 'straight', material: 'wood', settings: { length: l.length, ...slopes } };
           });
-          found.push({ cost: legs.reduce((sum, l) => sum + l.length, 0) + Math.abs(slope - NICEST) * 12, parts });
+          found.push({ cost: legs.reduce((sum, l) => sum + l.length, 0) + Math.abs(slope - NICEST) * 12 + Math.max(0, slope - NICEST) ** 2 * 4, parts });
         }
       }
     }

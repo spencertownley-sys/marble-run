@@ -78,7 +78,7 @@ async function start(host: HTMLElement): Promise<void> {
     });
   };
   /** Who the design on screen is for, and whether it was opened from the picker. */
-  let designing = { player: 0, fromPicker: false };
+  let designing = { player: 0, fromPicker: false, open: false };
   const nobody: Player[] = [];
   let mode: Mode = 'menu';
   let level = builtIn.find((l) => l.id === params.get('level'))?.id ?? builtIn[0]!.id;
@@ -185,18 +185,23 @@ async function start(host: HTMLElement): Promise<void> {
       else hud.showMarbles(own, marbleShelf.keeps);
     },
     design: (id, player) => {
-      designing = { player: player ?? 0, fromPicker: player !== undefined };
+      designing = { player: player ?? 0, fromPicker: player !== undefined, open: true };
       const was = id === null ? undefined : ownMarbles().find((m) => m.id === id);
       hud.showDesign(was ?? blankMarble(newMarbleId()), !was);
     },
     saveMarble: (marble) => {
       marbleShelf.put({ id: marble.id, name: marble.name, text: writeMarble(marble) });
+      designing.open = false;
       reread();
       const at = roster.findIndex((m) => m.id === marble.id);
       if (at >= 0 && !people.some((p) => p.marble === at)) people[designing.player]!.marble = at;
       actions.pick();
     },
-    leaveDesign: () => (designing.fromPicker ? actions.pick() : actions.home()),
+    leaveDesign: () => {
+      designing.open = false;
+      if (designing.fromPicker) actions.pick();
+      else actions.home();
+    },
     removeMarble: (id) => {
       marbleShelf.remove(id);
       const own = ownMarbles();
@@ -264,6 +269,11 @@ async function start(host: HTMLElement): Promise<void> {
   });
 
   window.addEventListener('keydown', (e) => {
+    // A design is easy to lose, so only Esc leaves it, the same as Cancel.
+    if (designing.open) {
+      if (e.key === 'Escape' && !e.repeat) actions.leaveDesign();
+      return;
+    }
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
     if (mode === 'build') {
       // Space on a button that has focus presses it, as everywhere else. The piece buttons would then add a piece, so Space only ever drops.

@@ -38,5 +38,5 @@ test('a track with a clash says so, and junk is left off the list', () => {
     d.tilt(-1);
   }
   expect(levelOf('x', d.lay(data).text, true, data)?.problem).toMatch(/runs into/);
-  expect(levelOf('x', '{"format":1}', true, data)).toBeNull();
+  expect(levelOf('x', '{"format":1}', false, data)).toBeNull();
 });

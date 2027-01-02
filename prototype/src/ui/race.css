@@ -1,6 +1,7 @@
 /* Everything on screen while the marbles run. */
 .standings { --row: 4.3vh; position: absolute; left: 3vh; top: 3vh; width: 34vh; min-width: 220px; list-style: none; margin: 0; padding: 0; height: calc(8 * var(--row)); animation: from-left 200ms ease-out; }
-.standings li { position: absolute; left: 0; right: 0; height: 4.1vh; display: grid; grid-template-columns: 3.4vh 1.3vh auto 1fr auto; align-items: center; gap: 1vh; padding-right: 1.2vh; transition: transform 200ms ease-out; font-size: max(15px, 2.6vh); }
+.standings li { position: absolute; left: 0; right: 0; height: 4.1vh; display: grid; grid-template-columns: 3.4vh 1.3vh minmax(0, auto) 1fr auto; align-items: center; gap: 1vh; padding-right: 1.2vh; transition: transform 200ms ease-out; font-size: max(15px, 2.6vh); }
+.standings .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .standings .place { text-align: center; color: var(--mist); }
 .standings .chip { height: 74%; outline: 1px solid rgb(246 243 236 / 0.45); }
 .standings .time { font-variant-numeric: tabular-nums; color: var(--mist); }

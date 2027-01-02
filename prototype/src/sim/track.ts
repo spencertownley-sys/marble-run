@@ -5,7 +5,8 @@ import {
   buildPiece, cm, PIECES, ringAt, settingsOf, type Peg, type PieceData, type Ring, type Section, type Spinner, type SweepSection,
 } from './pieces.ts';
 
-const FORMAT = 1;
+export const FORMAT = 1;
+export const NEWER = 'This track was made with a newer version. Please update the game.';
 const MAX_BYTES = 1_000_000;
 const MAX_PIECES = 300;
 const MAX_DISTANCE_CM = 3000;
@@ -103,7 +104,7 @@ function parse(text: string, data: GameData): { name: string; about: string; pla
   if (text.length > MAX_BYTES) fail('Track files can be at most 1 MB.');
   const raw = readJson(text) as { format?: unknown; name?: unknown; about?: unknown; place?: unknown; pieces?: unknown; test?: { typicalSeconds?: unknown } };
   if (!isNumber(raw.format)) fail('This is not a track file.');
-  if ((raw.format as number) > FORMAT) fail('This track was made with a newer version. Please update the game.');
+  if ((raw.format as number) > FORMAT) fail(NEWER);
   if (!Array.isArray(raw.pieces) || raw.pieces.length < 2 || raw.pieces.length > MAX_PIECES) fail('A track needs 2 to 300 pieces.');
   const pieces = raw.pieces as PieceData[];
   for (const p of pieces) checkPiece(p, data);

@@ -36,7 +36,11 @@ export function designer(host: HTMLElement, from: MarbleDef, fresh: boolean, a: 
   name.value = m.name;
   name.placeholder = 'Name it';
   name.setAttribute('aria-label', 'Marble name');
-  name.onkeydown = (e) => { if (e.key === 'Enter') name.blur(); };
+  name.onkeydown = (e) => {
+    if (e.key === 'Enter') name.blur();
+    // Keys typed in a box stay in the box, so Esc has to be caught here.
+    if (e.key === 'Escape' && !e.isComposing) a.leaveDesign();
+  };
 
   const rows = STATS.map((stat) => {
     const [label, does] = STAT_WORDS[stat];
