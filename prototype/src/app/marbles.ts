@@ -1,5 +1,5 @@
 /** Marbles the player designs: the same 12 points as every other marble, split and painted their way. No display code. */
-import statData from '../../../data/stats.json';
+import statData from '../../../data/stats.json' with { type: 'json' };
 import type { MarbleDef, StatName, Stats } from '../sim/data.ts';
 import type { Player } from './contract.ts';
 
