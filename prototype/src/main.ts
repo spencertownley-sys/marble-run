@@ -2,6 +2,8 @@ import RAPIER from '@dimforge/rapier3d-deterministic-compat';
 import './ui/style.css';
 import type { HudActions, Layout, LevelCard, Player, ViewState } from './app/contract.ts';
 import { Draft } from './app/draft.ts';
+import { FreeDraft } from './app/free.ts';
+import { openMaking } from './app/open.ts';
 import { commandOf } from './app/keys.ts';
 import { levelOf } from './app/levels.ts';
 import { blankMarble, lineUp, newMarbleId, readMarble, writeMarble } from './app/marbles.ts';
@@ -133,7 +135,7 @@ async function start(host: HTMLElement): Promise<void> {
     drop(level, people, seed, 'race');
     hud.hideCard();
   };
-  const build = (draft: Draft, fresh = false): void => {
+  const build = (draft: Draft | FreeDraft, fresh = false): void => {
     mode = 'build';
     hud.hideCard();
     loaded = { id: '', text: '' };
@@ -145,7 +147,7 @@ async function start(host: HTMLElement): Promise<void> {
   /** Opens a track file as a new track of the player's own. Says what is wrong if it can't. */
   const adopt = (text: string, rename?: string): void => {
     try {
-      const draft = Draft.open(crypto.randomUUID(), text, gameData);
+      const draft = openMaking(crypto.randomUUID(), text, gameData);
       draft.name = shelf.freeName(rename ?? draft.name);
       const { track: fits, problem } = draft.lay(gameData);
       if (!fits) throw new TrackError(problem?.say ?? 'That track could not be rebuilt.');
@@ -227,9 +229,10 @@ async function start(host: HTMLElement): Promise<void> {
     },
     build: (id) => {
       const kept = id === null ? undefined : shelf.get(id);
-      if (kept) build(Draft.open(kept.id, kept.text, gameData));
-      else build(new Draft(crypto.randomUUID(), shelf.freeName()), true);
+      if (kept) build(openMaking(kept.id, kept.text, gameData));
+      else hud.showBuildChoice();
     },
+    buildNew: (kind) => build(new (kind === 'free' ? FreeDraft : Draft)(crypto.randomUUID(), shelf.freeName()), true),
     copy: (id) => adopt(textOf(id)!, `My ${builtIn.find((l) => l.id === id)!.name.replace(/^The /, '')}`),
     editCurrent: () => actions.build(level),
     remove: (id) => {

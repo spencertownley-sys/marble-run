@@ -4,7 +4,7 @@ import { button, el } from './dom.ts';
 import { addRace, feedbackText, load, raceLog, save, shouldAsk, type Again, type Answer } from './feedback.ts';
 import { againButtons, feedbackForm, messageBox, type Draft } from './feedback-form.ts';
 import { designer } from './designer.ts';
-import { homeMenu, keyHelp, marblesList, pauseMenu, tracksList } from './home.ts';
+import { buildChoice, homeMenu, keyHelp, marblesList, pauseMenu, tracksList } from './home.ts';
 import { Countdown, PhotoFinish } from './moments.ts';
 import { picker } from './picker.ts';
 import { headline, resultsBody } from './results.ts';
@@ -68,6 +68,12 @@ export class Hud implements HudApi {
     const old = this.standings.node;
     this.standings = new Standings(marbles);
     old.replaceWith(this.standings.node);
+  }
+
+  showBuildChoice(): void {
+    const body = buildChoice(this.actions);
+    this.fill('middle', 'Build a track', 'You can take a snapped track into free build later.', body);
+    this.focus(body);
   }
 
   showMarbles(own: MarbleDef[], keeps: boolean): void {

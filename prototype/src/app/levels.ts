@@ -3,8 +3,9 @@ import type { GameData } from '../sim/data.ts';
 import { cm } from '../sim/pieces.ts';
 import { loadTrack, type Track } from '../sim/track.ts';
 import type { LevelCard } from './contract.ts';
-import { Draft, LIMITS } from './draft.ts';
+import { openMaking } from './open.ts';
 import { outlineOf } from './outline.ts';
+import { LIMITS } from './parts.ts';
 import { tierOf } from './tester.ts';
 
 const dots = (v: number): number => Math.min(5, Math.max(1, Math.round(v)));
@@ -42,8 +43,16 @@ const measuredIn = (text: string): Measured => {
 /** Null if the file won't load at all. */
 export function levelOf(id: string, text: string, own: boolean, data: GameData): LevelCard | null {
   let track: Track;
+  let problem: string | null = null;
+  let unfinished = false;
   try {
-    track = loadTrack(text, data);
+    if (own) {
+      const laid = openMaking(id, text, data).lay(data);
+      if (!laid.track) return null;
+      track = laid.course ?? laid.track;
+      problem = laid.problem?.say ?? laid.todo;
+      unfinished = !laid.problem && !laid.course;
+    } else track = loadTrack(text, data);
   } catch {
     return null;
   }
@@ -52,7 +61,7 @@ export function levelOf(id: string, text: string, own: boolean, data: GameData):
     id, own, name: track.name, about: track.about,
     seconds: typeof typicalSeconds === 'number' ? typicalSeconds : null,
     tier: tierOf(track, typeof leadChanges === 'number' ? leadChanges : USUAL_LEADS, LIMITS.heightCm),
-    problem: own ? Draft.open(id, text, data).lay(data).problem?.say ?? null : null,
+    problem, unfinished,
     traits: traitsOf(track),
     outline: outlineOf(track),
   };

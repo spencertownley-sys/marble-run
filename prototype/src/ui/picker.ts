@@ -58,7 +58,7 @@ export function picker(host: HTMLElement, o: PickerOptions): HTMLButtonElement {
     for (const t of current.traits) bars.append(...dotsRow(t.name, t.dots));
     about.replaceChildren(
       el('strong', 'cast', current.name),
-      el('span', current.problem ? 'bad' : 'quiet', current.problem ? `Needs fixing first. ${current.problem}` : current.about || 'Your own track.'), bars,
+      el('span', current.problem ? 'bad' : 'quiet', current.problem ? `${current.unfinished ? '' : 'Needs fixing first. '}${current.problem}` : current.about || 'Your own track.'), bars,
     );
     setup.querySelector<HTMLButtonElement>('.go')!.disabled = current.problem !== null;
   };

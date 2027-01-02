@@ -58,6 +58,10 @@ You place the last piece. The view pulls back into a broadcast layout. Eight mar
 ### 3.1 Track builder
 > As a builder, I want to snap kit pieces together quickly, so that I finish tracks instead of fighting the tool.
 
+> **Added January 2, 2027:** players choose **Snap together** or **Free build** before they start. Both are in the browser prototype.
+
+- [ ] Free build: put pieces anywhere, at any height, then drag, spin, raise and join them *(You)*
+- [ ] Design your own marble from the usual 12 points, with your own colors, pattern and name *(You)*
 - [ ] Kit pieces in wood and colored plastic snap together magnetically *(You)*
 - [ ] A flex piece spans gaps between two ends that don't line up, including height gaps *(Proposed)*
 - [ ] Rotate, duplicate, undo and redo each take one key or button *(Proposed)*

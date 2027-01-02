@@ -75,7 +75,7 @@ export function tracksList(own: LevelCard[], levels: LevelCard[], a: HudActions)
   for (const t of own) {
     const row = el('div', 'row');
     const words = el('div', 'words');
-    words.append(el('strong', 'cast', t.name), el('small', '', t.problem ? 'Needs fixing' : lengthText(t)));
+    words.append(el('strong', 'cast', t.name), el('small', '', t.problem ? t.unfinished ? 'Not joined up yet' : 'Needs fixing' : lengthText(t)));
     row.append(mapOf(t.outline), words, button('small', 'Edit', () => a.build(t.id)), button('plain', 'Save file', () => a.saveFile(t.id)), deleteButton(() => a.remove(t.id)));
     list.append(row);
   }
@@ -94,3 +94,22 @@ export function tracksList(own: LevelCard[], levels: LevelCard[], a: HudActions)
   for (const l of levels) copies.append(button('plain', l.name, () => a.copy(l.id)));
   return [...(own.length ? [list] : []), foot, copies];
 }
+
+/** Two ways to build. */
+export const buildChoice = (a: HudActions): HTMLElement => {
+  const both = el('div', 'ways');
+  const way = (kind: 'snap' | 'free', title: string, ...lines: string[]): HTMLElement => {
+    const b = button('way', '', () => a.buildNew(kind));
+    b.append(el('strong', 'cast', title), ...lines.map((l) => el('span', '', l)));
+    return b;
+  };
+  both.append(
+    way('snap', 'Snap together', 'Click a piece and it joins the end. The finish line follows.', 'Quickest way to a working track.'),
+    way('free', 'Free build', 'Put pieces anywhere, at any height. Drag, spin and raise them.', 'Join them up when you’re ready.'),
+  );
+  const foot = el('div', 'foot');
+  foot.append(button('plain', 'Main menu', () => a.home()));
+  const all = el('div', '');
+  all.append(both, foot);
+  return all;
+};

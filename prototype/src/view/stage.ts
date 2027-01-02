@@ -141,8 +141,8 @@ export class Stage {
     return this.view.group.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh && o.userData.piece === piece);
   }
 
-  /** Puts everything where the recording says it was at `seconds`. */
-  show(race: Race, seconds: number): void {
+  /** Puts everything where the recording says it was at `seconds`. `firstArm` is the spinner the race counts from. */
+  show(race: Race, seconds: number, firstArm = 0): void {
     const rec = race.recording;
     if (!rec) return;
     const arms = this.view.arms;
@@ -150,7 +150,7 @@ export class Stage {
     for (let k = 0; k < rec.bodies; k++) {
       // A test drop has one marble, so racers and marbles don't always line up.
       const i = k < racers.length ? this.field.findIndex((m) => m.id === racers[k]!.marble) : -1;
-      const thing = i >= 0 ? this.marbles[i]! : arms[k - racers.length]!;
+      const thing = i >= 0 ? this.marbles[i]! : arms[firstArm + k - racers.length]!;
       rec.pose(k, seconds, this.pose);
       const [x, y, z, qx, qy, qz, qw] = this.pose as [number, number, number, number, number, number, number];
       thing.position.set(x, y, z);

@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { Draft, LIMITS } from '../src/app/draft.ts';
+import { Draft } from '../src/app/draft.ts';
+import { LIMITS } from '../src/app/parts.ts';
 import { settingsOf, type Settings } from '../src/sim/pieces.ts';
 import { loadTrack } from '../src/sim/track.ts';
 import { loadTrackText, trackIds } from '../tools/node-data.ts';

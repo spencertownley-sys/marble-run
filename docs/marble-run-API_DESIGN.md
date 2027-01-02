@@ -43,6 +43,9 @@ Plain JSON, saved as `<name>.mrtrack`. Units are real-world centimeters and degr
 }
 ```
 
+### Free-built tracks
+`"build": "free"` opens the track in Free build. `loose` lists runs of pieces that aren't joined to the track yet, each run an array in the same form as `pieces`. A race ignores both fields. Limits count `pieces` and `loose` together.
+
 ### Rules
 | Rule | Limit |
 |---|---|

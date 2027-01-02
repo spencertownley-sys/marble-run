@@ -6,7 +6,7 @@ import type { GameData } from '../sim/data.ts';
 import type { Rapier } from '../sim/marble.ts';
 import { Race, RESET_ESCAPED } from '../sim/race.ts';
 import { pieceAt, type Track } from '../sim/track.ts';
-import type { Problem } from './draft.ts';
+import type { Problem } from './making.ts';
 
 export type Tier = 'Simple' | 'Tricky' | 'Wild';
 

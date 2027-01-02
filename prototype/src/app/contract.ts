@@ -114,6 +114,8 @@ export interface LevelCard {
   own: boolean;
   /** Why it can't be raced yet, or null. */
   problem: string | null;
+  /** A free build that isn't joined up yet. Nothing is wrong with it. */
+  unfinished: boolean;
   /** One to five dots each. They line up with the marbles' stats. */
   traits: { name: string; dots: number }[];
   outline: Outline;
@@ -137,6 +139,8 @@ export interface HudApi {
   setField(marbles: MarbleDef[], players: Player[]): void;
   /** Pick a track and a marble. The HUD edits `players` in place, adding or removing the second one. */
   showPick(levels: LevelCard[], current: string, marbles: MarbleDef[], players: Player[]): void;
+  /** Snap together or free build? */
+  showBuildChoice(): void;
   /** The player's own marbles, and a way to start another. */
   showMarbles(own: MarbleDef[], keeps: boolean): void;
   /** Design a marble. `fresh` is one that hasn't been saved before. */
@@ -183,6 +187,8 @@ export interface HudActions {
   tracks(): void;
   /** Opens the builder on one of the player's tracks. Null starts a new one. */
   build(id: string | null): void;
+  /** Starts a new track, snapped together or built freely. */
+  buildNew(kind: 'snap' | 'free'): void;
   /** Opens the builder on a copy of any track. */
   copy(id: string): void;
   /** Opens the builder on the track that was just raced. */
@@ -216,6 +222,16 @@ export interface BuilderState {
   testing: boolean;
   /** False if this browser won't keep tracks. */
   keeps: boolean;
+  /** Free building only, or null. */
+  free: {
+    /** What to do next, when nothing is wrong. */
+    todo: string | null;
+    /** Name of the kit piece in hand. */
+    holding: string | null;
+    canBend: boolean;
+    canCut: boolean;
+    canJoin: boolean;
+  } | null;
 }
 
 export interface KitView {
@@ -226,6 +242,14 @@ export interface KitView {
 export interface BuilderActions {
   add(kit: string): void;
   remove(): void;
+  /** Free building: spin on the spot, raise or lower, bend a curve further, let go of what comes before, and close a gap. */
+  spin(way: 1 | -1): void;
+  raise(way: 1 | -1): void;
+  bend(way: 1 | -1): void;
+  cut(): void;
+  join(): void;
+  /** Takes a snapped track into free building. */
+  free(): void;
   turn(): void;
   tilt(way: 1 | -1): void;
   stretch(way: 1 | -1): void;

@@ -1,8 +1,10 @@
 {
   "limits": { "pieces": 80, "lengthCm": 4000, "heightCm": 220 },
-  "byHand": { "length": [12, 250], "radius": [12, 60], "rim": [14, 36], "rows": [3, 30], "slopeIn": [1, 25], "slopeOut": [1, 25] },
+  "byHand": { "length": [12, 250], "radius": [12, 60], "rim": [14, 36], "rows": [3, 30], "slopeIn": [1, 25], "slopeOut": [1, 25], "angle": [15, 1440] },
+  "byHandFree": { "slopeIn": [-8, 35], "slopeOut": [-8, 35] },
   "start": { "type": "start_gate", "settings": { "length": 50, "slopeIn": 8, "slopeOut": 5, "widthOut": 6.5, "taperOut": 34 } },
   "finish": { "type": "finish_line", "settings": { "slopeIn": 3, "slopeOut": 1 } },
+  "free": { "gate": [-90, 30, 70], "finish": [70, -40, 4] },
   "first": ["ramp", "curve_banked_90", "medium"],
   "groups": [
     { "name": "Straights", "kit": [

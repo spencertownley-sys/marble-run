@@ -59,7 +59,7 @@ const fail = (message: string): never => {
 const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const isTriple = (v: unknown): v is V3 => Array.isArray(v) && v.length === 3 && v.every(isNumber);
 
-function checkPiece(p: PieceData, data: GameData): void {
+export function checkPiece(p: PieceData, data: GameData): void {
   if (typeof p !== 'object' || p === null) fail('This is not a track file.');
   if (!isNumber(p.uid)) fail('This is not a track file.');
   if (typeof p.type !== 'string' || typeof p.material !== 'string') fail(`Piece ${p.uid} can't be read.`);
@@ -76,7 +76,7 @@ function checkPiece(p: PieceData, data: GameData): void {
 }
 
 /** Adds up what the track would build, without building it. */
-function checkSize(pieces: PieceData[]): void {
+export function checkSize(pieces: PieceData[]): void {
   let long = 0;
   let pegs = 0;
   for (const p of pieces) {

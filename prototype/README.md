@@ -36,7 +36,9 @@ Click a small window to swap it with the main view. The feedback form sends noth
 
 ## Building a track
 
-Choose **Build a track**, then click pieces to add them after the one that is lit up. The finish line always stays on the end.
+Choose **Build a track**, then one of two ways.
+
+**Snap together:** click pieces to add them after the one that is lit up. The finish line always stays on the end.
 
 | Keys and mouse | What they do |
 |---|---|
@@ -50,11 +52,30 @@ Choose **Build a track**, then click pieces to add them after the one that is li
 | `Delete` | Remove the piece |
 | `Ctrl+Z`, `Ctrl+Y` | Undo, redo |
 
+**Free build:** pieces go anywhere, at any height, and green arrows mark every open end. The keys above still work, apart from these:
+
+| Keys and mouse | What they do |
+|---|---|
+| Click a kit piece, then the room | Put it there. Point at a green arrow to join it. Click the kit piece twice to add it to the picked piece |
+| Drag track, `Shift`-drag | Move it, raise or lower it |
+| `Q`, `E` | Spin it, in the hand or in place |
+| `Page Up`, `Page Down` | Higher, lower |
+| `T`, `[`, `]` | Turn a curve the other way, bend it less or more |
+| `J` | Join the gap to the nearest loose end |
+| `X` | Break apart before the picked piece |
+| `Esc` | Put back what is in the hand |
+
+The **Free build** button takes a snapped track into free building. There is no way back to snapping.
+
 After each change the track is raced in the background, and the top bar says how long it takes, how wild it is, or what is wrong and where. Tracks are saved in this browser only. **Save file** makes a `.mrtrack` file a friend can open from **Your tracks**.
+
+## Designing a marble
+
+Choose **Design a marble** on the main menu, or **+** beside the marbles on the picker. Every marble has 12 points over four stats, each from 1 to 5. In a race yours replaces the starter with the closest stats, so there are always eight. Marbles are saved in this browser only.
 
 ## How the display fits together
 
-`src/app/session.ts` runs the countdown, race and photo finish with no display code. `src/main.ts` passes plain state (`src/app/contract.ts`) to the cameras in `src/view` and the words and buttons in `src/ui`. Those two never import each other. The builder's rules are in `src/app/draft.ts`, its test races in `src/app/tester.ts`, and `src/workshop.ts` joins them to the screen.
+`src/app/session.ts` runs the countdown, race and photo finish with no display code. `src/main.ts` passes plain state (`src/app/contract.ts`) to the cameras in `src/view` and the words and buttons in `src/ui`. Those two never import each other. The builders' rules are in `src/app/draft.ts` (snap) and `src/app/free.ts` (free), on top of `making.ts` and `parts.ts`. `bridge.ts` fills gaps. The marble designer's rules are in `marbles.ts`. The automatic test races are in `src/app/tester.ts`, and `src/workshop.ts` joins them to the screen.
 
 ## Checking
 

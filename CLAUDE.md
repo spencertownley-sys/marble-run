@@ -163,6 +163,15 @@ marble-run/
 
 **Done when:** every level passes `tests/levels.test.ts`, the fairness test passes, and a track can be built, raced, closed and reopened.
 
+### Step 0.9: Design a marble, free build, one house track
+Spencer asked for these on January 2, 2027, before the Phase 0 gate. The browser versions are rough tests. Finished ones belong in Unreal.
+- [ ] Marble designer: split the 12 points, pick colors and a pattern, name it. It takes the place of the starter most like it
+- [ ] Free build beside Snap together: pieces anywhere, at any height, joined by hand or with **Join the gap**
+- [ ] One long, rough race through the house, from simple shapes
+- [ ] No designed marble is stronger than the starters, checked with `tools/stat-worth.ts`
+
+**Done when:** each works from the menu, its tests pass, and the house is in the fairness run.
+
 ### Gate: stop and ask Spencer
 - **7 of 10 testers want another race:** go to Phase 1.
 - **Fewer:** don't start Unreal. Try in this order: sharper track choices, a no-stakes prediction such as calling the top three.

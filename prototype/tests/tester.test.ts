@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { Draft, LIMITS } from '../src/app/draft.ts';
+import { Draft } from '../src/app/draft.ts';
+import { LIMITS } from '../src/app/parts.ts';
 import { Shelf } from '../src/app/shelf.ts';
 import { Tester, type Report } from '../src/app/tester.ts';
 import { data, newRace, RAPIER } from './fixtures.ts';

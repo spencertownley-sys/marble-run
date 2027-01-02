@@ -3,7 +3,7 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
 import type { ObstaclesFile } from '../sim/data.ts';
 import type { V3 } from '../sim/dmath.ts';
 import { funnelMesh, place, profile } from '../sim/mesh.ts';
-import { cm, ringAt, type Ring, type SweepSection } from '../sim/pieces.ts';
+import { cm, ringAt, type Ring, type Section, type SweepSection } from '../sim/pieces.ts';
 import type { Track } from '../sim/track.ts';
 import { checkerTexture, woodTexture } from './textures.ts';
 
@@ -85,6 +85,17 @@ function endBoard(r: Ring, direction: number): THREE.Mesh {
 
 const axes = (r: { t: V3; up: V3; right: V3 }): THREE.Matrix4 =>
   new THREE.Matrix4().makeBasis(new THREE.Vector3(...r.t), new THREE.Vector3(...r.up), new THREE.Vector3(...r.right));
+
+/** Just the shape of some track, for showing where it would go. */
+export const sectionGeometry = (sections: readonly Section[]): THREE.BufferGeometry[] => sections.map((s) => {
+  if (s.kind === 'sweep') return channel(s.rings, true, true);
+  const { vertices, indices } = funnelMesh(s);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  g.setIndex(indices);
+  g.computeVertexNormals();
+  return g;
+});
 
 export interface TrackView {
   group: THREE.Group;

@@ -99,6 +99,8 @@ No sign-in screen. Steam already knows who you are.
 └──────────────────────────────────────────────────────────┘
 ```
 
+> **Added January 2, 2027:** the builder opens with a choice. **Snap together** works as described here. In **Free build**, a piece follows the pointer, turns green when it will join an end, and open ends carry green arrows.
+
 - The next piece appears attached to the open end, so holding one button builds a track.
 - Valid snap: the piece turns solid with a click. Invalid: a faint red outline and one short reason, such as "Too low for this loop."
 - Two ends close but not touching? A prompt offers the flex piece.
