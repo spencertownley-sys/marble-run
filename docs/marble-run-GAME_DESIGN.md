@@ -85,6 +85,8 @@ Sixteen more unlock through racing, for 24 in V1. Looks are separate from stats.
 
 ## 4. Boosts
 
+> **Removed January 2, 2027.** Spencer took boosts out after playing the prototype. This section is kept as a record only.
+
 ### 4.1 Design rules
 1. **State, not clock.** A boost works because of what your marble is doing.
 2. **Every boost can be wasted.** Pressing at the wrong moment helps little or hurts.
@@ -119,6 +121,8 @@ You asked for balance and for no "always press at 45 seconds." These tests make 
 - **Every marble** must be the best pick on at least one built-in track.
 
 ### 5.2 Boost-timing test
+
+> **Removed January 2, 2027.** Spencer took boosts out after playing the prototype. This test no longer runs.
 - **Clock bot:** always boosts at a fixed second. Try every second of the race with 1,000 runs each, then re-run the best three with 4,000 fresh races each.
 - **Random bot:** boosts at a random second.
 - **Reading bot:** boosts when conditions are good.

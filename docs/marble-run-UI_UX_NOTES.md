@@ -109,6 +109,8 @@ No sign-in screen. Steam already knows who you are.
 
 ### 4.3 Race setup
 
+> **Changed January 2, 2027:** there are no boosts to pick. In the browser prototype, the left side picks the track and the right side picks the marble.
+
 ```
 ┌──────────────────────────────────────────────────────────┐
 │ STAIRS TO THE KITCHEN            House, morning · ~34 s  │

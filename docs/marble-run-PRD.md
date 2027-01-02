@@ -82,6 +82,8 @@ You place the last piece. The view pulls back into a broadcast layout. Eight mar
 - [ ] Players can put a name on a marble *(Proposed)*
 
 ### 3.4 Boosts
+
+> **Removed January 2, 2027.** Spencer took boosts out after playing the prototype. Nothing here is planned, and mentions of boosts elsewhere in this document are out of date too.
 > As a racer, I want one or two chances to affect the race, so that I'm waiting for my moment.
 
 - [ ] Pick boosts before the race, after seeing the track *(You)*

@@ -7,10 +7,12 @@
 
 ## What this is
 
-A PC marble racing game. The player snaps together a track in a realistic place, picks a marble, then watches the race as a live sports broadcast with several camera windows, an announcer and replays. During the race they get one or two boosts that depend on what their marble is doing.
+A PC marble racing game. The player snaps together a track in a realistic place, picks a marble, then watches the race as a live sports broadcast with several camera windows, an announcer and replays.
+
+> **Changed January 2, 2027, by Spencer after playing the Phase 0 prototype:** boosts are removed, and the browser prototype now has menus, several levels and a track builder. Anything about boosts in `/docs` is history, not a plan. If another document disagrees with this file, this file wins.
 
 **Owner:** Spencer. He is making it for himself first and may sell it on Steam later.
-**The test for every feature:** does it make this moment better? You place the last piece, the view becomes a broadcast, the marbles drop, and you wait for the right moment to boost.
+**The test for every feature:** does it make this moment better? You place the last piece, the view becomes a broadcast, the marbles drop, and you hope you picked the right one.
 
 ### Read these when relevant
 | Doc | For |
@@ -28,7 +30,7 @@ A PC marble racing game. The player snaps together a track in a realistic place,
 Don't change these without asking Spencer.
 
 1. Players never steer marbles.
-2. Boosts depend on marble state, never the clock. No boost targets a chosen rival.
+2. No boosts. Once the marbles drop, the player watches. Their choices are the track and the marble.
 3. Every marble has 12 stat points. Unlocks are different, never stronger.
 4. One machine simulates a race and records it. Everything else plays the recording.
 5. The race seed stays hidden until the race ends.
@@ -70,7 +72,8 @@ marble-run/
 ├── data/                     # Shared by both versions
 │   ├── stats.json
 │   ├── marbles.json
-│   ├── boosts.json
+│   ├── pieces.json           # The builder's pieces and limits
+│   ├── levels.json           # Built-in levels, in the order players see them
 │   ├── surfaces.json
 │   ├── obstacles.json
 │   └── tracks/*.mrtrack
@@ -80,12 +83,15 @@ marble-run/
 │   │   ├── sim/              # Race rules and physics. No Three.js imports
 │   │   │   ├── world.ts
 │   │   │   ├── marble.ts
-│   │   │   ├── boosts.ts
+│   │   │   ├── turtle.ts     # Lays pieces end to end
+│   │   │   ├── clearance.ts  # Finds track that runs into track
 │   │   │   ├── obstacles.ts
 │   │   │   ├── race.ts
 │   │   │   └── recorder.ts
+│   │   ├── app/              # Race session, builder logic, saved tracks. No display code
+│   │   ├── workshop.ts       # Joins the builder's logic, camera and buttons
 │   │   ├── view/             # Scene, cameras, director, windows
-│   │   └── ui/               # Setup, overlay, results
+│   │   └── ui/               # Menus, picker, builder, overlay, results
 │   ├── tools/fairness.ts     # Runs thousands of races in Node
 │   └── tests/
 └── game/                     # Phase 1 onward
@@ -102,7 +108,7 @@ marble-run/
 
 ## Phase 0: Fun test (start here)
 
-**Question to answer:** is watching a race with one or two boosts actually fun?
+**Question to answer:** is picking a marble, watching the race and building your own track actually fun?
 **Ends with:** a web page Spencer can send to friends.
 
 ### Step 0.1: Set up
@@ -128,21 +134,21 @@ marble-run/
 
 **Done when:** at least 95% of marbles finish across 200 races, with 3 or more lead changes in a typical race.
 
-### Step 0.4: Boosts
+### Step 0.4: Boosts (built, then removed on January 2, 2027)
 - [ ] Tailwind, Grip and Bounce Save, each with its condition and failure case
 - [ ] Catch-up scaling from 1.0x in the lead to 1.25x at 2 seconds behind
 - [ ] Computer racers with random and reading behavior
 
 ### Step 0.5: Fairness runner
-- [ ] `npm run fairness` runs the marble test and boost-timing test from Game Design section 5
+- [ ] `npm run fairness` runs the marble test from Game Design section 5 on every built-in track
 - [ ] Prints a table and exits with an error if any limit fails
 
-**Done when:** both tests pass. **Tune `/data`, not the limits.** If a limit seems wrong, tell Spencer why.
+**Done when:** the test passes. **Tune `/data`, not the limits.** If a limit seems wrong, tell Spencer why.
 
 ### Step 0.6: Broadcast
 - [ ] Main view plus two small windows
 - [ ] Trackside, chase and marble's-eye cameras, with a simple director
-- [ ] Standings, boost buttons, countdown and results
+- [ ] Standings, countdown and results
 - [ ] Slow-motion photo finish when the top two are within 0.05 seconds
 
 ### Step 0.7: Playtest
@@ -150,9 +156,16 @@ marble-run/
 - [ ] Works in Chrome and Safari on a normal laptop
 - [ ] A short feedback form with one main question: "Do you want to go again?"
 
+### Step 0.8: Menus, levels and builder
+- [ ] Main menu, pause, and a picker for track and marble
+- [ ] Eight built-in levels, each one suiting a different marble
+- [ ] Track builder: snap, turn, undo, automatic test race, test drop, save, open and save files
+
+**Done when:** every level passes `tests/levels.test.ts`, the fairness test passes, and a track can be built, raced, closed and reopened.
+
 ### Gate: stop and ask Spencer
 - **7 of 10 testers want another race:** go to Phase 1.
-- **Fewer:** don't start Unreal. Try in this order: more frequent boosts, sharper track choices, a no-stakes prediction such as calling the top three.
+- **Fewer:** don't start Unreal. Try in this order: sharper track choices, a no-stakes prediction such as calling the top three.
 
 ---
 
@@ -177,7 +190,7 @@ Claude Code must run on the same machine as the editor for this. If the tools do
 - [ ] **1.1** C++ project with the modules above. Git LFS for `.uasset`, `.umap`, textures and audio
 - [ ] **1.2** Physics settings from Tech Spec section 4, plus the slope, loop and repeat tests
 - [ ] **1.3** Load `.mrtrack` files and assemble them. 12 Phase 1 pieces, the spinner and the peg field, with simple shapes first
-- [ ] **1.4** Race rules, boosts, recorder. The three Phase 0 boosts must pass the fairness tests here too
+- [ ] **1.4** Race rules and recorder. The Phase 0 levels must pass the fairness tests here too
 - [ ] **1.5** Cameras, director and small windows within the frame budget
 - [ ] **1.6** Replay and photo finish from the recording
 - [ ] **1.7** Builder: snap, rotate, undo, test drop, flex piece, save, load
@@ -189,7 +202,7 @@ Claude Code must run on the same machine as the editor for this. If the tools do
 ---
 
 ## Phase 2: Full solo game
-- [ ] **2.1** All pieces, obstacles, boosts and marbles, each passing fairness tests as it lands
+- [ ] **2.1** All pieces, obstacles and marbles, each passing fairness tests as it lands
 - [ ] **2.2** House, with morning light, the cat and the dog
 - [ ] **2.3** Woods
 - [ ] **2.4** Eight teams, league, seasons, relegation
@@ -213,7 +226,7 @@ Claude Code must run on the same machine as the editor for this. If the tools do
 
 ## Conventions
 
-- **C++:** Unreal style. Classes start with `MR`, such as `AMRMarble`, `UMRBoostTailwind`, `FMRTrack`.
+- **C++:** Unreal style. Classes start with `MR`, such as `AMRMarble`, `FMRTrack`.
 - **TypeScript:** strict, no `any`, small files.
 - **Numbers live in `/data`.** No magic numbers for balance in code.
 - **Units:** real centimeters in files. Apply the 10x scale in one place only, when loading.
