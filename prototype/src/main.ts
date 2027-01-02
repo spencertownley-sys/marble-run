@@ -4,9 +4,11 @@ import type { HudActions, Layout, LevelCard, Player, ViewState } from './app/con
 import { Draft } from './app/draft.ts';
 import { commandOf } from './app/keys.ts';
 import { levelOf } from './app/levels.ts';
+import { blankMarble, lineUp, newMarbleId, readMarble, writeMarble } from './app/marbles.ts';
 import { Session } from './app/session.ts';
 import { Shelf } from './app/shelf.ts';
 import { gameData, levelFiles } from './game-data.ts';
+import type { MarbleDef } from './sim/data.ts';
 import { loadTrack, TrackError, type Track } from './sim/track.ts';
 import { ignoreHeldButtons } from './ui/dom.ts';
 import { Hud } from './ui/hud.ts';
@@ -49,12 +51,30 @@ function download(name: string, text: string): void {
 async function start(host: HTMLElement): Promise<void> {
   await Promise.all([RAPIER.init(), document.fonts.load('600 40px "Barlow Condensed"')]);
   const shelf = new Shelf();
+  const marbleShelf = new Shelf(undefined, 'marbles');
+  const starters = gameData.marbles;
+  const ownMarbles = (): MarbleDef[] => marbleShelf.tracks.flatMap((k) => readMarble(k.id, k.text) ?? []);
   const builtIn = levelFiles.flatMap((f) => levelOf(f.id, f.text, false, gameData) ?? []);
   const ownLevels = (): LevelCard[] => shelf.tracks.flatMap((t) => levelOf(t.id, t.text, true, gameData) ?? []);
   const textOf = (id: string): string | undefined => levelFiles.find((f) => f.id === id)?.text ?? shelf.get(id)?.text;
   const isOwn = (id: string): boolean => shelf.get(id) !== undefined;
 
+  /** Everything on the picker. The starters come first. People's picks point into it. */
+  let roster = [...starters, ...ownMarbles()];
   const people = firstPlayers();
+  /** Reads the player's marbles again, and keeps everyone's pick on the same marble. */
+  const reread = (): void => {
+    const had = people.map((p) => roster[p.marble]!.id);
+    roster = [...starters, ...ownMarbles()];
+    const taken = new Set(had.map((id) => roster.findIndex((m) => m.id === id)));
+    people.forEach((p, i) => {
+      const at = roster.findIndex((m) => m.id === had[i]);
+      p.marble = at >= 0 ? at : starters.findIndex((_, k) => !taken.has(k));
+      taken.add(p.marble);
+    });
+  };
+  /** Who the design on screen is for, and whether it was opened from the picker. */
+  let designing = { player: 0, fromPicker: false };
   const nobody: Player[] = [];
   let mode: Mode = 'menu';
   let level = builtIn.find((l) => l.id === params.get('level'))?.id ?? builtIn[0]!.id;
@@ -87,11 +107,15 @@ async function start(host: HTMLElement): Promise<void> {
     resize();
   };
   /** Lines up and drops a race. */
-  const drop = (id: string, players: Player[], seed: number, next: Mode): void => {
+  const drop = (id: string, picks: Player[], seed: number, next: Mode): void => {
     use(id);
     mode = next;
+    const { field, racers: players } = lineUp(starters, roster, picks);
     session.players = players;
+    session.data = { ...gameData, marbles: field };
     session.drop(seed);
+    stage.setField(field);
+    hud.setField(field, players);
     broadcast.layout = next === 'menu' ? 'big' : layout;
     stage.setPlayers(players.map((p) => p.marble));
     stage.setGate(0);
@@ -148,7 +172,32 @@ async function start(host: HTMLElement): Promise<void> {
       }
       const levels = [...builtIn, ...ownLevels()];
       if (!levels.some((l) => l.id === level)) level = builtIn[0]!.id;
-      hud.showPick(levels, level, people);
+      reread();
+      hud.showPick(levels, level, roster, people);
+    },
+    marbles: () => {
+      const own = ownMarbles();
+      if (own.length === 0) actions.design(null);
+      else hud.showMarbles(own, marbleShelf.keeps);
+    },
+    design: (id, player) => {
+      designing = { player: player ?? 0, fromPicker: player !== undefined };
+      const was = id === null ? undefined : ownMarbles().find((m) => m.id === id);
+      hud.showDesign(was ?? blankMarble(newMarbleId()), !was);
+    },
+    saveMarble: (marble) => {
+      marbleShelf.put({ id: marble.id, name: marble.name, text: writeMarble(marble) });
+      reread();
+      const at = roster.findIndex((m) => m.id === marble.id);
+      if (at >= 0 && !people.some((p) => p.marble === at)) people[designing.player]!.marble = at;
+      actions.pick();
+    },
+    leaveDesign: () => (designing.fromPicker ? actions.pick() : actions.home()),
+    removeMarble: (id) => {
+      marbleShelf.remove(id);
+      const own = ownMarbles();
+      if (own.length) hud.showMarbles(own, marbleShelf.keeps);
+      else actions.home();
     },
     level: (id) => { level = id; },
     drop: () => race(params.has('seed') ? Number(params.get('seed')) : randomSeed()),
@@ -196,7 +245,7 @@ async function start(host: HTMLElement): Promise<void> {
       else file.text().then((text) => adopt(text), () => hud.say('That file could not be read.'));
     },
   };
-  const hud = new Hud(host, gameData.marbles, actions);
+  const hud = new Hud(host, starters, actions);
   const workshop = new Workshop(host, stage, RAPIER, gameData, shelf, {
     race: (id) => {
       level = id;
@@ -276,11 +325,11 @@ async function start(host: HTMLElement): Promise<void> {
       cameraName: broadcast.mainName,
       countdown: menu ? null : session.countdown,
     });
-    const name = (i: number): string => gameData.marbles[i]!.name;
+    const name = (i: number): string => session.data.marbles[i]!.name;
     hud.showPhoto(!menu && mode !== 'paused' && photo ? { names: [name(photo[0]), name(photo[1])], margin: session.photoMargin } : null);
     if (mode === 'race' && phase === 'over' && !cardShown) {
       cardShown = true;
-      hud.showResults({ trackName: track.name, own: isOwn(level), results, players: people, margin: session.margin });
+      hud.showResults({ trackName: track.name, own: isOwn(level), results, players: session.players, margin: session.margin });
     }
   };
 

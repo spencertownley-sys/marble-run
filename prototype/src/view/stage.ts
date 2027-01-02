@@ -1,7 +1,7 @@
 /** The lit room, the table, the track and the marbles. Moves things only from the recording. */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import type { GameData } from '../sim/data.ts';
+import type { GameData, MarbleDef } from '../sim/data.ts';
 import { cm } from '../sim/pieces.ts';
 import type { Race } from '../sim/race.ts';
 import type { Track } from '../sim/track.ts';
@@ -41,7 +41,8 @@ export class Stage {
   private players: number[] = [];
   private view!: TrackView;
   private table: THREE.Mesh | null = null;
-  private readonly names: string[];
+  /** Who each marble is right now. */
+  private field: MarbleDef[];
   private marks: { mesh: THREE.Mesh; was: THREE.Material; now: THREE.Material }[] = [];
   private readonly sun = new THREE.DirectionalLight('#ffe2b8', 2.6);
   private readonly pose: number[] = [];
@@ -50,7 +51,7 @@ export class Stage {
 
   constructor(host: HTMLElement, data: GameData) {
     this.data = data;
-    this.names = data.marbles.map((m) => m.id);
+    this.field = [...data.marbles];
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -87,6 +88,20 @@ export class Stage {
     this.scene.add(this.view.group);
     this.bounds.setFromObject(this.view.group);
     this.setTable(track.place);
+  }
+
+  /** Repaints the marbles that change, so a player's own can take a starter's place. */
+  setField(field: readonly MarbleDef[]): void {
+    field.forEach((def, i) => {
+      if (this.field[i] === def) return;
+      this.field[i] = def;
+      const ball = this.marbles[i]!.material as THREE.MeshPhysicalMaterial;
+      const label = this.labels[i]!.material;
+      ball.map?.dispose();
+      label.map?.dispose();
+      ball.map = marbleTexture(def.look);
+      label.map = labelTexture(def.name, def.look.base);
+    });
   }
 
   /** Lights up pieces of the track: the one selected, or one with a problem. */
@@ -134,7 +149,7 @@ export class Stage {
     const { racers } = race.setup;
     for (let k = 0; k < rec.bodies; k++) {
       // A test drop has one marble, so racers and marbles don't always line up.
-      const i = k < racers.length ? this.names.indexOf(racers[k]!.marble) : -1;
+      const i = k < racers.length ? this.field.findIndex((m) => m.id === racers[k]!.marble) : -1;
       const thing = i >= 0 ? this.marbles[i]! : arms[k - racers.length]!;
       rec.pose(k, seconds, this.pose);
       const [x, y, z, qx, qy, qz, qw] = this.pose as [number, number, number, number, number, number, number];

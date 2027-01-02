@@ -14,6 +14,7 @@ export interface PickerOptions {
   level(id: string): void;
   drop(): void;
   build(): void;
+  design(id: string | null, player: number): void;
 }
 
 export const lengthText = (l: LevelCard): string => (l.seconds === null ? l.tier : `${l.tier} · ~${Math.round(l.seconds)} s`);
@@ -34,7 +35,7 @@ export function picker(host: HTMLElement, o: PickerOptions): HTMLButtonElement {
   const grid = el('div', 'levels');
   const about = el('div', 'about');
   const setup = el('div', 'pick-marble');
-  const go = setupForm(setup, { marbles: o.marbles, players: o.players, drop: o.drop });
+  const go = setupForm(setup, { marbles: o.marbles, players: o.players, drop: o.drop, design: o.design });
 
   const tiles = o.levels.map((l) => {
     const b = button('level', '', () => {

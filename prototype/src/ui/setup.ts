@@ -1,6 +1,9 @@
 /** The marble side of the picker: each player picks a marble, then drop. */
 import type { Player } from '../app/contract.ts';
 import type { MarbleDef } from '../sim/data.ts';
+import { isOwn } from '../app/marbles.ts';
+import { ballOf } from './ball.ts';
+import { strengthText } from './designer.ts';
 import { button, el } from './dom.ts';
 
 const STATS = [['heft', 'Heft'], ['roll', 'Roll'], ['grip', 'Grip'], ['bounce', 'Bounce']] as const;
@@ -11,6 +14,8 @@ export interface SetupOptions {
   /** Edited in place. */
   players: Player[];
   drop(): void;
+  /** Opens the designer on this marble, or a new one, for a player. */
+  design(id: string | null, player: number): void;
 }
 
 /** Part of the card, and how to bring it up to date after any pick. */
@@ -79,15 +84,18 @@ function marblePick(o: SetupOptions, i: number, changed: () => void): Part {
   node.append(el('legend', 'cast', o.players.length > 1 ? 'Marble' : '2. Your marble'));
   const row = el('div', 'marbles');
   const about = el('div', 'about');
-  const balls = o.marbles.map((m, k) => {
+  const balls = o.marbles.map((_, k) => {
     const b = button('ball', '', () => {
       player.marble = k;
       changed();
     });
-    b.style.background = `radial-gradient(circle at 32% 28%, #fff 0 6%, transparent 22%), linear-gradient(135deg, ${m.look.base} 55%, ${m.look.swirl})`;
     row.append(b);
     return b;
   });
+  const fresh = button('ball new', '+', () => o.design(null, i));
+  fresh.title = 'Design your own';
+  fresh.setAttribute('aria-label', fresh.title);
+  row.append(fresh);
   node.append(row, about);
   const refresh = (): void => {
     balls.forEach((b, k) => {
@@ -97,7 +105,7 @@ function marblePick(o: SetupOptions, i: number, changed: () => void): Part {
       b.title = owner < 0 ? name : `${name}, taken by player ${owner + 1}`;
       b.setAttribute('aria-label', b.title);
       b.setAttribute('aria-pressed', String(k === player.marble));
-      b.replaceChildren(...(owner < 0 ? [] : [el('span', 'taken cast', `P${owner + 1}`)]));
+      b.replaceChildren(ballOf(o.marbles[k]!.look), ...(owner < 0 ? [] : [el('span', 'taken cast', `P${owner + 1}`)]));
     });
     const m = o.marbles[player.marble]!;
     const bars = el('div', 'bars');
@@ -108,7 +116,11 @@ function marblePick(o: SetupOptions, i: number, changed: () => void): Part {
       bar.setAttribute('aria-label', `${m.stats[key]} out of 5`);
       bars.append(el('span', '', label), bar);
     }
-    about.replaceChildren(el('strong', 'cast', m.name), el('span', 'quiet', `Good at: ${m.goodAt.toLowerCase()}`), bars);
+    const own = isOwn(m);
+    about.replaceChildren(
+      el('strong', 'cast', m.name), el('span', 'quiet', own ? strengthText(m.stats) : `Good at: ${m.goodAt.toLowerCase()}`), bars,
+      ...(own ? [button('plain change', 'Change this marble', () => o.design(m.id, i))] : []),
+    );
   };
   return { node, refresh };
 }

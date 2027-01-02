@@ -29,7 +29,8 @@ export class Session {
   /** Takes effect at the next load. */
   track: Track;
   private readonly R: Rapier;
-  private readonly data: GameData;
+  /** The marbles in it are the field. Takes effect at the next load. */
+  data: GameData;
   private before = COUNTDOWN;
   private looked = false;
   /** Real seconds since the photo finish began, and since both marbles were over the line. */

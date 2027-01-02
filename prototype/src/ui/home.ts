@@ -1,5 +1,8 @@
 /** The plain menu cards: home, pause, and the player's own tracks. */
 import type { HudActions, LevelCard } from '../app/contract.ts';
+import type { MarbleDef } from '../sim/data.ts';
+import { ballOf } from './ball.ts';
+import { strengthText } from './designer.ts';
 import { button, el } from './dom.ts';
 import { mapOf } from './map.ts';
 import { lengthText } from './picker.ts';
@@ -18,6 +21,7 @@ function column(...buttons: HTMLElement[]): HTMLElement {
 export const homeMenu = (a: HudActions): HTMLElement => column(
   button('go', 'Race', () => a.pick()),
   button('ghost', 'Build a track', () => a.tracks()),
+  button('ghost', 'Design a marble', () => a.marbles()),
 );
 
 export const pauseMenu = (a: HudActions, own: boolean): HTMLElement => column(
@@ -34,6 +38,37 @@ export const keyHelp = (): HTMLElement => {
   return p;
 };
 
+/** Asks once before it deletes. */
+function deleteButton(act: () => void): HTMLButtonElement {
+  let asked = 0;
+  const gone = button('plain', 'Delete', () => {
+    const waited = performance.now() - asked;
+    // A double-click is not a yes, and neither is a press long after the question.
+    if (gone.textContent === 'Delete' || waited > ASK_FOR) {
+      asked = performance.now();
+      gone.textContent = 'Really delete?';
+      setTimeout(() => { if (performance.now() - asked >= ASK_FOR) gone.textContent = 'Delete'; }, ASK_FOR + 50);
+    } else if (waited > DOUBLE_CLICK) act();
+  });
+  gone.onblur = () => { gone.textContent = 'Delete'; };
+  return gone;
+}
+
+/** The marbles the player made. */
+export function marblesList(own: MarbleDef[], a: HudActions): HTMLElement[] {
+  const list = el('div', 'own');
+  for (const m of own) {
+    const row = el('div', 'row');
+    const words = el('div', 'words');
+    words.append(el('strong', 'cast', m.name), el('small', '', strengthText(m.stats)));
+    row.append(ballOf(m.look), words, button('small', 'Change', () => a.design(m.id)), deleteButton(() => a.removeMarble(m.id)));
+    list.append(row);
+  }
+  const foot = el('div', 'foot');
+  foot.append(button('go', 'New marble', () => a.design(null)), button('plain', 'Main menu', () => a.home()));
+  return [...(own.length ? [list] : []), foot];
+}
+
 /** The player's tracks, and three ways to start another. */
 export function tracksList(own: LevelCard[], levels: LevelCard[], a: HudActions): HTMLElement[] {
   const list = el('div', 'own');
@@ -41,18 +76,7 @@ export function tracksList(own: LevelCard[], levels: LevelCard[], a: HudActions)
     const row = el('div', 'row');
     const words = el('div', 'words');
     words.append(el('strong', 'cast', t.name), el('small', '', t.problem ? 'Needs fixing' : lengthText(t)));
-    let asked = 0;
-    const gone = button('plain', 'Delete', () => {
-      const waited = performance.now() - asked;
-      // A double-click is not a yes, and neither is a press long after the question.
-      if (gone.textContent === 'Delete' || waited > ASK_FOR) {
-        asked = performance.now();
-        gone.textContent = 'Really delete?';
-        setTimeout(() => { if (performance.now() - asked >= ASK_FOR) gone.textContent = 'Delete'; }, ASK_FOR + 50);
-      } else if (waited > DOUBLE_CLICK) a.remove(t.id);
-    });
-    gone.onblur = () => { gone.textContent = 'Delete'; };
-    row.append(mapOf(t.outline), words, button('small', 'Edit', () => a.build(t.id)), button('plain', 'Save file', () => a.saveFile(t.id)), gone);
+    row.append(mapOf(t.outline), words, button('small', 'Edit', () => a.build(t.id)), button('plain', 'Save file', () => a.saveFile(t.id)), deleteButton(() => a.remove(t.id)));
     list.append(row);
   }
   const file = el('input', '');

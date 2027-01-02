@@ -113,6 +113,7 @@ export class Workshop {
     this.refused = null;
     this.camera.on = true;
     this.panel.show(true);
+    this.stage.setField(this.data.marbles);
     this.stage.setPlayers([]);
     this.stage.setLabels(false);
     this.stage.setGate(0);

@@ -2,6 +2,7 @@
  * What the three display parts promise each other. `main.ts` owns the race and passes plain state to both sides:
  * `view/` draws cameras and windows, `ui/` draws words and buttons. Neither imports the other.
  */
+import type { MarbleDef } from '../sim/data.ts';
 import type { V3 } from '../sim/dmath.ts';
 import type { Result } from '../sim/race.ts';
 import type { RaceEvent } from '../sim/recorder.ts';
@@ -74,7 +75,7 @@ export interface BroadcastApi {
 
 /** A person at the keyboard. */
 export interface Player {
-  /** Index into the marble list, which is also the racer index. */
+  /** On the picker, the place of their marble among all there are. In a race, its place in the field. */
   marble: number;
 }
 
@@ -132,8 +133,14 @@ export interface FinalCard {
 export interface HudApi {
   update(state: HudState): void;
   showHome(): void;
+  /** Who is racing next, and which of them people are playing. */
+  setField(marbles: MarbleDef[], players: Player[]): void;
   /** Pick a track and a marble. The HUD edits `players` in place, adding or removing the second one. */
-  showPick(levels: LevelCard[], current: string, players: Player[]): void;
+  showPick(levels: LevelCard[], current: string, marbles: MarbleDef[], players: Player[]): void;
+  /** The player's own marbles, and a way to start another. */
+  showMarbles(own: MarbleDef[], keeps: boolean): void;
+  /** Design a marble. `fresh` is one that hasn't been saved before. */
+  showDesign(marble: MarbleDef, fresh: boolean): void;
   showPause(own: boolean): void;
   /** The player's own tracks, and ways to start another. `keeps` is false if this browser won't save them. */
   showTracks(own: LevelCard[], levels: LevelCard[], keeps: boolean): void;
@@ -150,6 +157,15 @@ export interface HudActions {
   home(): void;
   /** Opens the picker. */
   pick(): void;
+  /** Opens the player's marbles, or a new design if they have none yet. */
+  marbles(): void;
+  /** Opens the designer on one of the player's marbles. Null starts a new one, for the player who asked. */
+  design(id: string | null, player?: number): void;
+  /** Keeps a design and puts it in the player's hand. */
+  saveMarble(marble: MarbleDef): void;
+  /** Back to where the designer was opened from. */
+  leaveDesign(): void;
+  removeMarble(id: string): void;
   /** The picker chose a track. */
   level(id: string): void;
   drop(): void;

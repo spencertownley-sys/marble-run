@@ -3,7 +3,8 @@ import type { MarbleDef } from '../sim/data.ts';
 import { button, el } from './dom.ts';
 import { addRace, feedbackText, load, raceLog, save, shouldAsk, type Again, type Answer } from './feedback.ts';
 import { againButtons, feedbackForm, messageBox, type Draft } from './feedback-form.ts';
-import { homeMenu, keyHelp, pauseMenu, tracksList } from './home.ts';
+import { designer } from './designer.ts';
+import { homeMenu, keyHelp, marblesList, pauseMenu, tracksList } from './home.ts';
 import { Countdown, PhotoFinish } from './moments.ts';
 import { picker } from './picker.ts';
 import { headline, resultsBody } from './results.ts';
@@ -15,9 +16,10 @@ export { clockText, ordinal } from './format.ts';
 
 /** Every word and button over the race, and the cards before and after it. */
 export class Hud implements HudApi {
-  private readonly marbles: MarbleDef[];
+  /** The field, in racer order. */
+  private marbles: MarbleDef[];
   private readonly actions: HudActions;
-  private readonly standings: Standings;
+  private standings: Standings;
   private readonly top: TopBar;
   private readonly frames: WindowFrames;
   private readonly countdown = new Countdown();
@@ -25,7 +27,6 @@ export class Hud implements HudApi {
   private readonly card = el('section', 'card panel');
   private readonly saved = load();
   private draft: Draft = { again: null, moment: '', name: '' };
-  /** The same list `main.ts` holds. The picker edits it in place. */
   private players: Player[] = [];
 
   constructor(host: HTMLElement, marbles: MarbleDef[], actions: HudActions) {
@@ -56,18 +57,39 @@ export class Hud implements HudApi {
 
   showHome(): void {
     const menu = homeMenu(this.actions);
-    this.fill('home', 'Marble Run', 'Pick a marble, drop it, and hope. Or build the track yourself.', menu);
+    this.fill('home', 'Marble Run', 'Pick a marble, drop it, and hope. Or make the track and the marble yourself.', menu);
     this.focus(menu);
   }
 
-  showPick(levels: LevelCard[], current: string, players: Player[]): void {
+  setField(marbles: MarbleDef[], players: Player[]): void {
     this.players = players;
+    if (marbles.every((m, i) => m === this.marbles[i])) return;
+    this.marbles = marbles;
+    const old = this.standings.node;
+    this.standings = new Standings(marbles);
+    old.replaceWith(this.standings.node);
+  }
+
+  showMarbles(own: MarbleDef[], keeps: boolean): void {
+    const line = keeps ? 'Saved in this browser only.' : 'This browser won’t keep marbles. They last until you close the page.';
+    this.fill('middle', 'Your marbles', line, ...marblesList(own, this.actions));
+    this.focus(this.card);
+  }
+
+  showDesign(marble: MarbleDef, fresh: boolean): void {
+    const body = el('div', '');
+    designer(body, marble, fresh, this.actions);
+    this.fill('middle', fresh ? 'Design a marble' : 'Change your marble', 'Every marble gets the same 12 points. Yours is different, never stronger.', body);
+  }
+
+  showPick(levels: LevelCard[], current: string, marbles: MarbleDef[], players: Player[]): void {
     const body = el('div', '');
     const go = picker(body, {
-      marbles: this.marbles, levels, current, players,
+      marbles, levels, current, players,
       level: (id) => this.actions.level(id),
       drop: () => this.actions.drop(),
       build: () => this.actions.build(null),
+      design: (id, player) => this.actions.design(id, player),
     });
     this.fill('wide', 'Set up a race', 'Nobody can steer, so the pick is everything.', body);
     this.card.prepend(button('plain back', 'Main menu', () => this.actions.home()));
@@ -109,7 +131,6 @@ export class Hud implements HudApi {
   }
 
   showResults(card: FinalCard): void {
-    this.players = card.players;
     addRace(this.saved, raceLog(card, this.marbles));
     const ask = shouldAsk(this.saved);
     save(this.saved);

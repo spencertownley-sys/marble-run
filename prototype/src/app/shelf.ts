@@ -1,15 +1,11 @@
-/** The player's own tracks, kept in this browser. Nothing is ever sent anywhere. */
+/** What the player has made, tracks or marbles, kept in this browser. Nothing is ever sent anywhere. */
 export interface Kept {
   id: string;
   name: string;
-  /** The track file. */
+  /** The track file, or the marble. */
   text: string;
 }
 
-const KEY = 'marble-run tracks';
-/** Where a shelf that can't be read is set aside before anything is saved over it. */
-const ASIDE = `${KEY} (damaged)`;
-const PROBE = `${KEY} (test)`;
 type Store = Pick<Storage, 'getItem' | 'setItem'> & Partial<Pick<Storage, 'removeItem'>>;
 
 /** Reading the storage at all can throw, for a page opened from disk or in a private window. */
@@ -26,24 +22,26 @@ const isKept = (v: unknown): v is Kept => {
 };
 
 /**
- * The storage is shared by every open tab, so it is read again before each look and each change. Only the one track
+ * The storage is shared by every open tab, so it is read again before each look and each change. Only the one thing
  * being saved or deleted is ever changed.
  */
 export class Shelf {
   /** False if this browser won't keep anything, so tracks last only until the page closes. */
   keeps = true;
   private readonly store: Store | null;
+  private readonly key: string;
   private list: Kept[] = [];
   /** Saved here but not yet in the storage, because it was full or refused. */
   private readonly unsaved = new Set<string>();
   /** What the storage held, if it couldn't all be read. */
   private damaged: string | null = null;
 
-  constructor(store: Store | null = browserStore()) {
+  constructor(store: Store | null = browserStore(), what = 'tracks') {
     this.store = store;
+    this.key = `marble-run ${what}`;
     try {
-      store?.setItem(PROBE, '1');
-      store?.removeItem?.(PROBE);
+      store?.setItem(`${this.key} (test)`, '1');
+      store?.removeItem?.(`${this.key} (test)`);
       this.keeps = store !== null;
     } catch {
       this.keeps = false;
@@ -86,7 +84,7 @@ export class Shelf {
   private read(): void {
     let text: string | null = null;
     try {
-      text = this.store?.getItem(KEY) ?? null;
+      text = this.store?.getItem(this.key) ?? null;
     } catch { /* nothing to read, so what this page remembers stands */ }
     let raw: unknown = [];
     try {
@@ -100,8 +98,9 @@ export class Shelf {
 
   private write(): void {
     try {
-      if (this.damaged !== null) this.store?.setItem(ASIDE, this.damaged);
-      this.store?.setItem(KEY, JSON.stringify(this.list));
+      // What can't be read is set aside before anything is saved over it.
+      if (this.damaged !== null) this.store?.setItem(`${this.key} (damaged)`, this.damaged);
+      this.store?.setItem(this.key, JSON.stringify(this.list));
       this.keeps = this.store !== null;
       if (this.keeps) this.unsaved.clear();
     } catch {
