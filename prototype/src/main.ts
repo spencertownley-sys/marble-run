@@ -112,7 +112,7 @@ async function start(host: HTMLElement): Promise<void> {
     mode = 'build';
     hud.hideCard();
     loaded = { id: '', text: '' };
-    workshop.start(draft);
+    workshop.start(draft, window.innerWidth / window.innerHeight);
   };
   const stopBuilding = (): void => {
     if (workshop.open) workshop.close();

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import type { Stage } from './stage.ts';
 
 const NEAREST = 2;
-const FARTHEST = 34;
+const FARTHEST = 60;
 /** Pixels a press may wander and still be a click. */
 const STILL = 5;
 /** How far up the picture moves to clear the tray, as a share of its height. */
@@ -20,7 +20,7 @@ export interface BenchClicks {
 
 export class BenchCamera {
   on = false;
-  readonly camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.05, 120);
+  readonly camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.05, 200);
   private readonly stage: Stage;
   private readonly look = new THREE.Vector3();
   private readonly want = new THREE.Vector3();
@@ -73,12 +73,19 @@ export class BenchCamera {
     }, { passive: false });
   }
 
-  /** Steps back until the whole track fits. */
-  fit(): void {
-    const size = this.stage.bounds.getSize(new THREE.Vector3());
+  /** Steps back until the whole track fits between the top bar and the tray. */
+  fit(aspect: number): void {
+    const { min, max } = this.stage.bounds;
     this.stage.bounds.getCenter(this.want);
     this.look.copy(this.want);
-    this.far = this.wantFar = THREE.MathUtils.clamp(size.length() * 1.35, 7, FARTHEST);
+    const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => new THREE.Vector3(k & 1 ? max.x : min.x, k & 2 ? max.y : min.y, k & 4 ? max.z : min.z));
+    for (this.far = 6; this.far < FARTHEST; this.far *= 1.06) {
+      this.wantFar = this.far;
+      this.update(0, aspect);
+      this.camera.updateMatrixWorld();
+      if (corners.every((c) => { const p = c.clone().project(this.camera); return Math.abs(p.x) < 0.94 && p.y < 0.7 && p.y > -0.48; })) break;
+    }
+    this.wantFar = this.far;
   }
 
   /** Glides over to a point. */
@@ -113,7 +120,11 @@ export class BenchCamera {
     const { renderer, scene } = this.stage;
     this.stage.lightAt(this.look);
     this.stage.fitLabels(this.camera.fov);
+    // From far back, the dark of the room would swallow the track.
+    const fog = scene.fog;
+    scene.fog = null;
     renderer.render(scene, this.camera);
+    scene.fog = fog;
   }
 
   private slide(dx: number, dy: number): void {

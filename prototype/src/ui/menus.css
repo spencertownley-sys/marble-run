@@ -13,14 +13,14 @@
 .card.wide { background: rgb(22 32 43 / 0.97); top: 50%; bottom: auto; transform: translate(-50%, -50%); width: min(1500px, 94vw); max-height: 95vh; }
 .back { position: absolute; left: 3vh; top: 2.4vh; }
 .picker { display: grid; grid-template-columns: 1.5fr 1fr; gap: 4vh; text-align: left; }
-.levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(132px, 21vh), 1fr)); gap: 1vh; max-height: 50vh; overflow: auto; padding: 4px; }
+.levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(132px, 21vh), 1fr)); gap: 1vh; max-height: 52vh; overflow: auto; padding: 4px; }
 .level, .level:hover { display: grid; grid-template-rows: 1fr auto auto; gap: 0.2vh; min-height: 0; padding: 1vh 1.2vh; background: rgb(169 180 192 / 0.12); color: var(--paper); text-align: left; }
 .level:hover { background: rgb(169 180 192 / 0.26); }
 .level[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--yellow); }
 .level strong { font-size: max(16px, 2.5vh); line-height: 1.1; }
 .level small { font: 400 max(13px, 1.8vh) Barlow, sans-serif; color: var(--mist); }
-.level .map { width: 100%; height: 10vh; }
-.level.new b { display: grid; place-items: center; height: 10vh; font-size: 7vh; line-height: 1; color: var(--yellow); }
+.level .map { width: 100%; height: 8vh; }
+.level.new b { display: grid; place-items: center; height: 8vh; font-size: 6vh; line-height: 1; color: var(--yellow); }
 .map polyline { fill: none; stroke: var(--piece, #d9a866); stroke-linecap: round; stroke-linejoin: round; }
 .map .bowl { fill: #c4342b; }
 .map .hole { fill: var(--ink); }

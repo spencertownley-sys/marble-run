@@ -17,14 +17,13 @@ export function traitsOf(track: Track): LevelCard['traits'] {
   const long = track.finishS;
   const zs = track.pieces.map((p) => p.pos[2]);
   const drop = cm(Math.max(...zs) - Math.min(...zs));
-  const curved = track.features.reduce((sum, f) => (f.kind === 'curve' ? sum + f.s1 - f.s0 : sum), 0);
+  const turned = track.features.reduce((sum, f) => sum + Math.abs(f.turn), 0);
   const count = (kind: string): number => track.features.filter((f) => f.kind === kind).length;
-  const rows = track.pieces.reduce((sum, p) => sum + (p.type === 'peg_field' ? p.settings?.rows ?? 9 : 0), 0);
   return [
-    { name: 'Steep', dots: dots((drop / long) * 50) },
-    { name: 'Curves', dots: dots((curved / long) * 7) },
-    { name: 'Bumps', dots: dots(1 + rows / 9) },
-    { name: 'Traffic', dots: dots(1 + count('spinner') * 1.2 + count('funnel')) },
+    { name: 'Steep', dots: dots((drop / long) * 35) },
+    { name: 'Curves', dots: dots(1 + turned / long / 3) },
+    { name: 'Bumps', dots: dots(1 + (track.pegs.length / long) * 2.7) },
+    { name: 'Traffic', dots: dots(1 + count('spinner') * 0.5 + count('funnel')) },
   ];
 }
 

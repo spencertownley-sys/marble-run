@@ -99,7 +99,7 @@ export class Workshop {
     return this.camera.on;
   }
 
-  start(draft: Draft): void {
+  start(draft: Draft, aspect: number): void {
     this.draft = draft;
     this.camera.on = true;
     this.panel.show(true);
@@ -108,7 +108,7 @@ export class Workshop {
     this.stage.setGate(0);
     this.hideMarbles();
     this.lay();
-    this.camera.fit();
+    this.camera.fit(aspect);
   }
 
   close(): void {
