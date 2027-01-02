@@ -1,14 +1,19 @@
 /** Reads a .mrtrack file, checks it, and assembles it. Files are untrusted: every limit is checked first. */
 import type { GameData } from './data.ts';
-import { dcos, dot, dsin, mad, radians, sub, type V3 } from './dmath.ts';
+import { dcos, dot, dsin, mad, PI, radians, sub, type V3 } from './dmath.ts';
 import {
-  buildPiece, cm, PIECES, ringAt, type Peg, type PieceData, type Ring, type Section, type Spinner, type SweepSection,
+  buildPiece, cm, PIECES, ringAt, settingsOf, type Peg, type PieceData, type Ring, type Section, type Spinner, type SweepSection,
 } from './pieces.ts';
 
 const FORMAT = 1;
 const MAX_BYTES = 1_000_000;
 const MAX_PIECES = 300;
 const MAX_DISTANCE_CM = 3000;
+/** What one track may ask the computer to build. A file is checked against these before anything is made. */
+const MAX_LENGTH_CM = 10_000;
+const MAX_PEGS = 1500;
+const MAX_MOVING = 24;
+const MAX_FUNNELS = 24;
 
 export class TrackError extends Error {}
 
@@ -56,12 +61,29 @@ function checkPiece(p: PieceData, data: GameData): void {
   if (typeof p !== 'object' || p === null) fail('This is not a track file.');
   const limits = Object.hasOwn(PIECES, p.type) ? PIECES[p.type]! : fail(`This track uses a piece this game doesn't have: "${p.type}".`);
   if (!Object.hasOwn(data.surfaces, p.material)) fail(`Unknown material: "${p.material}".`);
+  if (p.color !== undefined && !/^#[0-9a-f]{6}$/i.test(String(p.color))) fail(`Piece ${p.uid} has a bad color.`);
   if (!isTriple(p.pos) || !isTriple(p.rot)) fail(`Piece ${p.uid} has a bad position.`);
   for (const [key, limit] of Object.entries(limits)) {
     const v: unknown = p.settings?.[key];
     if (v === undefined) continue;
     if (!isNumber(v) || v < limit.min || v > limit.max) fail(`Piece ${p.uid}: ${key} must be ${limit.min} to ${limit.max}.`);
   }
+}
+
+/** Adds up what the track would build, without building it. */
+function checkSize(pieces: PieceData[]): void {
+  let long = 0;
+  let pegs = 0;
+  for (const p of pieces) {
+    const set = settingsOf(p);
+    long += p.type === 'swirl_funnel' ? set.catchLength! : set.radius! > 0 && set.angle !== 0 ? (Math.abs(set.angle!) * PI * set.radius!) / 180 : set.length!;
+    if (p.type === 'peg_field') pegs += set.rows! * Math.ceil(set.width! / set.pegGap!);
+  }
+  const count = (type: string): number => pieces.filter((p) => p.type === type).length;
+  if (long > MAX_LENGTH_CM) fail(`A track can be at most ${MAX_LENGTH_CM / 100} meters long.`);
+  if (pegs > MAX_PEGS) fail('This track has too many pegs.');
+  if (count('spinner') > MAX_MOVING) fail('This track has too many spinners.');
+  if (count('swirl_funnel') > MAX_FUNNELS) fail('This track has too many funnels.');
 }
 
 function readJson(text: string): unknown {
@@ -87,6 +109,7 @@ function parse(text: string, data: GameData): { name: string; about: string; pla
   for (const p of pieces) {
     if (p.pos.some((v, k) => Math.abs(v - pieces[0]!.pos[k]!) > MAX_DISTANCE_CM)) fail(`Piece ${p.uid} is too far from the start.`);
   }
+  checkSize(pieces);
   const typical = raw.test?.typicalSeconds;
   const typicalSeconds = isNumber(typical) && typical > 0 && typical <= data.rules.maxRaceSeconds ? typical : 30;
   const words = (v: unknown, other: string, most: number): string => (typeof v === 'string' && v.trim() ? v.trim().slice(0, most) : other);
@@ -175,3 +198,16 @@ export function loadTrack(text: string, data: GameData): Track {
 
 export const featureAt = (track: Track, s: number): Feature | undefined => track.features.find((f) => s >= f.s0 && s < f.s1);
 export const nextFeature = (track: Track, s: number): Feature | undefined => track.features.find((f) => f.s0 > s);
+
+/** The piece that distance `s` falls in. */
+export function pieceAt(track: Track, s: number): number {
+  for (const sec of track.sections) {
+    if (sec.kind === 'funnel') {
+      if (s < sec.s1) return sec.piece;
+      continue;
+    }
+    const ring = sec.rings.find((r) => r.s >= s);
+    if (ring) return ring.piece;
+  }
+  return track.pieces.length - 1;
+}

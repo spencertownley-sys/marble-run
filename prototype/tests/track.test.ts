@@ -29,6 +29,18 @@ test('bad numbers are refused', () =>
 test('an unknown material is refused', () =>
   expect(load((t) => (t.pieces[1]!.material = 'jelly'))).toThrow(/jelly/));
 test('oversized files are refused', () => expect(() => loadTrack(' '.repeat(1_100_000), data)).toThrow(/1 MB/));
+test('a file that would build too much is refused before anything is built', () => {
+  const many = (type: string, settings: Record<string, number>, count: number) => load((t) => {
+    t.pieces.splice(1, 0, ...Array.from({ length: count }, () => ({ ...t.pieces[1]!, type, settings })));
+  });
+  expect(many('straight', { length: 3000 }, 4)).toThrow(/meters long/);
+  expect(many('peg_field', { rows: 30, width: 40, pegGap: 2.6 }, 10)).toThrow(/pegs/);
+  expect(many('spinner', {}, 30)).toThrow(/spinners/);
+});
+test.each(['', 'hello', '7', 'null', '[]', '{"format":1,"pieces":[null,1]}'])('junk is refused politely: %s', (text) =>
+  expect(() => loadTrack(text, data)).toThrow(/not a track file|needs/));
+test('a color that is not a color is refused', () =>
+  expect(load((t) => (t.pieces[1]!.color = 'url(x)'))).toThrow(/color/));
 test('pieces that do not meet are refused', () => expect(load((t) => (t.pieces[1]!.pos[2] += 1))).toThrow(/join/));
 
 test('the 10x scale is applied once, on load', () => {

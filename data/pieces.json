@@ -1,0 +1,35 @@
+{
+  "limits": { "pieces": 80, "lengthCm": 4000, "heightCm": 220 },
+  "byHand": { "length": [12, 250], "radius": [12, 60], "rim": [14, 36], "rows": [3, 30], "slopeIn": [1, 25], "slopeOut": [1, 25] },
+  "start": { "type": "start_gate", "settings": { "length": 50, "slopeIn": 8, "slopeOut": 5, "widthOut": 6.5, "taperOut": 34 } },
+  "finish": { "type": "finish_line", "settings": { "slopeIn": 3, "slopeOut": 1 } },
+  "first": ["ramp", "curve_banked_90", "medium"],
+  "groups": [
+    { "name": "Straights", "kit": [
+      { "id": "short", "name": "Short", "type": "straight", "settings": { "length": 20, "slopeOut": 3.2 } },
+      { "id": "medium", "name": "Medium", "type": "straight", "settings": { "length": 45, "slopeOut": 3.2 } },
+      { "id": "long", "name": "Long", "type": "straight", "settings": { "length": 90, "slopeOut": 3.2 } }
+    ] },
+    { "name": "Curves", "kit": [
+      { "id": "curve_45", "name": "Gentle 45", "type": "curve", "settings": { "radius": 24, "angle": 45, "slopeOut": 2.6 } },
+      { "id": "curve_90", "name": "Flat 90", "type": "curve", "settings": { "radius": 18, "angle": 90, "slopeOut": 2.6 } },
+      { "id": "curve_banked_90", "name": "Banked 90", "type": "banked_curve", "color": "#1E5AA8", "settings": { "radius": 22, "angle": 90, "bank": 18, "slopeOut": 2.4 } },
+      { "id": "curve_banked_180", "name": "Banked U-turn", "type": "banked_curve", "color": "#1E5AA8", "settings": { "radius": 22, "angle": 180, "bank": 18, "slopeOut": 2.4 } }
+    ] },
+    { "name": "Drops", "kit": [
+      { "id": "ramp", "name": "Ramp", "type": "ramp", "settings": { "length": 36, "slopeOut": 7 } },
+      { "id": "steep", "name": "Steep drop", "type": "ramp", "settings": { "length": 45, "slopeOut": 14 } }
+    ] },
+    { "name": "Classics", "kit": [
+      { "id": "funnel", "name": "Swirl funnel", "type": "swirl_funnel", "color": "#C4342B", "settings": { "turn": -1, "rim": 20, "gradeRim": 0.06, "gradeHole": 1.1, "exitTurn": 180, "slopeOut": 3 } },
+      { "id": "spiral", "name": "Spiral", "type": "banked_curve", "color": "#1E5AA8", "settings": { "radius": 22, "angle": 540, "bank": 18, "slopeIn": 2.6, "slopeOut": 2.6 } },
+      { "id": "tower", "name": "Spiral tower", "type": "banked_curve", "color": "#22784A", "settings": { "radius": 20, "angle": 1080, "bank": 18, "slopeIn": 2.8, "slopeOut": 2.8 } }
+    ] },
+    { "name": "Obstacles", "kit": [
+      { "id": "pegs", "name": "Peg field", "type": "peg_field", "settings": { "length": 64, "rows": 9, "rowGap": 4.4, "pegGap": 4.3, "pegStart": 12, "poweredEvery": 4, "slopeIn": 7, "slopeOut": 7 } },
+      { "id": "pegs_long", "name": "Long peg field", "type": "peg_field", "settings": { "length": 117, "rows": 21, "rowGap": 4.4, "pegGap": 4.3, "pegStart": 12, "poweredEvery": 4, "slopeIn": 7, "slopeOut": 7 } },
+      { "id": "spinner", "name": "Spinner", "type": "spinner", "settings": { "length": 46, "slopeOut": 3.6 } },
+      { "id": "gravel", "name": "Gravel", "type": "straight", "material": "gravel", "settings": { "length": 30, "slopeIn": 6, "slopeOut": 6 } }
+    ] }
+  ]
+}

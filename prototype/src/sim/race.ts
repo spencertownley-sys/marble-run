@@ -21,6 +21,8 @@ export interface RaceSetup {
   seed: number;
   racers: Racer[];
   record: boolean;
+  /** Start at this piece instead of the gate, to try one part of a track. */
+  from?: number;
 }
 
 export type Status = 'racing' | 'finished' | 'out';
@@ -102,6 +104,7 @@ export class Race {
         speed: 0, checkpoint: 0, nudges: 0, resets: 0, restPos: at, restTime: 0, kickReadyAt: 0,
       };
     });
+    if (setup.from) for (const r of this.runners) this.startAt(r, setup.from);
     for (const r of this.runners) this.find(r);
     const bodies = this.runners.length + this.arms.length;
     this.frame = new Float32Array(bodies * STRIDE);
@@ -308,6 +311,14 @@ export class Race {
     r.restTime = this.time;
     this.log('reset', i, reason);
     this.find(r);
+  }
+
+  private startAt(r: Runner, piece: number): void {
+    // A funnel has no checkpoint of its own, so a marble starts just before it.
+    this.track.checkpoints.forEach((c, k) => { if (c.ring.piece <= piece) r.checkpoint = k; });
+    const at = this.freeSpot(r);
+    r.body.setTranslation({ x: at[0], y: at[1], z: at[2] }, true);
+    r.restPos = at;
   }
 
   /** The nearest clear space at a marble's checkpoint, stacking upward if the lane is full. */
