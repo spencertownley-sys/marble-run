@@ -65,7 +65,7 @@ Choose **Build a track**, then one of two ways.
 | `X` | Break apart before the picked piece |
 | `Esc` | Put back what is in the hand |
 
-The **Free build** button takes a snapped track into free building. There is no way back to snapping.
+The **Free build** button opens a copy of a snapped track in free building. The snapped one stays as it was.
 
 After each change the track is raced in the background, and the top bar says how long it takes, how wild it is, or what is wrong and where. Tracks are saved in this browser only. **Save file** makes a `.mrtrack` file a friend can open from **Your tracks**.
 
