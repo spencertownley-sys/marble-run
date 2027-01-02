@@ -1,0 +1,607 @@
+{
+  "format": 1,
+  "id": "7f0e5d3a-2c41-4b8e-9a57-1d6b3c9e0a07",
+  "version": 1,
+  "name": "Garden Hairpins",
+  "author": {
+    "steamId": "0",
+    "displayName": "Marble Run"
+  },
+  "place": "garden",
+  "pieces": [
+    {
+      "uid": 1,
+      "type": "start_gate",
+      "material": "wood",
+      "pos": [
+        -133,
+        88.5,
+        82.58522
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "settings": {
+        "slopeIn": 7,
+        "slopeOut": 7
+      }
+    },
+    {
+      "uid": 2,
+      "type": "ramp",
+      "material": "wood",
+      "pos": [
+        -119,
+        88.5,
+        80.86624
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 1,
+      "settings": {
+        "length": 60,
+        "slopeIn": 7,
+        "slopeOut": 4,
+        "widthIn": 18,
+        "width": 9,
+        "widthOut": 9,
+        "taperIn": 40
+      }
+    },
+    {
+      "uid": 3,
+      "type": "straight",
+      "material": "gravel",
+      "color": "#8a7d6b",
+      "pos": [
+        -59,
+        88.5,
+        75.0849
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 2,
+      "settings": {
+        "length": 80,
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "slopeIn": 3.9,
+        "slopeOut": 3.9
+      }
+    },
+    {
+      "uid": 4,
+      "type": "straight",
+      "material": "wood",
+      "pos": [
+        21,
+        88.5,
+        69.63105
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 3,
+      "settings": {
+        "length": 70,
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "slopeIn": 2,
+        "slopeOut": 2
+      }
+    },
+    {
+      "uid": 5,
+      "type": "curve",
+      "material": "plastic",
+      "color": "#22784a",
+      "pos": [
+        91,
+        88.5,
+        67.1866
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 4,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "radius": 15,
+        "angle": -180,
+        "slopeIn": 2,
+        "slopeOut": 2,
+        "wall": 3.2
+      }
+    },
+    {
+      "uid": 6,
+      "type": "straight",
+      "material": "gravel",
+      "color": "#8a7d6b",
+      "pos": [
+        91,
+        58.5,
+        65.541
+      ],
+      "rot": [
+        0,
+        -180,
+        0
+      ],
+      "from": 5,
+      "settings": {
+        "length": 80,
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "slopeIn": 3.9,
+        "slopeOut": 3.9
+      }
+    },
+    {
+      "uid": 7,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        11,
+        58.5,
+        60.08715
+      ],
+      "rot": [
+        0,
+        -180,
+        0
+      ],
+      "from": 6,
+      "settings": {
+        "length": 70,
+        "rows": 5,
+        "rowGap": 6,
+        "pegGap": 4.8,
+        "pegStart": 16,
+        "poweredEvery": 0,
+        "slopeIn": 4,
+        "slopeOut": 4,
+        "width": 15,
+        "widthIn": 9,
+        "widthOut": 9
+      }
+    },
+    {
+      "uid": 8,
+      "type": "curve",
+      "material": "plastic",
+      "color": "#22784a",
+      "pos": [
+        -59,
+        58.5,
+        55.19227
+      ],
+      "rot": [
+        0,
+        -180,
+        0
+      ],
+      "from": 7,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "radius": 15,
+        "angle": 180,
+        "slopeIn": 2,
+        "slopeOut": 2,
+        "wall": 3.2
+      }
+    },
+    {
+      "uid": 9,
+      "type": "straight",
+      "material": "gravel",
+      "color": "#8a7d6b",
+      "pos": [
+        -59,
+        28.5,
+        53.54667
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 8,
+      "settings": {
+        "length": 80,
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "slopeIn": 3.9,
+        "slopeOut": 3.9
+      }
+    },
+    {
+      "uid": 10,
+      "type": "straight",
+      "material": "wood",
+      "pos": [
+        21,
+        28.5,
+        48.09282
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 9,
+      "settings": {
+        "length": 70,
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "slopeIn": 2,
+        "slopeOut": 2
+      }
+    },
+    {
+      "uid": 11,
+      "type": "curve",
+      "material": "plastic",
+      "color": "#22784a",
+      "pos": [
+        91,
+        28.5,
+        45.64837
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 10,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "radius": 15,
+        "angle": -180,
+        "slopeIn": 2,
+        "slopeOut": 2,
+        "wall": 3.2
+      }
+    },
+    {
+      "uid": 12,
+      "type": "straight",
+      "material": "gravel",
+      "color": "#8a7d6b",
+      "pos": [
+        91,
+        -1.5,
+        44.00277
+      ],
+      "rot": [
+        0,
+        -180,
+        0
+      ],
+      "from": 11,
+      "settings": {
+        "length": 80,
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "slopeIn": 3.9,
+        "slopeOut": 3.9
+      }
+    },
+    {
+      "uid": 13,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        11,
+        -1.5,
+        38.54892
+      ],
+      "rot": [
+        0,
+        -180,
+        0
+      ],
+      "from": 12,
+      "settings": {
+        "length": 70,
+        "rows": 5,
+        "rowGap": 6,
+        "pegGap": 4.8,
+        "pegStart": 16,
+        "poweredEvery": 0,
+        "slopeIn": 4,
+        "slopeOut": 4,
+        "width": 15,
+        "widthIn": 9,
+        "widthOut": 9
+      }
+    },
+    {
+      "uid": 14,
+      "type": "curve",
+      "material": "plastic",
+      "color": "#22784a",
+      "pos": [
+        -59,
+        -1.5,
+        33.65404
+      ],
+      "rot": [
+        0,
+        -180,
+        0
+      ],
+      "from": 13,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "radius": 15,
+        "angle": 180,
+        "slopeIn": 2,
+        "slopeOut": 2,
+        "wall": 3.2
+      }
+    },
+    {
+      "uid": 15,
+      "type": "straight",
+      "material": "gravel",
+      "color": "#8a7d6b",
+      "pos": [
+        -59,
+        -31.5,
+        32.00844
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 14,
+      "settings": {
+        "length": 80,
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "slopeIn": 3.9,
+        "slopeOut": 3.9
+      }
+    },
+    {
+      "uid": 16,
+      "type": "straight",
+      "material": "wood",
+      "pos": [
+        21,
+        -31.5,
+        26.55459
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 15,
+      "settings": {
+        "length": 70,
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "slopeIn": 2,
+        "slopeOut": 2
+      }
+    },
+    {
+      "uid": 17,
+      "type": "curve",
+      "material": "plastic",
+      "color": "#22784a",
+      "pos": [
+        91,
+        -31.5,
+        24.11014
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 16,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "radius": 15,
+        "angle": -180,
+        "slopeIn": 2,
+        "slopeOut": 2,
+        "wall": 3.2
+      }
+    },
+    {
+      "uid": 18,
+      "type": "straight",
+      "material": "gravel",
+      "color": "#8a7d6b",
+      "pos": [
+        91,
+        -61.5,
+        22.46454
+      ],
+      "rot": [
+        0,
+        -180,
+        0
+      ],
+      "from": 17,
+      "settings": {
+        "length": 80,
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "slopeIn": 3.9,
+        "slopeOut": 3.9
+      }
+    },
+    {
+      "uid": 19,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        11,
+        -61.5,
+        17.01069
+      ],
+      "rot": [
+        0,
+        -180,
+        0
+      ],
+      "from": 18,
+      "settings": {
+        "length": 70,
+        "rows": 5,
+        "rowGap": 6,
+        "pegGap": 4.8,
+        "pegStart": 16,
+        "poweredEvery": 0,
+        "slopeIn": 4,
+        "slopeOut": 4,
+        "width": 15,
+        "widthIn": 9,
+        "widthOut": 9
+      }
+    },
+    {
+      "uid": 20,
+      "type": "curve",
+      "material": "plastic",
+      "color": "#22784a",
+      "pos": [
+        -59,
+        -61.5,
+        12.11581
+      ],
+      "rot": [
+        0,
+        -180,
+        0
+      ],
+      "from": 19,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "radius": 15,
+        "angle": 180,
+        "slopeIn": 2,
+        "slopeOut": 2,
+        "wall": 3.2
+      }
+    },
+    {
+      "uid": 21,
+      "type": "straight",
+      "material": "gravel",
+      "color": "#8a7d6b",
+      "pos": [
+        -59,
+        -91.5,
+        10.47021
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 20,
+      "settings": {
+        "length": 80,
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "slopeIn": 3.9,
+        "slopeOut": 3.9
+      }
+    },
+    {
+      "uid": 22,
+      "type": "straight",
+      "material": "wood",
+      "pos": [
+        21,
+        -91.5,
+        5.01636
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 21,
+      "settings": {
+        "length": 70,
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "slopeIn": 2,
+        "slopeOut": 2
+      }
+    },
+    {
+      "uid": 23,
+      "type": "finish_line",
+      "material": "wood",
+      "pos": [
+        91,
+        -91.5,
+        2.57191
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 22,
+      "settings": {
+        "slopeIn": 3,
+        "slopeOut": 1,
+        "widthIn": 9,
+        "width": 12,
+        "widthOut": 12
+      }
+    }
+  ],
+  "customPieces": [],
+  "cameras": [],
+  "about": "Seven tight switchbacks across a garden table, with gravel on the straights.",
+  "test": {
+    "typicalSeconds": 35,
+    "leadChanges": 3
+  }
+}

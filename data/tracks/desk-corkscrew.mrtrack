@@ -1,0 +1,238 @@
+{
+  "format": 1,
+  "id": "7f0e5d3a-2c41-4b8e-9a57-1d6b3c9e0a03",
+  "version": 1,
+  "name": "The Corkscrew",
+  "author": {
+    "steamId": "0",
+    "displayName": "Marble Run"
+  },
+  "place": "desk",
+  "pieces": [
+    {
+      "uid": 1,
+      "type": "start_gate",
+      "material": "wood",
+      "pos": [
+        -56.75085,
+        54,
+        120.28587
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "settings": {
+        "slopeIn": 7,
+        "slopeOut": 7
+      }
+    },
+    {
+      "uid": 2,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        -42.75085,
+        54,
+        118.56689
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 1,
+      "settings": {
+        "length": 70,
+        "rows": 11,
+        "rowGap": 4.4,
+        "pegGap": 4.3,
+        "poweredEvery": 4,
+        "pegStart": 11,
+        "slopeIn": 6.5,
+        "slopeOut": 6.5,
+        "widthIn": 18,
+        "widthOut": 9
+      }
+    },
+    {
+      "uid": 3,
+      "type": "banked_curve",
+      "material": "plastic",
+      "color": "#1e5aa8",
+      "pos": [
+        27.24915,
+        54,
+        110.5914
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 2,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "radius": 30,
+        "angle": -1260,
+        "bank": 20,
+        "slopeIn": 4,
+        "slopeOut": 4
+      }
+    },
+    {
+      "uid": 4,
+      "type": "straight",
+      "material": "wood",
+      "pos": [
+        27.24915,
+        -6,
+        64.45827
+      ],
+      "rot": [
+        0,
+        -1260,
+        0
+      ],
+      "from": 3,
+      "settings": {
+        "length": 30,
+        "slopeIn": 4,
+        "slopeOut": 4,
+        "widthIn": 9
+      }
+    },
+    {
+      "uid": 5,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        -2.75085,
+        -6,
+        62.36047
+      ],
+      "rot": [
+        0,
+        -1260,
+        0
+      ],
+      "from": 4,
+      "settings": {
+        "length": 70,
+        "rows": 10,
+        "rowGap": 4.4,
+        "pegGap": 4.3,
+        "poweredEvery": 4,
+        "pegStart": 11,
+        "slopeIn": 6,
+        "slopeOut": 6,
+        "widthOut": 9
+      }
+    },
+    {
+      "uid": 6,
+      "type": "banked_curve",
+      "material": "plastic",
+      "color": "#c4342b",
+      "pos": [
+        -72.75085,
+        -6,
+        55.00317
+      ],
+      "rot": [
+        0,
+        -1260,
+        0
+      ],
+      "from": 5,
+      "settings": {
+        "widthIn": 9,
+        "width": 9,
+        "widthOut": 9,
+        "radius": 24,
+        "angle": 1260,
+        "bank": 20,
+        "slopeIn": 4,
+        "slopeOut": 4
+      }
+    },
+    {
+      "uid": 7,
+      "type": "straight",
+      "material": "wood",
+      "pos": [
+        -72.75085,
+        -54,
+        18.09667
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 6,
+      "settings": {
+        "length": 30,
+        "slopeIn": 4,
+        "slopeOut": 7,
+        "widthIn": 9
+      }
+    },
+    {
+      "uid": 8,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        -42.75085,
+        -54,
+        15.206
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 7,
+      "settings": {
+        "length": 90,
+        "rows": 15,
+        "rowGap": 4.4,
+        "pegGap": 4.3,
+        "poweredEvery": 4,
+        "pegStart": 11,
+        "slopeIn": 7,
+        "slopeOut": 7
+      }
+    },
+    {
+      "uid": 9,
+      "type": "finish_line",
+      "material": "wood",
+      "pos": [
+        47.24915,
+        -54,
+        4.15539
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 8,
+      "settings": {
+        "slopeIn": 7,
+        "slopeOut": 1
+      }
+    }
+  ],
+  "customPieces": [],
+  "cameras": [],
+  "about": "Two tall spirals, one turning left and one turning right, with pegs at the top, middle and bottom.",
+  "test": {
+    "typicalSeconds": 26,
+    "leadChanges": 3
+  }
+}

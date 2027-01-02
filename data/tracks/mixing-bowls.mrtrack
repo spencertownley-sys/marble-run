@@ -1,0 +1,271 @@
+{
+  "format": 1,
+  "id": "7f0e5d3a-2c41-4b8e-9a57-1d6b3c9e0a04",
+  "version": 1,
+  "name": "The Mixing Bowls",
+  "author": {
+    "steamId": "0",
+    "displayName": "Marble Run"
+  },
+  "place": "tabletop",
+  "pieces": [
+    {
+      "uid": 1,
+      "type": "start_gate",
+      "material": "wood",
+      "pos": [
+        -98.54609,
+        41,
+        91.13489
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "settings": {
+        "slopeIn": 7,
+        "slopeOut": 7
+      }
+    },
+    {
+      "uid": 2,
+      "type": "ramp",
+      "material": "wood",
+      "pos": [
+        -84.54609,
+        41,
+        89.41591
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 1,
+      "settings": {
+        "length": 60,
+        "slopeIn": 7,
+        "slopeOut": 4,
+        "widthIn": 18,
+        "taperIn": 40
+      }
+    },
+    {
+      "uid": 3,
+      "type": "swirl_funnel",
+      "material": "plastic",
+      "color": "#c4342b",
+      "pos": [
+        -24.54609,
+        41,
+        83.63457
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 2,
+      "settings": {
+        "turn": -1,
+        "rim": 28,
+        "gradeRim": 0.06,
+        "gradeHole": 1.1,
+        "exitTurn": 0,
+        "slopeOut": 4
+      }
+    },
+    {
+      "uid": 4,
+      "type": "straight",
+      "material": "wood",
+      "pos": [
+        8.6413,
+        16.25,
+        67.01512
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 3,
+      "settings": {
+        "length": 60,
+        "slopeIn": 4,
+        "slopeOut": 4
+      }
+    },
+    {
+      "uid": 5,
+      "type": "swirl_funnel",
+      "material": "plastic",
+      "color": "#1e5aa8",
+      "pos": [
+        68.6413,
+        16.25,
+        62.81951
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 4,
+      "settings": {
+        "turn": -1,
+        "rim": 24,
+        "gradeRim": 0.06,
+        "gradeHole": 1.1,
+        "exitTurn": -180,
+        "slopeOut": 4
+      }
+    },
+    {
+      "uid": 6,
+      "type": "straight",
+      "material": "wood",
+      "pos": [
+        69.81537,
+        -4.5,
+        47.82672
+      ],
+      "rot": [
+        0,
+        -180,
+        0
+      ],
+      "from": 5,
+      "settings": {
+        "length": 60,
+        "slopeIn": 4,
+        "slopeOut": 4
+      }
+    },
+    {
+      "uid": 7,
+      "type": "swirl_funnel",
+      "material": "plastic",
+      "color": "#22784a",
+      "pos": [
+        9.81537,
+        -4.5,
+        43.63111
+      ],
+      "rot": [
+        0,
+        -180,
+        0
+      ],
+      "from": 6,
+      "settings": {
+        "turn": 1,
+        "rim": 20,
+        "gradeRim": 0.06,
+        "gradeHole": 1.1,
+        "exitTurn": 0,
+        "slopeOut": 4
+      }
+    },
+    {
+      "uid": 8,
+      "type": "straight",
+      "material": "wood",
+      "pos": [
+        -20.19098,
+        -21.25,
+        30.26499
+      ],
+      "rot": [
+        0,
+        -180,
+        0
+      ],
+      "from": 7,
+      "settings": {
+        "length": 60,
+        "slopeIn": 4,
+        "slopeOut": 4
+      }
+    },
+    {
+      "uid": 9,
+      "type": "swirl_funnel",
+      "material": "plastic",
+      "color": "#c4342b",
+      "pos": [
+        -80.19098,
+        -21.25,
+        26.06938
+      ],
+      "rot": [
+        0,
+        -180,
+        0
+      ],
+      "from": 8,
+      "settings": {
+        "turn": 1,
+        "rim": 16,
+        "gradeRim": 0.06,
+        "gradeHole": 1.1,
+        "exitTurn": 180,
+        "slopeOut": 6
+      }
+    },
+    {
+      "uid": 10,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        -77.81537,
+        -34,
+        13.97815
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 9,
+      "settings": {
+        "length": 80,
+        "rows": 12,
+        "rowGap": 4.4,
+        "pegGap": 4.3,
+        "poweredEvery": 4,
+        "pegStart": 11,
+        "slopeIn": 7,
+        "slopeOut": 7
+      }
+    },
+    {
+      "uid": 11,
+      "type": "finish_line",
+      "material": "wood",
+      "pos": [
+        2.18463,
+        -34,
+        4.15539
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 10,
+      "settings": {
+        "slopeIn": 7,
+        "slopeOut": 1
+      }
+    }
+  ],
+  "customPieces": [],
+  "cameras": [],
+  "about": "Four bowls in a row, each smaller than the last. First in is not always first out.",
+  "test": {
+    "typicalSeconds": 25,
+    "leadChanges": 16
+  }
+}

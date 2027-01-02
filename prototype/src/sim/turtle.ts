@@ -13,7 +13,8 @@ export interface RawTrack {
   pieces: PieceData[];
   customPieces: unknown[];
   cameras: unknown[];
-  test?: { typicalSeconds: number };
+  /** Measured in test races. */
+  test?: { typicalSeconds: number; leadChanges?: number };
 }
 
 const round = (v: number): number => Math.round(v * 1e5) / 1e5;

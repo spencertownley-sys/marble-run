@@ -44,6 +44,8 @@ export interface ObstaclesFile {
     /** How much of the kick also goes down the course. */
     poweredForward: number;
     poweredCooldownSeconds: number;
+    /** Powered pegs are springy themselves. Plain ones are as lively as the marble that hits them. */
+    poweredRestitution: number;
     friction: number;
     /** Below this speed, a marble leaning on a peg is pushed off sideways this hard, in meters per second squared. */
     rollOffBelow: number;
