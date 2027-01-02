@@ -1,10 +1,11 @@
 import { expect, test } from 'vitest';
 import { kick, pegTouched } from '../src/sim/obstacles.ts';
 import type { Peg } from '../src/sim/pieces.ts';
-import { marbleBody } from '../src/sim/marble.ts';
+import { marbleBody, spawnMarble } from '../src/sim/marble.ts';
 import { Turtle } from '../src/sim/turtle.ts';
 import { loadTrack } from '../src/sim/track.ts';
-import { data, newRace, RAPIER } from './fixtures.ts';
+import { buildWorld } from '../src/sim/world.ts';
+import { data, newRace, RAPIER, slopeTrack } from './fixtures.ts';
 
 /** Speed down the course after touching a powered peg from behind and to one side. */
 function speedAfterKick(heft: number, bounce: number): number {
@@ -30,6 +31,26 @@ test('a powered peg sends marbles down the course, light and bouncy ones most', 
   expect(speedAfterKick(3, 5) / speedAfterKick(3, 1)).toBeCloseTo(r[4]! / r[0]!, 3);
   expect(m[4]!).toBeGreaterThan(m[0]!);
   expect(r[4]!).toBeGreaterThan(r[0]!);
+});
+
+/** Speed a marble keeps, straight back, after meeting one peg head-on. */
+function reboundSpeed(powered: boolean, bounce: number): number {
+  const track = slopeTrack(0);
+  track.pegs = [{ base: [2, track.gates[0]![1] - 0.1, 0], up: [0, 1, 0], powered, piece: 0 }];
+  const world = buildWorld(RAPIER, data, track);
+  world.gravity = { x: 0, y: 0, z: 0 };
+  const body = spawnMarble(RAPIER, world, marbleBody({ heft: 3, roll: 3, grip: 3, bounce }, data), [1.8, track.gates[0]![1] + 0.1, 0]);
+  body.setLinvel({ x: 5, y: 0, z: 0 }, true);
+  for (let k = 0; k < 24; k++) world.step();
+  const { x } = body.linvel();
+  world.free();
+  return -x;
+}
+
+test('a powered peg is springy for every marble, and a plain one only for bouncy marbles', () => {
+  expect(reboundSpeed(false, 5)).toBeGreaterThan(reboundSpeed(false, 1) * 1.3);
+  expect(reboundSpeed(true, 1)).toBeCloseTo(reboundSpeed(true, 5), 1);
+  expect(reboundSpeed(true, 1)).toBeGreaterThan(reboundSpeed(false, 1) * 1.3);
 });
 
 test('no marble is ever held up by a peg', () => {

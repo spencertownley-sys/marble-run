@@ -1,0 +1,324 @@
+{
+  "format": 1,
+  "id": "7f0e5d3a-2c41-4b8e-9a57-1d6b3c9e0a05",
+  "version": 1,
+  "name": "The Pegboard",
+  "author": {
+    "steamId": "0",
+    "displayName": "Marble Run"
+  },
+  "place": "workbench",
+  "pieces": [
+    {
+      "uid": 1,
+      "type": "start_gate",
+      "material": "wood",
+      "pos": [
+        -99.5,
+        96,
+        116.16145
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "settings": {
+        "slopeIn": 6,
+        "slopeOut": 6
+      }
+    },
+    {
+      "uid": 2,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        -85.5,
+        96,
+        114.68999
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 1,
+      "settings": {
+        "length": 150,
+        "rows": 13,
+        "rowGap": 9,
+        "pegGap": 4.6,
+        "poweredEvery": 1,
+        "pegStart": 16,
+        "wall": 5,
+        "widthIn": 18,
+        "width": 18,
+        "widthOut": 18,
+        "slopeIn": 7,
+        "slopeOut": 7
+      }
+    },
+    {
+      "uid": 3,
+      "type": "banked_curve",
+      "material": "plastic",
+      "color": "#22784a",
+      "pos": [
+        64.5,
+        96,
+        96.27231
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 2,
+      "settings": {
+        "widthIn": 18,
+        "width": 18,
+        "widthOut": 18,
+        "radius": 24,
+        "bank": 15,
+        "wall": 5,
+        "slopeIn": 3.5,
+        "slopeOut": 3.5,
+        "angle": -180
+      }
+    },
+    {
+      "uid": 4,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        64.5,
+        48,
+        91.66076
+      ],
+      "rot": [
+        0,
+        -180,
+        0
+      ],
+      "from": 3,
+      "settings": {
+        "length": 150,
+        "rows": 13,
+        "rowGap": 9,
+        "pegGap": 4.6,
+        "poweredEvery": 1,
+        "pegStart": 16,
+        "wall": 5,
+        "widthIn": 18,
+        "width": 18,
+        "widthOut": 18,
+        "slopeIn": 7,
+        "slopeOut": 7
+      }
+    },
+    {
+      "uid": 5,
+      "type": "banked_curve",
+      "material": "plastic",
+      "color": "#22784a",
+      "pos": [
+        -85.5,
+        48,
+        73.24308
+      ],
+      "rot": [
+        0,
+        -180,
+        0
+      ],
+      "from": 4,
+      "settings": {
+        "widthIn": 18,
+        "width": 18,
+        "widthOut": 18,
+        "radius": 24,
+        "bank": 15,
+        "wall": 5,
+        "slopeIn": 3.5,
+        "slopeOut": 3.5,
+        "angle": 180
+      }
+    },
+    {
+      "uid": 6,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        -85.5,
+        0,
+        68.63153
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 5,
+      "settings": {
+        "length": 150,
+        "rows": 13,
+        "rowGap": 9,
+        "pegGap": 4.6,
+        "poweredEvery": 1,
+        "pegStart": 16,
+        "wall": 5,
+        "widthIn": 18,
+        "width": 18,
+        "widthOut": 18,
+        "slopeIn": 7,
+        "slopeOut": 7
+      }
+    },
+    {
+      "uid": 7,
+      "type": "banked_curve",
+      "material": "plastic",
+      "color": "#22784a",
+      "pos": [
+        64.5,
+        0,
+        50.21385
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 6,
+      "settings": {
+        "widthIn": 18,
+        "width": 18,
+        "widthOut": 18,
+        "radius": 24,
+        "bank": 15,
+        "wall": 5,
+        "slopeIn": 3.5,
+        "slopeOut": 3.5,
+        "angle": -180
+      }
+    },
+    {
+      "uid": 8,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        64.5,
+        -48,
+        45.6023
+      ],
+      "rot": [
+        0,
+        -180,
+        0
+      ],
+      "from": 7,
+      "settings": {
+        "length": 150,
+        "rows": 13,
+        "rowGap": 9,
+        "pegGap": 4.6,
+        "poweredEvery": 1,
+        "pegStart": 16,
+        "wall": 5,
+        "widthIn": 18,
+        "width": 18,
+        "widthOut": 18,
+        "slopeIn": 7,
+        "slopeOut": 7
+      }
+    },
+    {
+      "uid": 9,
+      "type": "banked_curve",
+      "material": "plastic",
+      "color": "#22784a",
+      "pos": [
+        -85.5,
+        -48,
+        27.18462
+      ],
+      "rot": [
+        0,
+        -180,
+        0
+      ],
+      "from": 8,
+      "settings": {
+        "widthIn": 18,
+        "width": 18,
+        "widthOut": 18,
+        "radius": 24,
+        "bank": 15,
+        "wall": 5,
+        "slopeIn": 3.5,
+        "slopeOut": 3.5,
+        "angle": 180
+      }
+    },
+    {
+      "uid": 10,
+      "type": "peg_field",
+      "material": "wood",
+      "pos": [
+        -85.5,
+        -96,
+        22.57307
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 9,
+      "settings": {
+        "length": 150,
+        "rows": 13,
+        "rowGap": 9,
+        "pegGap": 4.6,
+        "poweredEvery": 1,
+        "pegStart": 16,
+        "wall": 5,
+        "widthIn": 18,
+        "width": 18,
+        "widthOut": 18,
+        "slopeIn": 7,
+        "slopeOut": 7
+      }
+    },
+    {
+      "uid": 11,
+      "type": "finish_line",
+      "material": "wood",
+      "pos": [
+        64.5,
+        -96,
+        4.15539
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "from": 10,
+      "settings": {
+        "slopeIn": 7,
+        "slopeOut": 1,
+        "widthIn": 18,
+        "width": 18,
+        "widthOut": 18
+      }
+    }
+  ],
+  "customPieces": [],
+  "cameras": [],
+  "about": "Three long boards with over 250 pegs, and every third one kicks.",
+  "test": {
+    "typicalSeconds": 23,
+    "leadChanges": 5
+  }
+}

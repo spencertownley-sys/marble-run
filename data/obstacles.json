@@ -10,9 +10,10 @@
   "pegs": {
     "radiusCm": 0.45,
     "heightCm": 3.2,
-    "poweredKick": 11,
+    "poweredKick": 20,
     "poweredForward": 0.8,
     "poweredCooldownSeconds": 0.25,
+    "poweredRestitution": 0.6,
     "friction": 0.1,
     "rollOffBelow": 1.0,
     "rollOff": 5

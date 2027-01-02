@@ -44,7 +44,8 @@ function addPeg(R: Rapier, world: World, data: GameData, peg: Peg): void {
       .setRotation({ x: q[0], y: q[1], z: q[2], w: q[3] })
       .setFriction(data.obstacles.pegs.friction)
       .setFrictionCombineRule(R.CoefficientCombineRule.Multiply)
-      .setRestitution(0)
+      // Powered pegs are springy themselves, so there a dull marble bounces off as hard as a lively one.
+      .setRestitution(peg.powered ? data.obstacles.pegs.poweredRestitution : 0)
       .setRestitutionCombineRule(R.CoefficientCombineRule.Max),
   );
 }
