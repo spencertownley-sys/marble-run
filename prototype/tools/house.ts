@@ -3,6 +3,8 @@ import type { Level } from './levels.ts';
 
 const red = { material: 'plastic', color: '#c4342b' };
 const blue = { material: 'plastic', color: '#1e5aa8' };
+/** The spiral is see-through, so it is pale enough to show every marble's color. */
+const ice = { material: 'plastic', color: '#cfe6f2' };
 const green = { material: 'plastic', color: '#22784a' };
 const carpet = { material: 'gravel', color: '#8a4038' };
 const steel = { material: 'metal', color: '#8b939c' };
@@ -19,8 +21,8 @@ export const houseRun: Level = {
   about: 'Down the stairs, along the hall and across the kitchen to the fridge. It is a long way, so never count anyone out.',
   uuid: '7f0e5d3a-2c41-4b8e-9a57-1d6b3c9e0a09',
   place: 'house',
-  seconds: 75,
-  leadChanges: 10,
+  seconds: 74,
+  leadChanges: 11,
   start: [-245, -100, 319],
   lay(t) {
     const lane = wide(9);
@@ -76,7 +78,7 @@ export const houseRun: Level = {
     t.add('peg_field', { length: 120, rows: 11, rowGap: 9, pegGap: 4.6, poweredEvery: 1, pegStart: 16, ...at(5), widthIn: 9, widthOut: 9 });
     t.add('straight', { ...lane, length: 15, ...at(2.5) });
     // Down round the stool, and along the floor.
-    t.add('banked_curve', { ...lane, radius: 28, angle: 540, bank: 18, ...at(2) }, blue);
+    t.add('banked_curve', { ...lane, radius: 28, angle: 540, bank: 18, ...at(2) }, ice);
     slide(4);
     t.add('straight', { length: 50, ...at(2.5), widthIn: 9 });
     t.add('swirl_funnel', { ...bowl, turn: -1, rim: 22, gradeRim: 0.04, exitTurn: 0, slopeOut: 3 }, red);

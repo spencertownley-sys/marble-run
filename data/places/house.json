@@ -23,7 +23,7 @@
     {"name": "landing floor", "color": "#846650", "from": [-280, -150, 250], "to": [0, 130, 272]},
     {"name": "floorboard gap", "color": "#6b5341", "from": [-280, -127, 271], "to": [0, -126, 272.2], "repeat": {"times": 11, "by": [0, 24, 0]}},
     {"name": "landing runner", "color": "#54707a", "from": [-225, -52, 272], "to": [-20, 48, 272.8]},
-    {"name": "blanket chest", "color": "#4a3123", "from": [-262, -122, 272], "to": [-118, -78, 302]},
+    {"name": "blanket chest", "color": "#8a6a4c", "from": [-262, -122, 272], "to": [-118, -78, 302]},
     {"name": "blanket chest lid", "color": "#5f4b3c", "from": [-264, -124, 302], "to": [-116, -76, 304.5]},
     {"name": "bedroom door", "color": "#f0e6d4", "from": [-205, 127, 272], "to": [-125, 130, 474]},
     {"name": "bedroom door panel", "color": "#e9e4d8", "from": [-198, 125.5, 274], "to": [-132, 128, 467]},

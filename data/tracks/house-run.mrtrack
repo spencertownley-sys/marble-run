@@ -1082,7 +1082,7 @@
       "uid": 41,
       "type": "banked_curve",
       "material": "plastic",
-      "color": "#1e5aa8",
+      "color": "#cfe6f2",
       "pos": [
         568.00023,
         -18.59925,
@@ -1303,7 +1303,7 @@
   "cameras": [],
   "about": "Down the stairs, along the hall and across the kitchen to the fridge. It is a long way, so never count anyone out.",
   "test": {
-    "typicalSeconds": 75,
-    "leadChanges": 10
+    "typicalSeconds": 74,
+    "leadChanges": 11
   }
 }
